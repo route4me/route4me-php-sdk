@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check route stop updates offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/route-stop-status.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
