@@ -40,7 +40,7 @@ parse_str(parse_url($request[CURLOPT_URL], PHP_URL_QUERY), $query);
 if ($requests !== 1 || $request[CURLOPT_CUSTOMREQUEST] !== 'PUT'
     || parse_url($request[CURLOPT_URL], PHP_URL_PATH) !== '/api.v4/optimization_problem.php'
     || $query !== ['optimization_problem_id' => 'example-id', 'reoptimize' => '1', 'api_key' => 'offline']
-    || isset($request[CURLOPT_POSTFIELDS]) || $problem->optimization_problem_id !== 'example-id'
+    || isset($request[CURLOPT_POSTFIELDS]) || $problem !== ['optimization_problem_id' => 'example-id', 'state' => 4]
 ) {
     throw new RuntimeException('The example did not reoptimize the requested problem');
 }
