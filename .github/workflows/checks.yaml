@@ -40,6 +40,9 @@ jobs:
       - name: Check V5 destination updates and deletion
         run: php tests/route-destinations.php
 
+      - name: Check destination lookup offline
+        run: php tests/destination-lookup.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

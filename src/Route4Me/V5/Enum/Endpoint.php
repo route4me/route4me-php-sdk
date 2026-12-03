@@ -20,6 +20,8 @@ class Endpoint
 
     const ROUTE_DESTINATIONS = self::MAIN_HOST . '/route-destinations';
 
+    const RoutesLookupForNewDestination = self::Routes . '/lookup-for-new-destination';
+
     const RoutesDuplicate = self::MAIN_HOST . '/routes/duplicate';
 
     const RoutesMerge = self::MAIN_HOST . '/routes/merge';
