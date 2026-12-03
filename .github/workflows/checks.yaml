@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check asynchronous address job results
+        run: php tests/async-address-results.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
