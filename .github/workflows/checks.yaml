@@ -32,8 +32,10 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
-      - name: Check OA affiliate requests and response envelopes
-        run: php tests/oa-affiliates.php
+      - name: Check OA user account requests and response envelopes
+        run: |
+          php tests/oa-affiliates.php
+          php tests/oa-admins.php
 
   phpstan:
     name: phpstan
