@@ -62,7 +62,8 @@ foreach ([0, 200] as $responseCode) {
 }
 
 $handle = curl_init();
-for ($i = 0; $i < 22; ++$i) {
+// The first successful transfer must still run after reaching the redirect limit in failures.
+for ($i = 0; $i < 20; ++$i) {
     checkResult(curlExecRedir($handle) === false, 'Redirect helper did not propagate the failed transfer');
 }
 $responseBody = "HTTP/1.1 200 OK\r\n\r\nready";
