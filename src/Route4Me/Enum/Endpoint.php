@@ -106,6 +106,8 @@ class Endpoint
 
     const TELEMATICS_VENDORS = 'https://telematics.route4me.com/api/vendors.php';
 
+    const OA_VENDORS = 'https://oa.route4me.com/api/v1/vendors';
+
     const TELEMATICS_REGISTER_MEMBER = '/api.v4/telematics/register.php';
 
     const TELEMATICS_CONNECTION = '/api.v4/telematics/connections.php';
