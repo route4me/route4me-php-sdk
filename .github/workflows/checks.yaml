@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check reused connection interfaces
+        run: php tests/curl-interface.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

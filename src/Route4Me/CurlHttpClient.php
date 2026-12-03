@@ -103,6 +103,8 @@ class CurlHttpClient
                 echo "Binding to ip $ip\n";
             }
             curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
+        } else {
+            curl_setopt($this->ch, CURLOPT_INTERFACE, '');
         }
 
         //set curl function timeout to $timeout
@@ -155,6 +157,8 @@ class CurlHttpClient
             }
 
             curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
+        } else {
+            curl_setopt($this->ch, CURLOPT_INTERFACE, '');
         }
 
         //set curl function timeout to $timeout
@@ -201,6 +205,8 @@ class CurlHttpClient
                 echo "Binding to ip $ip\n";
             }
             curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
+        } else {
+            curl_setopt($this->ch, CURLOPT_INTERFACE, '');
         }
 
         //set curl function timeout to $timeout
@@ -249,6 +255,8 @@ class CurlHttpClient
             }
 
             curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
+        } else {
+            curl_setopt($this->ch, CURLOPT_INTERFACE, '');
         }
 
         //set curl function timeout to $timeout
