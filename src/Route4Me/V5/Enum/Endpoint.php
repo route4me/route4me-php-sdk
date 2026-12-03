@@ -118,6 +118,8 @@ class Endpoint
 
     const TELEMATICS_Errors = self::STAGING_HOST . '/errors';
 
+    const TELEMATICS_PRODUCTION_ERRORS = 'https://production-api-telematics.route4me.com/api/errors';
+
     const TELEMATICS_CUSTOMER_NOTIFICATIONS = self::STAGING_HOST . '​/customers​/{customer_id}​/notifications​';
 
     const TELEMATICS_CUSTOMERS = self::STAGING_HOST . '/customers';
