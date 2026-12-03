@@ -184,7 +184,9 @@ class Endpoint
 
     const POD_WORKFLOW = self::MAIN_HOST . '/workflows';
 
-    const CUSTOMERS_LIST = self::MAIN_HOST . '/customers/list';
+    const CUSTOMERS = self::MAIN_HOST . '/customers';
+
+    const CUSTOMERS_LIST = self::CUSTOMERS . '/list';
 
     const ORDER = self::MAIN_HOST . '/orders-platform';
 
