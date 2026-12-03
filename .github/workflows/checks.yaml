@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check existing geocoding and street-data requests
+        run: php tests/geocoding-coverage.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
