@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 territory requests offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/v5-territories.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
