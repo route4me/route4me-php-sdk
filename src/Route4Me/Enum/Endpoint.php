@@ -46,6 +46,8 @@ class Endpoint
 
     const USER_V4 = '/api.v4/user.php';
 
+    const OA_ADMINS = 'https://oa.route4me.com/api/v1/user/admins';
+
     const VERIFY_DEVICE_LICENSE = '/api/device/verify_device_license.php';
 
     const USER_LICENSE = '/api/member/user_license.php';
