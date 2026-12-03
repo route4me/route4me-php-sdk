@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 activity feed
+        run: php tests/v5-activity-feed.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
