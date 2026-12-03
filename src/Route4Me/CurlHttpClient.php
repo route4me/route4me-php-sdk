@@ -515,7 +515,9 @@ function curlResolveRedirectUrl($baseUrl, $reference)
         . ($target['fragment'] === null ? '' : '#' . $target['fragment']);
 }
 
-/** @internal */
+/**
+ * @internal
+ */
 function curlRemoveRedirectDotSegments($path)
 {
     $result = '';
