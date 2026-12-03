@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check OA detected route readers
+        run: php tests/oa-audit.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
