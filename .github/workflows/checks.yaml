@@ -43,6 +43,9 @@ jobs:
       - name: Check destination lookup offline
         run: php tests/destination-lookup.php
 
+      - name: Check legacy destination GET status requests
+        run: php tests/destination-status-get.php
+
       - name: Check route recomputation and existing path reads offline
         run: php tests/route-recompute.php
 

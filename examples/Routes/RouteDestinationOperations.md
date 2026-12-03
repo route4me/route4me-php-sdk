@@ -14,3 +14,12 @@ Set `R4M_API_KEY` in the environment and run `php examples/Routes/RouteDestinati
 | `edit-columns CONFIGURATOR_KEY order.json` | `editDestinationColumns` | A JSON list of column IDs in the desired order |
 
 The final command changes the stored column order. Retrieve the current configuration with `columns` before choosing the IDs to send.
+
+## Legacy GET status actions
+
+The separate `examples/Addresses/SetStatusViaGet.php` example uses `R4M_API_KEY` and takes `visited|departed ROUTE_ID ADDRESS_ID true|false [MEMBER_ID]`. Both commands mutate destination status; the explicit boolean is sent as `1` or `0`. A member ID is optional. IDs and values are query parameters, with no request body.
+
+- `Address::setVisitedViaGet` calls GET `/actions/address/update_address_visited.php` and returns the decoded count response without coercing its scalar type.
+- `Address::setDepartedViaGet` calls GET `/api/route/mark_address_departed.php` and retains the complete decoded `status`/`error` response, including a false status and extra fields.
+
+Both use `https://api.route4me.com` for the individual request. The example prints only that a response arrived; callers should inspect the returned count or status. Existing `markAsVisited`, `markAsDeparted` and the explicit PUT action methods keep their behavior.
