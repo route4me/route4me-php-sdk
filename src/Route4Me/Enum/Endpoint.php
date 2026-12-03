@@ -82,6 +82,8 @@ class Endpoint
 
     const ROUTE_DUPLICATE = '/actions/duplicate_route.php';
 
+    const ROUTE_RENAME = '/actions/route/rename_route.php';
+
     const ROUTES_DELETE = '/actions/delete_routes.php';
 
     const REOPTIMIZE_V3_2 = '/api.v3/route/reoptimize_2.php';

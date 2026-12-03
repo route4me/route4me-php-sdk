@@ -3,6 +3,7 @@
 namespace Route4Me;
 
 use Route4Me\Enum\Endpoint;
+use Route4Me\Exception\BadParam;
 use Route4Me\Vehicles\Vehicle;
 
 /**
@@ -728,6 +729,46 @@ class Route extends Common
         ]);
 
         return $result;
+    }
+
+    /**
+     * Rename one explicit route using the published form action.
+     * @return mixed Complete decoded response, including success and error fields.
+     */
+    public function renameRoute($routeId, $routeName)
+    {
+        if (!is_string($routeId) || trim($routeId) === '' || !is_string($routeName)) {
+            throw new BadParam('Supply an explicit route ID and a route name string.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::ROUTE_RENAME,
+            'method' => 'POST',
+            'query' => ['format' => 'json'],
+            'HTTPHEADER' => 'Content-Type: application/x-www-form-urlencoded',
+            'body_raw' => true,
+            'body' => http_build_query(['route_name' => $routeName, 'route_id' => $routeId], '', '&', PHP_QUERY_RFC1738),
+        ]);
+    }
+
+    /**
+     * Remove one destination using the V4 route endpoint.
+     * @return mixed Complete decoded response, including the deleted field.
+     */
+    public function removeRouteDestination($routeId, $routeDestinationId)
+    {
+        if (!is_string($routeId) || trim($routeId) === ''
+            || (!is_string($routeDestinationId) && !is_int($routeDestinationId)) || trim((string)$routeDestinationId) === '') {
+            throw new BadParam('Supply an explicit route ID and route destination ID.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::ROUTE_V4,
+            'method' => 'DELETE',
+            'query' => ['route_id' => $routeId, 'route_destination_id' => $routeDestinationId, 'format' => 'json'],
+        ]);
     }
 
     public function deleteRoutes($route_id)
