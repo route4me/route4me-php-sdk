@@ -4,6 +4,7 @@ namespace Route4Me\V5\Routes\AddonRoutesApi;
 
 use Route4Me\Common as Common;
 use Route4Me\Enum\Endpoint as EndpointV4;
+use Route4Me\Exception\ApiError;
 use Route4Me\Route4Me as Route4Me;
 use Route4Me\V5\Addresses\Address as Address;
 use Route4Me\V5\DataObjectBase as DataObjectBase;
@@ -190,6 +191,55 @@ class Route extends DataObjectBase
 
             return $routes;
         }
+    }
+
+    /**
+     * Get custom data for one route from the dedicated V5 endpoint.
+     *
+     * @param string $routeId Route identifier.
+     * @return mixed Decoded custom data response.
+     * @throws ApiError
+     */
+    public static function getRouteCustomData(string $routeId)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => str_replace('{route_id}', rawurlencode($routeId), Endpoint::RouteCustomData),
+            'method' => 'GET',
+        ]);
+    }
+
+    /**
+     * Get custom data for multiple routes in one request.
+     *
+     * @param string[] $routeIds Route identifiers.
+     * @return mixed Decoded bulk custom data response.
+     * @throws ApiError
+     */
+    public static function getBulkRouteCustomData(array $routeIds)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::RouteCustomDataBulk,
+            'method' => 'POST',
+            'body' => ['route_ids' => array_values($routeIds)],
+            'HTTPHEADER' => 'Content-Type: application/json',
+        ]);
+    }
+
+    /**
+     * Get the distinct custom data keys used across routes.
+     *
+     * @return mixed Decoded custom data keys response.
+     * @throws ApiError
+     */
+    public static function getRouteCustomDataKeys()
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::RouteCustomDataKeys,
+            'method' => 'GET',
+        ]);
     }
 
     public function getAllRoutesWithPagination($params)
