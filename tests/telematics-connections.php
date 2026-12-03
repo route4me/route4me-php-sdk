@@ -73,7 +73,7 @@ foreach ($cases as $method => [$arguments, $path, $response]) {
             throw new RuntimeException('Telematics response changed for ' . $method);
         }
         $expectedUrl = Endpoint::TELEMATICS_PRODUCTION_CONNECTIONS . $path
-            . '?api_token=offline+token%26value&api_key=offline-key';
+            . '?api_token=offline%20token%26value';
         if (($requestOptions[CURLOPT_URL] ?? null) !== $expectedUrl
             || isset($requestOptions[CURLOPT_POST])
             || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
@@ -111,7 +111,7 @@ $responseBody = '[]';
 $requestCount = 0;
 Route4Me::setApiKey(null);
 $connections->getTelematicsConnections($apiToken);
-if ($requestCount !== 1 || $requestOptions[CURLOPT_URL] !== Endpoint::TELEMATICS_PRODUCTION_CONNECTIONS . '?api_token=offline+token%26value') {
+if ($requestCount !== 1 || $requestOptions[CURLOPT_URL] !== Endpoint::TELEMATICS_PRODUCTION_CONNECTIONS . '?api_token=offline%20token%26value') {
     throw new RuntimeException('API token authentication unexpectedly requires an SDK API key');
 }
 

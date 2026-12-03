@@ -50,10 +50,9 @@ class Connections
     private function request(string $apiToken, string $path)
     {
         return Route4Me::makeRequst([
-            'baseUrl' => '',
-            'url' => Endpoint::TELEMATICS_PRODUCTION_CONNECTIONS . $path,
+            'baseUrl' => Endpoint::TELEMATICS_PRODUCTION_CONNECTIONS . $path . '?'
+                . http_build_query(['api_token' => $apiToken], '', '&', PHP_QUERY_RFC3986),
             'method' => 'GET',
-            'query' => ['api_token' => $apiToken],
             'HTTPHEADER' => 'Accept: text/html',
         ]);
     }
