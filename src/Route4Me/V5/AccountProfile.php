@@ -3,6 +3,9 @@
 namespace Route4Me\V5;
 
 use Route4Me\Common as Common;
+use Route4Me\Exception\ApiError;
+use Route4Me\Route4Me;
+use Route4Me\V5\Enum\Endpoint;
 
 /**
  * Account profile.
@@ -38,4 +41,19 @@ class AccountProfile extends Common
      * @var type string
      */
     public $preferred_units;
+
+    /**
+     * Get the account profile from the V5 profile API.
+     *
+     * @return mixed Decoded account profile response.
+     * @throws ApiError
+     */
+    public static function getAccountProfile()
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ACCOUNT_PROFILE,
+            'method' => 'GET',
+        ]);
+    }
 }

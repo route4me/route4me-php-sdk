@@ -3,6 +3,7 @@
 namespace Route4Me\Members;
 
 use Route4Me\Enum\Endpoint;
+use Route4Me\Exception\ApiError;
 use Route4Me\Route4Me;
 
 class Member extends \Route4Me\Common
@@ -78,6 +79,23 @@ class Member extends \Route4Me\Common
         ]);
 
         return $response;
+    }
+
+    /**
+     * List account members through the legacy member-list endpoint.
+     *
+     * @param array|object|null $params Optional limit and offset query fields.
+     * @return mixed Decoded member-list response.
+     * @throws ApiError
+     */
+    public static function getMemberUsers($params = null)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::VIEW_USERS,
+            'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters(['limit', 'offset'], $params),
+        ]);
     }
 
     public static function getUser($params)
