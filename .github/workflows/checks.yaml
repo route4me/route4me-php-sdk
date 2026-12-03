@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check driver listing
+        run: php tests/drivers.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
