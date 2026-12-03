@@ -7,7 +7,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class AddressBarcodes
 {
-    /** Get a page of barcode scans using route_id, route_destination_id, limit, or cursor. */
+    /**
+     * Get a page of barcode scans using route_id, route_destination_id, limit, or cursor.
+     */
     public static function getAddressBarcodes(array $params = [])
     {
         return Route4Me::makeRequst([
@@ -18,7 +20,9 @@ class AddressBarcodes
         ]);
     }
 
-    /** Save barcode scans for one route destination and return the API response. */
+    /**
+     * Save barcode scans for one route destination and return the API response.
+     */
     public static function saveAddressBarcodes(string $routeId, int $routeDestinationId, array $barcodes)
     {
         return Route4Me::makeRequst([
