@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check OA affiliate requests and response envelopes
+        run: php tests/oa-affiliates.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

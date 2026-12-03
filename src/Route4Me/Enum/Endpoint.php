@@ -4,6 +4,8 @@ namespace Route4Me\Enum;
 
 class Endpoint
 {
+    const OA_AFFILIATES = 'https://oa.route4me.com/api/v1/user/affiliates';
+
     const BASE_URL = 'https://api.route4me.com';
 
     const WH_BASE_URL = 'https://wh.route4me.com/modules';
