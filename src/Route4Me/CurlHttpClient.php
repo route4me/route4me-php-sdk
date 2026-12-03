@@ -401,6 +401,12 @@ function curlExecRedir($ch)
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_VERBOSE, false);
     $data = curl_exec($ch);
+    if ($data === false) {
+        $curl_loops = 0;
+
+        return false;
+    }
+
     $data = str_replace("\r", "\n", str_replace("\r\n", "\n", $data));
     list($header, $data) = explode("\n\n", $data, 2);
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
