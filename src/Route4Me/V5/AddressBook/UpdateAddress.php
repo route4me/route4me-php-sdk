@@ -6,6 +6,7 @@ namespace Route4Me\V5\AddressBook;
  * Address Book API UpdateAddress structure.
  *
  * @since 1.2.8
+ * @phpstan-consistent-constructor
  */
 class UpdateAddress extends ResponseAddress
 {
