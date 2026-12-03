@@ -8,6 +8,8 @@ class Endpoint
 
     const WH_BASE_URL = 'https://wh.route4me.com/modules';
 
+    const DEPOT_API = 'https://apps.route4me.com/depots/api/v0.1';
+
     const AVOIDANCE_ZONE = '/api.v4/avoidance.php';
 
     const TERRITORY_V4 = '/api.v4/territory.php';
