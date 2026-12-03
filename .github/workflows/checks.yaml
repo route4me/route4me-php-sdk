@@ -36,6 +36,7 @@ jobs:
         run: |
           php tests/oa-affiliates.php
           php tests/oa-admins.php
+          php tests/oa-users.php
 
   phpstan:
     name: phpstan
