@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 destination updates and deletion
+        run: php tests/route-destinations.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

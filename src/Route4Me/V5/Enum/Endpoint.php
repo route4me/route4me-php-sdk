@@ -14,6 +14,8 @@ class Endpoint
 
     const Routes = self::MAIN_HOST . '/routes';
 
+    const ROUTE_DESTINATIONS = self::MAIN_HOST . '/route-destinations';
+
     const RoutesDuplicate = self::MAIN_HOST . '/routes/duplicate';
 
     const RoutesMerge = self::MAIN_HOST . '/routes/merge';
