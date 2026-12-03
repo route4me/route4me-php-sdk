@@ -60,7 +60,7 @@ function curl_getinfo($handle, $option)
     return 200;
 }
 
-function importCsv($csv, $mapping, $expectedRequests)
+function importCsv($csv, $mapping, $expectedRequests, &$progress = null)
 {
     $handle = tmpfile();
     if ($handle === false) {
@@ -80,7 +80,7 @@ function importCsv($csv, $mapping, $expectedRequests)
 
         return $results;
     } finally {
-        ob_end_clean();
+        $progress = ob_get_clean();
         fclose($handle);
     }
 }
@@ -159,6 +159,19 @@ if (importCsv($csv, $mapping, $expectedRequests) !== [
     'success' => ['The order with order_id = offline-1 added successfuly.'],
 ]) {
     throw new RuntimeException('Unmapped optional curbside coordinates prevented import');
+}
+
+$minimum = ['address_1' => 0, 'cached_lat' => 1, 'cached_lng' => 2];
+$shortCsv = "address,lat,lng,day,alias,city\n\"Third, Ave\",40,-73\n";
+$shortRequests = [['address_1' => 'Third, Ave', 'cached_lat' => '40', 'cached_lng' => '-73']];
+foreach ([[$minimum, '1 --> , <br>'],
+    [$minimum + ['day_scheduled_for_YYMMDD' => 3, 'address_alias' => 4, 'order_city' => 5], '1 --> 3, <br>']] as [$columns, $expectedProgress]) {
+    $result = importCsv($shortCsv, $columns, $shortRequests, $progress);
+    $body = json_decode($GLOBALS['requestOptions'][CURLOPT_POSTFIELDS], true);
+    if ($result !== ['fail' => [], 'success' => ['The order with order_id = offline-1 added successfuly.']]
+        || $progress !== $expectedProgress || array_key_exists('day_scheduled_for_YYMMDD', $body) || array_key_exists('address_alias', $body)) {
+        throw new RuntimeException('Missing optional CSV columns changed the row, progress or result');
+    }
 }
 
 restore_error_handler();
