@@ -134,6 +134,8 @@ class Route4Me
                     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
                     break;
                 case 'POST':
+                    curl_setopt($ch, CURLOPT_POST, 1);
+                    curl_setopt($ch, CURLOPT_POSTREDIR, 7);
                     if (isset($body)) {
                         if (isset($options['HTTPHEADER'])
                             && strpos($options['HTTPHEADER'], 'multipart/form-data') > 0) {
@@ -141,8 +143,6 @@ class Route4Me
                         } else {
                             $bodyData = json_encode($body);
                         }
-                        curl_setopt($ch, CURLOPT_POST, 1);
-                        curl_setopt($ch, CURLOPT_POSTREDIR, 7);
                         curl_setopt($ch, CURLOPT_POSTFIELDS, $bodyData);
                     }
                     break;
