@@ -179,7 +179,11 @@ class OptimizationProblem extends Common
 
     public function reoptimize($params)
     {
-        $param['reoptimize'] = 1;
+        $params = Route4Me::generateRequestParameters(
+            ['optimization_problem_id', 'addresses', 'parameters'],
+            $params
+        );
+        $params['reoptimize'] = 1;
 
         return self::update($params);
     }
