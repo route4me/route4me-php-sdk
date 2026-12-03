@@ -32,6 +32,12 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check GeoPoint autoloading
+        run: |
+          composer dump-autoload --no-dev
+          php tests/geopoint-autoload.php
+          php tests/geopoint-autoload.php legacy-first
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

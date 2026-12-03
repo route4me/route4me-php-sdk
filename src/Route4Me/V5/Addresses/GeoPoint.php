@@ -1,19 +1,10 @@
 <?php
 
-namespace Route4Me\V5;
+namespace Route4Me\V5\Addresses;
 
 /**
  * Class GeoPoint.
  */
-class GeoPoint extends \Route4Me\Common
+class GeoPoint extends \Route4Me\V5\GeoPoint
 {
-    /** Latitude.
-     * @var float
-     */
-    public $lat;
-
-    /** Longitude.
-     * @var float
-     */
-    public $lng;
 }
