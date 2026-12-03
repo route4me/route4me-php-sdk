@@ -7,7 +7,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class AvoidanceZones
 {
-    /** Retrieve the account's avoidance zones, including the results list. */
+    /**
+     * Retrieve the account's avoidance zones, including the results list.
+     */
     public static function getAvoidanceZones()
     {
         return Route4Me::makeRequst([
