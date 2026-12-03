@@ -116,6 +116,19 @@ Now execute the dependency manager (https://getcomposer.org/download/) in your p
 
 ## Examples
 
+### List and search routes
+
+With the SDK API key configured, these methods return the decoded response,
+including its pagination links and metadata.
+
+```php
+use Route4Me\V5\Routes\AddonRoutesApi\Route;
+
+$list = Route::getRoutesList(['route_id' => $routeId], ['page' => 1, 'per_page' => 10]);
+$matches = Route::getRoutesByFilter(['search_query' => 'East', 'page' => 1]);
+$scheduled = Route::getRoutesByDateTimeZone('2026-01-01', '2026-01-03', 'America/New_York');
+```
+
 ### Single Driver Route Optimization
 
 ```php

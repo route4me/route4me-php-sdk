@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check filtered route requests offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/filtered-route-requests.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
