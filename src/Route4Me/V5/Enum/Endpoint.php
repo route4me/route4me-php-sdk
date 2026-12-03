@@ -10,6 +10,8 @@ class Endpoint
 
     const MAIN_HOST_WEB = 'https://wh.route4me.com/modules/webapi/v5.0';
 
+    const ROUTE_STATUS = self::MAIN_HOST . '/route-status';
+
     // <editor-fold defaultstate="collapsed" desc="region Routes">
 
     const Routes = self::MAIN_HOST . '/routes';
