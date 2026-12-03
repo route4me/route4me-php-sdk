@@ -35,7 +35,7 @@ function curl_getinfo($handle, $option)
     return $GLOBALS['status'];
 }
 
-putenv('ROUTE4ME_API_KEY=offline');
+Route4Me::setApiKey('offline');
 Route4Me::setBaseUrl('https://example.invalid');
 $calls = 0;
 $status = 202;
