@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 GPS and tracking-history readers
+        run: php tests/v5-gps-history.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
