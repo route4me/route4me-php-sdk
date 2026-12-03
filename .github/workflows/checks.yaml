@@ -32,11 +32,12 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
-      - name: Check OA user account requests and response envelopes
+      - name: Check user account and team file requests
         run: |
           php tests/oa-affiliates.php
           php tests/oa-admins.php
           php tests/oa-users.php
+          php tests/team-files.php
 
   phpstan:
     name: phpstan
