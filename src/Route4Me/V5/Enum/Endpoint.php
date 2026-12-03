@@ -18,6 +18,8 @@ class Endpoint
 
     const RoutesSearch = 'https://wh.route4me.com/modules/api/v5.1/routes';
 
+    const ROUTE_DESTINATIONS = self::MAIN_HOST . '/route-destinations';
+
     const RoutesDuplicate = self::MAIN_HOST . '/routes/duplicate';
 
     const RoutesMerge = self::MAIN_HOST . '/routes/merge';

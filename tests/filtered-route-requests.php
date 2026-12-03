@@ -57,10 +57,10 @@ expectRouteRequest(
     $listUrl . '?page=2&per_page=10&api_key=offline',
     ['filters' => $filters]
 );
-expectRouteRequest(Route::getRoutesList([]), $listUrl . '?api_key=offline', ['filters' => (object) []]);
+expectRouteRequest(Route::getRoutesList([]), $listUrl . '?api_key=offline', ['filters' => (object)[]]);
 $criteria = ['search_query' => 'West', 'filters' => ['member_id' => 0], 'page' => 2, 'order_by' => [['route_alias', 'asc']]];
 expectRouteRequest(Route::getRoutesByFilter($criteria), $searchUrl, $criteria);
-expectRouteRequest(Route::getRoutesByFilter([]), $searchUrl, (object) []);
+expectRouteRequest(Route::getRoutesByFilter([]), $searchUrl, (object)[]);
 $dates = ['2026-01-01', '2026-01-03'];
 $expected = [
     'filters' => ['query' => '', 'schedule_date' => $dates],

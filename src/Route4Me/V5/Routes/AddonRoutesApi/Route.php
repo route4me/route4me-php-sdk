@@ -203,7 +203,7 @@ class Route extends DataObjectBase
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'query' => Route4Me::generateRequestParameters(['page', 'per_page'], $pagination),
-            'body' => ['filters' => (object) $filters],
+            'body' => ['filters' => (object)$filters],
         ]);
     }
 
@@ -217,7 +217,7 @@ class Route extends DataObjectBase
             'url' => Endpoint::RoutesSearch,
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
-            'body' => (object) $criteria,
+            'body' => (object)$criteria,
         ]);
     }
 

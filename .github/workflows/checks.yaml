@@ -37,6 +37,9 @@ jobs:
           composer dump-autoload --no-dev --no-plugins --no-scripts
           php tests/filtered-route-requests.php
 
+      - name: Check V5 destination updates and deletion
+        run: php tests/route-destinations.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
