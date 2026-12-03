@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check OA stop detection offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/oa-detect-stops.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
