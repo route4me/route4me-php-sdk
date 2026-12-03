@@ -37,7 +37,7 @@ jobs:
           composer dump-autoload --no-dev --no-plugins --no-scripts
           php tests/filtered-route-requests.php
 
-      - name: Check V5 destination updates and deletion
+      - name: Check V5 destination queries, columns and mutations
         run: php tests/route-destinations.php
 
       - name: Check destination lookup offline
