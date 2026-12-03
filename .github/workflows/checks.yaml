@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check address deletion responses
+        run: php tests/delete-address.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
