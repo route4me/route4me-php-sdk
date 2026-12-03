@@ -281,14 +281,14 @@ class Order extends Common
         $results['fail'] = [];
         $results['success'] = [];
 
-        $columns = fgetcsv($csvFileHandle, $max_line_length, $delemietr);
+        $columns = fgetcsv($csvFileHandle, $max_line_length, $delemietr, '"', '\\');
 
         $excludeFields = ['route_id', 'redirect', 'optimization_problem_id', 'order_id', 'order_ids',
             'fields', 'offset', 'limit', 'query', 'created_timestamp', 'order_uuid'];
 
         $allOrderFields = Route4Me::getObjectProperties(new self(), $excludeFields);
 
-        if (!empty($columns)) {
+        if (empty($columns) || $columns === [null]) {
             array_push($results['fail'], 'Empty CSV table');
 
             return $results;
@@ -296,16 +296,23 @@ class Order extends Common
 
         $iRow = 1;
 
-        while (false !== ($rows = fgetcsv($csvFileHandle, $max_line_length, $delemietr))) {
-            if ($rows[$ordersFieldsMapping['cached_lat']] && $rows[$ordersFieldsMapping['cached_lng']] && $rows[$ordersFieldsMapping['address_1']] && [null] !== $rows) {
+        while (false !== ($rows = fgetcsv($csvFileHandle, $max_line_length, $delemietr, '"', '\\'))) {
+            if (isset($ordersFieldsMapping['cached_lat'], $ordersFieldsMapping['cached_lng'], $ordersFieldsMapping['address_1'])
+                && isset($rows[$ordersFieldsMapping['cached_lat']], $rows[$ordersFieldsMapping['cached_lng']], $rows[$ordersFieldsMapping['address_1']])
+                && $rows[$ordersFieldsMapping['address_1']] !== ''
+            ) {
                 $cached_lat = 0.000;
                 $cached_lng = 0.000;
 
                 foreach (['cached_lat', 'cached_lng', 'curbside_lat', 'curbside_lng'] as $coord) {
-                    if (!$this->validateCoordinate([$coord => $rows[$ordersFieldsMapping[$coord]]])) {
-                        array_push($results['fail'], "$iRow --> Wrong " + $coord);
-                        ++$iRow;
+                    if (!isset($ordersFieldsMapping[$coord])) {
                         continue;
+                    }
+
+                    if (!$this->validateCoordinate([$coord => $rows[$ordersFieldsMapping[$coord]] ?? null])) {
+                        array_push($results['fail'], "$iRow --> Wrong " . $coord);
+                        ++$iRow;
+                        continue 2;
                     } else {
                         switch ($coord) {
                             case 'cached_lat':
@@ -352,5 +359,7 @@ class Order extends Common
 
             ++$iRow;
         }
+
+        return $results;
     }
 }
