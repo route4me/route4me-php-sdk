@@ -32,6 +32,12 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check JSON conversion compatibility offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php benchmarks/json-conversion.php verify encode 1000
+          php benchmarks/json-conversion.php verify decode 1000
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
