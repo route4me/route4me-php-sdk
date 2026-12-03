@@ -245,18 +245,21 @@ class OptimizationProblem extends Common
     public function getRandomOptimizationId($offset, $limit)
     {
         $optimizations = self::get(['offset' => $offset, 'limit' => $limit]);
+        if ($optimizations instanceof self) {
+            $optimizations = [$optimizations];
+        }
+        if (!is_array($optimizations)) {
+            return null;
+        }
 
-        $rOptimization = $optimizations[rand(0, sizeof($optimizations) - 1)];
-
-        if (!isset($rOptimization->optimization_problem_id)) {
-            if (sizeof($optimizations) > 9) {
-                $this->getRandomOptimizationId($offset, $limit);
-            } else {
-                return null;
+        $optimizationIds = [];
+        foreach ($optimizations as $optimization) {
+            if ($optimization instanceof self && isset($optimization->optimization_problem_id)) {
+                $optimizationIds[] = $optimization->optimization_problem_id;
             }
         }
 
-        return $rOptimization->optimization_problem_id;
+        return $optimizationIds === [] ? null : $optimizationIds[array_rand($optimizationIds)];
     }
 
     public function getAddresses($opt_id)
@@ -269,26 +272,17 @@ class OptimizationProblem extends Common
 
         $optimization = (array)$this->get($params);
 
-        $addresses = $optimization['addresses'];
-
-        return $addresses;
+        return $optimization['addresses'] ?? null;
     }
 
     public function getRandomAddressFromOptimization($opt_id)
     {
-        $addresses = (array)$this->getAddresses($opt_id);
-
-        if ($addresses == null) {
-            echo 'There are no addresses in this optimization!.. Try again.';
-
+        $addresses = $this->getAddresses($opt_id);
+        if (!is_array($addresses) || $addresses === []) {
             return null;
         }
 
-        $num = rand(0, sizeof($addresses) - 1);
-
-        $rAddress = $addresses[$num];
-
-        return $rAddress;
+        return $addresses[array_rand($addresses)];
     }
 
     public function removeAddress($params)
