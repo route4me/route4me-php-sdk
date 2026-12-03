@@ -295,6 +295,7 @@ class Order extends Common
         }
 
         $iRow = 1;
+        $scheduleColumn = $ordersFieldsMapping['day_scheduled_for_YYMMDD'] ?? '';
 
         while (false !== ($rows = fgetcsv($csvFileHandle, $max_line_length, $delemietr, '"', '\\'))) {
             if (isset($ordersFieldsMapping['cached_lat'], $ordersFieldsMapping['cached_lng'], $ordersFieldsMapping['address_1'])
@@ -325,15 +326,7 @@ class Order extends Common
                     }
                 }
 
-                $address = $rows[$ordersFieldsMapping['address_1']];
-
-                foreach (['order_city', 'order_state_id', 'order_zip_code', 'order_country_id'] as $addressPart) {
-                    if (isset($ordersFieldsMapping[$addressPart])) {
-                        $address .= ', ' . $rows[$ordersFieldsMapping[$addressPart]];
-                    }
-                }
-
-                echo "$iRow --> " . $ordersFieldsMapping['day_scheduled_for_YYMMDD'] . ', ' . $rows[$ordersFieldsMapping['day_scheduled_for_YYMMDD']] . '<br>';
+                echo "$iRow --> " . $scheduleColumn . ', ' . ($rows[$scheduleColumn] ?? '') . '<br>';
 
                 $parametersArray = [];
 
@@ -341,7 +334,7 @@ class Order extends Common
                 $parametersArray['cached_lng'] = $cached_lng;
 
                 foreach ($allOrderFields as $orderField) {
-                    if (isset($ordersFieldsMapping[$orderField])) {
+                    if (isset($ordersFieldsMapping[$orderField], $rows[$ordersFieldsMapping[$orderField]])) {
                         $parametersArray[$orderField] = $rows[$ordersFieldsMapping[$orderField]];
                     }
                 }
