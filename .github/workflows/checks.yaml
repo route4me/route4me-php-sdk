@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 customer list requests
+        run: php tests/customer-list.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
