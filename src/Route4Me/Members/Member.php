@@ -238,6 +238,24 @@ class Member extends \Route4Me\Common
         return $response;
     }
 
+    /**
+     * Expire an active user session.
+     * @param array|object $params Fields: session_guid, user_id and format.
+     * @return mixed Decoded session expiry response.
+     * @throws \Route4Me\Exception\ApiError
+     */
+    public static function expireSession($params)
+    {
+        $allQueryFields = ['session_guid', 'user_id', 'format'];
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::EXPIRE_SESSION,
+            'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
+        ]);
+    }
+
     public static function memberAuthentication($params)
     {
         $allBodyFields = ['strEmail', 'strPassword', 'format'];
