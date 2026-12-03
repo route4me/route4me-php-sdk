@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V4 telematics examples offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/telematics-examples.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
