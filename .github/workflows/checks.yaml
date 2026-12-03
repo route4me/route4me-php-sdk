@@ -42,6 +42,7 @@ jobs:
           php tests/oa-users.php
           php tests/team-files.php
           php tests/account-geofence.php
+          php tests/oa-login.php
 
   phpstan:
     name: phpstan
