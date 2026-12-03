@@ -116,6 +116,31 @@ Now execute the dependency manager (https://getcomposer.org/download/) in your p
 
 ## Examples
 
+### OA login
+
+Pass the account email and password to the OA login method. The returned
+array contains the user and token. The configured SDK account key retains
+its value.
+
+```php
+$login = \Route4Me\OA\Authentication::login($email, $password);
+$token = $login['token'];
+```
+
+### Update account geofence settings
+
+With the SDK account key configured, submit the three geofence form values.
+The method returns the reply bytes and raises the SDK's normal API error on
+a failed request.
+
+```php
+$reply = \Route4Me\AccountSettings::updateGeofence([
+    'geofence_type' => 'circle',
+    'geofence_size' => 30,
+    'geofence_time_on_site' => 21,
+]);
+```
+
 ### Single Driver Route Optimization
 
 ```php

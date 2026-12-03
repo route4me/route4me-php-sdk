@@ -40,6 +40,8 @@ class Route4Me
      *   string url                        - HTTP URL.
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
+     *   bool   include_api_key            - Append the configured account key (default true).
+     *   bool   follow_redirects           - Follow HTTP redirects (default true).
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
      *   string HTTPHEADER                 - Content type of body e.g.
@@ -48,6 +50,7 @@ class Route4Me
      *   array  HTTPHEADERS                - Array of headers.
      *   string FILE                       - Path to uploading file.
      *   array  return_headers             - Array of response headers to return as a result.
+     *   bool   return_raw                 - Preserve successful response bytes instead of decoding them.
      * @throws ApiError
      */
     public static function makeRequst($options)
@@ -78,11 +81,16 @@ class Route4Me
 
         $ch = curl_init();
 
-        $url = isset($options['url'])
-            ? $options['url'] . '?' . http_build_query(array_merge(
+        $includeApiKey = ($options['include_api_key'] ?? true) !== false;
+        $followRedirects = ($options['follow_redirects'] ?? true) !== false;
+        $url = '';
+        if (isset($options['url'])) {
+            $queryString = http_build_query(array_merge(
                 $query,
-                ['api_key' => self::getApiKey()]
-            )) : '';
+                $includeApiKey ? ['api_key' => self::getApiKey()] : []
+            ));
+            $url = $options['url'] . (($includeApiKey || $queryString !== '') ? '?' . $queryString : '');
+        }
 
         // Per-request host override; falls back to the global default so existing
         // setBaseUrl() callers are unaffected. Prevents one call's host from leaking
@@ -93,7 +101,7 @@ class Route4Me
             CURLOPT_URL => $baseUrl . $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 120,
-            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_FOLLOWLOCATION => $followRedirects,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_HTTPHEADER => $headers,
@@ -118,7 +126,7 @@ class Route4Me
         if ($file != null) {
             $cfile = new \CURLFile($file, '', '');
             $body['strFilename'] = $cfile;
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $followRedirects);
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         } else {
@@ -142,7 +150,9 @@ class Route4Me
                             $bodyData = json_encode($body);
                         }
                         curl_setopt($ch, CURLOPT_POST, 1);
-                        curl_setopt($ch, CURLOPT_POSTREDIR, 7);
+                        if ($followRedirects) {
+                            curl_setopt($ch, CURLOPT_POSTREDIR, 7);
+                        }
                         curl_setopt($ch, CURLOPT_POSTFIELDS, $bodyData);
                     }
                     break;
@@ -177,8 +187,13 @@ class Route4Me
             curl_close($ch);
         }
 
+        $returnRaw = ($options['return_raw'] ?? false) === true;
+        if ($returnRaw && $result === false) {
+            throw new ApiError($curlError, (int)$code);
+        }
+
         $json = null;
-        if (strpos($result, '<?xml') > -1) {
+        if (!$returnRaw && strpos($result, '<?xml') > -1) {
             $xml = simplexml_load_string($result);
             $json = self::object2array($xml);
         } else {
@@ -192,7 +207,7 @@ class Route4Me
                 if (count($response_headers) !== 0) {
                     $res = [
                         'code' => $code,
-                        'data' => $json,
+                        'data' => $returnRaw ? $result : $json,
                     ];
                     foreach ($return_headers as $key => $value) {
                         // most headers has char '-' but it is forbidden in PHP names replace it with '_'
@@ -202,11 +217,11 @@ class Route4Me
 
                     return $res;
                 }
-                if ($code == 204) {
+                if ($code == 204 && !$returnRaw) {
                     return true;
                 }
 
-                return $json;
+                return $returnRaw ? $result : $json;
             }
         } elseif (isset($code) && (!isset($result) || !$result)) {
             throw new ApiError($curlError, $code, $result);
