@@ -21,7 +21,7 @@ $stops = [['label' => 'first', 'tags' => ['north', 'west']]];
 $rows = [];
 for ($i = 0; $i < $size; ++$i) {
     $rows[] = [
-        'order_id' => str_pad((string) $i, 8, '0', STR_PAD_LEFT),
+        'order_id' => str_pad((string)$i, 8, '0', STR_PAD_LEFT),
         'addresses' => $stops,
         'custom_user_fields' => ['tag' => &$tag],
         'is_pending' => false,
