@@ -214,7 +214,7 @@ class AddressNote extends Common
         }
 
         $allQueryFields = ['route_id', 'address_id', 'format', 'dev_lat', 'dev_lng'];
-        $allBodyFields = ['strUpdateType', 'strUpdateType', 'strNoteContents'];
+        $allBodyFields = ['strUpdateType', 'strNoteContents'];
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ROUTE_NOTES_ADD,
