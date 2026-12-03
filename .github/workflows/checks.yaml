@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Verify native collection and bulk workload semantics
+        run: php tests/native-bulk.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
