@@ -38,6 +38,12 @@ class Endpoint
 
     const JSON_GEOCODE = '/actions/upload/json-geocode.php';
 
+    const FILE_UPLOAD = '/actions/upload/upload.php';
+
+    const FILE_UPLOAD_PREVIEW = '/actions/upload/csv-xls-preview.php';
+
+    const FILE_UPLOAD_GEOCODE = '/actions/upload/csv-xls-geocode.php';
+
     const STREET_DATA = 'https://rapid.route4me.com/street_data/';
 
     const STREET_DATA_ZIPCODE = 'https://rapid.route4me.com/street_data/zipcode/';
