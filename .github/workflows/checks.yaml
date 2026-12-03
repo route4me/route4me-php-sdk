@@ -35,6 +35,9 @@ jobs:
       - name: Check CSV order validation errors
         run: php tests/csv-order-errors.php
 
+      - name: Check offline CSV import workload compatibility
+        run: php benchmarks/csv-orders.php verify 10
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
