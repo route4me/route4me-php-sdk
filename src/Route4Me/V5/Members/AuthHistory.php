@@ -7,7 +7,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class AuthHistory
 {
-    /** Get the authenticated member's API capabilities and preferences. */
+    /**
+     * Get the authenticated member's API capabilities and preferences.
+     */
     public static function getApiConfig()
     {
         return Route4Me::makeRequst([
