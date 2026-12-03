@@ -2,11 +2,11 @@
 
 use Route4Me\Route4Me;
 use Route4MeBenchmark\ExtendedMetadataRecord;
-use Route4MeBenchmark\MetadataRecord;
 use function Route4MeBenchmark\metadataDigest;
 use function Route4MeBenchmark\metadataExclusions;
 use function Route4MeBenchmark\metadataFixture;
 use function Route4MeBenchmark\metadataLookups;
+use Route4MeBenchmark\MetadataRecord;
 
 spl_autoload_register(static function ($class) {
     $path = __DIR__ . '/../src/' . str_replace('\\', '/', $class) . '.php';
