@@ -32,6 +32,12 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check order object lifetimes offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php benchmarks/order-lifetimes.php verify 1 1
+          php benchmarks/order-lifetimes.php verify 100 10
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
