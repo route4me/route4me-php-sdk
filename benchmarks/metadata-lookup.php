@@ -4,6 +4,7 @@ use Route4Me\Route4Me;
 use function Route4MeBenchmark\metadataDigest;
 use function Route4MeBenchmark\metadataExclusions;
 use function Route4MeBenchmark\metadataFixture;
+use function Route4MeBenchmark\metadataIndexedLookups;
 use function Route4MeBenchmark\metadataLookups;
 
 function metadataCpuMicroseconds() : int
@@ -18,10 +19,10 @@ $mode = $argv[1] ?? '';
 $count = filter_var($argv[2] ?? null, FILTER_VALIDATE_INT);
 $pattern = $argv[3] ?? '';
 $layout = $argv[4] ?? '';
-if (!in_array($mode, ['sample', 'count-work'], true) || !in_array($count, [1, 10, 100, 1000, 10000], true)
+if (!in_array($mode, ['sample', 'sample-index', 'count-work'], true) || !in_array($count, [1, 10, 100, 1000, 10000], true)
     || !in_array($pattern, ['single', 'repeated'], true) || !in_array($layout, ['dense', 'sparse', 'mixed'], true)
     || count($argv) < 5 || count($argv) > 6) {
-    fwrite(STDERR, 'Use sample|count-work 1|10|100|1000|10000 single|repeated dense|sparse|mixed [SDK_AUTOLOADER].' . PHP_EOL);
+    fwrite(STDERR, 'Use sample|sample-index|count-work 1|10|100|1000|10000 single|repeated dense|sparse|mixed [SDK_AUTOLOADER].' . PHP_EOL);
     exit(2);
 }
 $autoload = $argv[5] ?? __DIR__ . '/../vendor/autoload.php';
@@ -52,7 +53,7 @@ if ($mode === 'count-work') {
         memory_reset_peak_usage();
     }
     $start = hrtime(true);
-    $output = metadataLookups($rows, $exclusions);
+    $output = $mode === 'sample-index' ? metadataIndexedLookups($rows, $exclusions) : metadataLookups($rows, $exclusions);
     $elapsed = hrtime(true) - $start;
     $endMemory = memory_get_usage();
     $peakMemory = memory_get_peak_usage();
@@ -74,8 +75,11 @@ if (metadataDigest($rows) !== $inputDigest || metadataDigest($exclusions) !== $e
     throw new RuntimeException('Metadata lookup changed caller-owned input');
 }
 unset($output);
-if ($mode === 'sample') {
+if ($mode !== 'count-work') {
     $metrics['memory_after_release_bytes'] = memory_get_usage();
+}
+if ($mode !== 'sample-index') {
+    $metrics['sdk_calls'] = $count * count($exclusions);
 }
 echo json_encode([
     'fixture_version' => 1,
@@ -84,7 +88,7 @@ echo json_encode([
     'records' => $count,
     'pattern' => $pattern,
     'layout' => $layout,
-    'sdk_calls' => $count * count($exclusions),
+    'field_selections' => $count * count($exclusions),
     'input_sha256' => $inputDigest,
     'exclusions_sha256' => $exclusionsDigest,
     'output_sha256' => $outputDigest,

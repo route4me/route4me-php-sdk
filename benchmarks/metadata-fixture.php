@@ -86,3 +86,48 @@ function metadataDigest(array $rows) : string
     // serialize retains PHP key types/order and shared-reference topology.
     return hash('sha256', serialize($rows));
 }
+
+function metadataIndexedLookups(array $rows, array $exclusions) : array
+{
+    // For these fixtures the legacy search excludes a field only when its first
+    // matching value has a numeric key. Store false matches as well as true ones.
+    $indexes = [];
+    foreach ($exclusions as $position => $exclude) {
+        $index = [];
+        foreach ($exclude as $key => $value) {
+            if (!is_string($value) || is_numeric($value)) {
+                $index = null;
+                break;
+            }
+            if (!isset($index[$value])) {
+                $index[$value] = is_numeric($key);
+            }
+        }
+        $indexes[$position] = $index;
+    }
+
+    $output = [];
+    foreach ($rows as $key => $row) {
+        $output[$key] = [];
+        foreach ($exclusions as $position => $exclude) {
+            $index = $indexes[$position];
+            if ($index === null || !$row instanceof MetadataRecord) {
+                $output[$key][] = Route4Me::getObjectProperties($row, $exclude);
+                continue;
+            }
+            $fields = [];
+            foreach (get_object_vars($row) as $name => $value) {
+                if (!is_string($name)) {
+                    $fields = Route4Me::getObjectProperties($row, $exclude);
+                    break;
+                }
+                if (property_exists($row, $name) && !($index[$name] ?? false)) {
+                    $fields[] = $name;
+                }
+            }
+            $output[$key][] = $fields;
+        }
+    }
+
+    return $output;
+}

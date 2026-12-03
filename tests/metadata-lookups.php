@@ -5,6 +5,7 @@ use Route4MeBenchmark\ExtendedMetadataRecord;
 use function Route4MeBenchmark\metadataDigest;
 use function Route4MeBenchmark\metadataExclusions;
 use function Route4MeBenchmark\metadataFixture;
+use function Route4MeBenchmark\metadataIndexedLookups;
 use function Route4MeBenchmark\metadataLookups;
 use Route4MeBenchmark\MetadataRecord;
 
@@ -32,6 +33,9 @@ function checkMetadataLookups() : void
             $inputDigest = metadataDigest($rows);
             $exclusionsDigest = metadataDigest($exclusions);
             $output = metadataLookups($rows, $exclusions);
+            if (metadataIndexedLookups($rows, $exclusions) !== $output) {
+                throw new RuntimeException('Indexed lookups changed the SDK results');
+            }
             if (array_keys($output) !== array_keys($rows) || metadataDigest($rows) !== $inputDigest
                 || metadataDigest($exclusions) !== $exclusionsDigest) {
                 throw new RuntimeException('Lookup changed collection keys or caller-owned input');
@@ -90,5 +94,12 @@ function checkMetadataLookups() : void
 
 // Counters are loaded before the SDK's first lookup. No timings are collected.
 checkMetadataLookups();
-echo json_encode(['mode' => 'count-work', 'checks' => 'passed', 'calls' => $metadata_work_counts], JSON_THROW_ON_ERROR) . PHP_EOL;
+$baselineCounts = $metadata_work_counts;
+$record = new ExtendedMetadataRecord();
+$edgeCases = [['label' => 'alias', 7 => 'alias'], ['007' => 'priority'], ['2'], [false], [true], [0], [null]];
+$records = ['fixture' => $record, 'other' => (object)['alias' => 'kept', 'priority' => 0]];
+if (metadataIndexedLookups($records, $edgeCases) !== metadataLookups($records, $edgeCases)) {
+    throw new RuntimeException('Indexed lookups changed first-match or loose-comparison behavior');
+}
+echo json_encode(['mode' => 'count-work', 'checks' => 'passed', 'calls' => $baselineCounts], JSON_THROW_ON_ERROR) . PHP_EOL;
 restore_error_handler();
