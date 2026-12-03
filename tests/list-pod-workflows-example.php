@@ -2,8 +2,8 @@
 
 namespace Route4Me;
 
-use RuntimeException;
 use Route4Me\V5\Enum\Endpoint;
+use RuntimeException;
 
 function curl_setopt_array($handle, $options)
 {
