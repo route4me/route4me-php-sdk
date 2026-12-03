@@ -43,6 +43,7 @@ jobs:
           php tests/team-files.php
           php tests/account-geofence.php
           php tests/oa-login.php
+          php tests/oa-user-mutations.php
 
   phpstan:
     name: phpstan

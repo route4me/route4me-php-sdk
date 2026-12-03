@@ -10,6 +10,27 @@ use Route4Me\Route4Me;
 class Admins
 {
     /**
+     * @param array|object $params company_name, first_name, password, last_name,
+     *     website, email and phone_number.
+     */
+    public function createAdmin($params)
+    {
+        $fields = ['company_name', 'first_name', 'password', 'last_name', 'website', 'email', 'phone_number'];
+        $body = (object)Route4Me::generateRequestParameters($fields, $params);
+
+        return $this->request('', 'POST', $body, false);
+    }
+
+    public function setAdminActive($adminId, $active)
+    {
+        if (!is_bool($active)) {
+            throw new BadParam('The administrator active state must be a boolean.');
+        }
+
+        return $this->request($this->adminPath($adminId), 'PATCH', ['is_active' => $active], false);
+    }
+
+    /**
      * List OA user administrators.
      * @return mixed Complete decoded response, including data.
      * @throws ApiError
@@ -68,12 +89,13 @@ class Admins
         return '/' . rawurlencode((string)$adminId);
     }
 
-    private function request($path, $method, $body = null)
+    private function request($path, $method, $body = null, $followRedirects = true)
     {
         $options = [
             'baseUrl' => '',
             'url' => Endpoint::OA_ADMINS . $path,
             'method' => $method,
+            'follow_redirects' => $followRedirects,
             'HTTPHEADERS' => ['Accept: application/json'],
         ];
         if ($body !== null) {
