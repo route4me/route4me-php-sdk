@@ -59,10 +59,6 @@ class OptimizationProblem extends Common
 
     public function __construct()
     {
-        /*
-         * TO DO: Replace endpoint after finishing Optimization Wrapper in API 5
-         */
-        Route4me::setBaseUrl(EndpointV4::BASE_URL);
         $this->parameters = new RouteParameters();
     }
 

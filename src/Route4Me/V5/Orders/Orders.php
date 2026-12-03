@@ -16,7 +16,6 @@ class Orders extends Common
 {
     public function __construct()
     {
-        Route4Me::setBaseUrl('');
     }
 
     /**
@@ -98,6 +97,7 @@ class Orders extends Common
 
         return $this->toResponseOrder(Route4Me::makeRequst([
             'url' => Endpoint::ORDER_CREATE,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params_or_order),
@@ -117,6 +117,7 @@ class Orders extends Common
     {
         return $this->toResponseOrder(Route4Me::makeRequst([
             'url' => Endpoint::ORDER . '/' . $order_id,
+            'baseUrl' => '',
             'method' => 'GET',
         ]));
     }
@@ -146,6 +147,7 @@ class Orders extends Common
 
         return $this->toResponseOrder(Route4Me::makeRequst([
             'url' => Endpoint::ORDER . '/' . $order_id,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -165,6 +167,7 @@ class Orders extends Common
     {
         $res = Route4Me::makeRequst([
             'url' => Endpoint::ORDER . '/' . $order_id,
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]);
 
@@ -279,6 +282,7 @@ class Orders extends Common
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ORDER,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => ($params ? Route4Me::generateRequestParameters($allBodyFields, $params) : []),
@@ -312,6 +316,7 @@ class Orders extends Common
 
         $res = Route4Me::makeRequst([
             'url' => Endpoint::ORDER_BATCH_UPDATE_FILTER,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -333,6 +338,7 @@ class Orders extends Common
     {
         $res = Route4Me::makeRequst([
             'url' => Endpoint::ORDER_BATCH_DELETE,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => ['order_ids' => $orderIds],
@@ -366,6 +372,7 @@ class Orders extends Common
 
         $res = Route4Me::makeRequst([
             'url' => Endpoint::ORDER_BATCH_UPDATE,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => [
@@ -413,6 +420,7 @@ class Orders extends Common
 
         $res = Route4Me::makeRequst([
             'url' => Endpoint::ORDER_BATCH_CREATE,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => ['data' => $body],
@@ -433,6 +441,7 @@ class Orders extends Common
     {
         $res = Route4Me::makeRequst([
             'url' => Endpoint::ORDER_CUSTOM_FIELDS,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
         $ocf = [];
@@ -465,6 +474,7 @@ class Orders extends Common
 
         return $this->toCustomField(Route4Me::makeRequst([
             'url' => Endpoint::ORDER_CUSTOM_FIELDS,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params_or_custom_field),
@@ -490,6 +500,7 @@ class Orders extends Common
 
         return $this->toCustomField(Route4Me::makeRequst([
             'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . $uuid,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params_or_custom_field),
@@ -509,6 +520,7 @@ class Orders extends Common
     {
         return $this->toCustomField(Route4Me::makeRequst([
             'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . $uuid,
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]));
     }

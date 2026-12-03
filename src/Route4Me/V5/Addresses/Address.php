@@ -544,8 +544,6 @@ class Address extends \Route4Me\Common
 
     public function __construct()
     {
-        // TO DO: replace with API 5 endpoint after finishing.
-        Route4Me::setBaseUrl(Endpoint4::BASE_URL);
     }
 
     public static function getAddress($routeId, $addressId)
