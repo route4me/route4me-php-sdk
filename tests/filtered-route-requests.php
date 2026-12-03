@@ -74,6 +74,41 @@ $response = '{"data":[],"links":{},"meta":{"total":0}}';
 $expected['page'] = 3;
 $expected['per_page'] = 5;
 expectRouteRequest(Route::getRoutesByDateTimeZone($dates[0], $dates[1], 'America/New_York', 3, 5), $searchUrl, $expected);
+
+$response = '{"status":true}';
+foreach ([true, false] as $visited) {
+    foreach (['route' => 'setVisitedViaRouteAction', 'address' => 'setVisitedViaAddressAction'] as $action => $method) {
+        $result = Address::$method('R/1', '007', 12, $visited);
+        $url = $action === 'route'
+            ? 'https://api.route4me.com/api/route/mark_address_visited.php'
+            : 'https://api.route4me.com/api/address/update_address_visited.php';
+        $query = ['route_id' => 'R/1', 'address_id' => '007', 'member_id' => 12];
+        if ($action === 'route') {
+            $query['is_visited'] = $visited ? 'true' : 'false';
+            $query['format'] = 'json';
+        } else {
+            $query['is_visited'] = (int)$visited;
+        }
+        $query['api_key'] = 'offline';
+        if ($result !== ['status' => true] || $options[CURLOPT_URL] !== $url . '?' . http_build_query($query)
+            || ($options[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || isset($options[CURLOPT_POSTFIELDS])
+            || Route4Me::getBaseUrl() !== 'https://example.invalid'
+        ) {
+            throw new RuntimeException('Unexpected visit action request or result');
+        }
+    }
+}
+
+$query = ['route_id' => 'R/1', 'address_id' => 7, 'is_visited' => 1, 'member_id' => 12];
+$legacyAddress = new Address();
+Route4Me::setBaseUrl('https://example.invalid');
+$legacyAddress->markAsVisited($query);
+if ($options[CURLOPT_URL] !== 'https://example.invalid/actions/address/update_address_visited.php?' . http_build_query($query + ['api_key' => 'offline'])
+    || ($options[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT'
+) {
+    throw new RuntimeException('Legacy visited action changed');
+}
+
 $response = '{"error":"Invalid filter"}';
 $status = 422;
 
