@@ -4,7 +4,6 @@ namespace Route4Me\Members;
 
 use InvalidArgumentException;
 use JsonException;
-use Route4Me\Enum\Endpoint;
 use Route4Me\Route4Me;
 use stdClass;
 
@@ -13,6 +12,8 @@ use stdClass;
  */
 class LegacyMembers
 {
+    private const PATH = '/api/member/view_users.php';
+
     /**
      * Update a member using a caller-supplied JSON object with member_id.
      *
@@ -54,7 +55,7 @@ class LegacyMembers
 
         return Route4Me::makeRequst([
             'baseUrl' => 'https://www.route4me.com',
-            'url' => Endpoint::VIEW_USERS,
+            'url' => self::PATH,
             'method' => $method,
             'HTTPHEADERS' => ['Accept: application/json', 'Content-Type: application/json'],
             'body' => $payload,
