@@ -32,6 +32,15 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check request field cache isolation
+        run: |
+          composer dump-autoload --no-plugins --no-scripts --no-dev
+          for strategy in uncached bounded; do
+            for workload in cold warm churn; do
+              php benchmarks/cache-boundaries.php verify "$strategy" "$workload" 100 || exit 1
+            done
+          done
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
