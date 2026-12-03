@@ -182,6 +182,8 @@ class Endpoint
 
     const ADDRESSES_JOB_TRACKER_RESULT = self::MAIN_HOST . '/address-book/addresses/job-tracker/result';
 
+    const ADDRESS_BARCODES = self::MAIN_HOST . '/address-barcodes';
+
     const POD_WORKFLOW = self::MAIN_HOST . '/workflows';
 
     const ORDER = self::MAIN_HOST . '/orders-platform';
