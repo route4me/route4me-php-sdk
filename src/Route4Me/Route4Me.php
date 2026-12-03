@@ -222,9 +222,12 @@ class Route4Me
                 throw new ApiError($msg, $code, $result);
             } elseif (isset($json['error']) && !empty($json['error'])) {
                 throw new ApiError($json['error'], $code, $result);
-            } elseif (isset($json['error'])) {
+            } elseif (is_array($json['errors'] ?? null) && ($json['errors'] !== [] || isset($json['error']))) {
                 $msg = '';
-                foreach ($json['errors'] as $key => $value) {
+                foreach ($json['errors'] as $value) {
+                    if (is_array($value)) {
+                        throw new ApiError($result, $code, $result);
+                    }
                     if ($msg !== '') {
                         $msg .= PHP_EOL;
                     }
