@@ -72,6 +72,8 @@ class Endpoint
 
     const ORDER_V4 = '/api.v4/order.php';
 
+    const ORDER_CHANGES = '/api.v4/orders/changes.php';
+
     const ORDER_CUSTOM_FIELDS_V4 = '/api.v4/order_custom_user_fields.php';
 
     const ROUTE_V4 = '/api.v4/route.php';
