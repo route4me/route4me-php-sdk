@@ -43,6 +43,9 @@ jobs:
       - name: Check destination lookup offline
         run: php tests/destination-lookup.php
 
+      - name: Check route recomputation and existing path reads offline
+        run: php tests/route-recompute.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
