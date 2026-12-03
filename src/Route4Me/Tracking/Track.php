@@ -41,7 +41,7 @@ class Track extends Route4Me\Common
      * @param array $params Fields: member_id, route_id, course, speed, lat, lng,
      *                      device_type and device_guid.
      * @return mixed Decoded tracking response.
-     * @throws \Route4Me\Exception\ApiError
+     * @throws Route4Me\Exception\ApiError
      */
     public static function createRouteTracking(array $params)
     {
