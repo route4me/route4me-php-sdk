@@ -13,3 +13,11 @@ To send addresses directly as JSON, run:
 ```sh
 php examples/FileUpload/files.php geocode-addresses
 ```
+
+To upload your own batch to temporary geocoding storage, supply a JSON file containing an array of address objects. The SDK wraps that array in the `rows` field and posts it to `/actions/upload/json-geocode.php`. The example prints the API receipt, which can include `temporary_addresses_storage_id` and `address_count`.
+
+```sh
+php examples/FileUpload/files.php geocode-addresses addresses.json
+```
+
+The example reads one batch into memory. Applications that already process addresses in chunks can pass each chunk to `FileUpload::geocodeAddresses()` directly.

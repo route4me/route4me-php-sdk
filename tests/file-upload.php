@@ -29,7 +29,7 @@ function curl_exec($handle)
 {
     ++$GLOBALS['transfers'];
 
-    return '{"status":true,"count":0}';
+    return $GLOBALS['response'] ?? '{"status":true,"count":0}';
 }
 
 function curl_getinfo($handle, $option)
@@ -81,4 +81,26 @@ foreach ([__DIR__, __FILE__ . '.missing'] as $invalidPath) {
         }
     }
     throw new RuntimeException('Invalid upload file started a request');
+}
+
+// Run the public bulk-file example using a synthetic address file and receipt.
+$batch = tmpfile();
+fwrite($batch, '[{"address":"First","custom_data":{}},{"address":"Second","lat":0}]');
+fflush($batch);
+$argv = ['files.php', 'geocode-addresses', stream_get_meta_data($batch)['uri']];
+$argc = count($argv);
+$response = '{"status":true,"temporary_addresses_storage_id":"storage-example","address_count":2}';
+putenv('ROUTE4ME_API_KEY=offline');
+$before = $transfers;
+ob_start();
+require __DIR__ . '/../examples/FileUpload/files.php';
+$output = ob_get_clean();
+fclose($batch);
+if ($transfers !== $before + 1 || empty($options[CURLOPT_POST])
+    || $options[CURLOPT_URL] !== 'https://example.invalid/actions/upload/json-geocode.php?api_key=offline'
+    || $options[CURLOPT_POSTFIELDS] !== '{"rows":[{"address":"First","custom_data":{}},{"address":"Second","lat":0}]}'
+    || strpos($output, '[temporary_addresses_storage_id] => storage-example') === false
+    || strpos($output, '[address_count] => 2') === false
+) {
+    throw new RuntimeException('Incorrect bulk address file request or receipt');
 }

@@ -32,7 +32,25 @@ switch ($argv[1] ?? '') {
         }
         exit("Usage: geocode-file UPLOAD_ID FILE\n");
     case 'geocode-addresses':
-        print_r(FileUpload::geocodeAddresses([['address' => '350 Fifth Avenue, New York, NY']]));
+        $addresses = [['address' => '350 Fifth Avenue, New York, NY']];
+        if ($argc > 3 || ($argc === 3 && (!is_file($argv[2]) || !is_readable($argv[2])))) {
+            fwrite(STDERR, "Usage: geocode-addresses [READABLE_JSON_FILE]\n");
+            exit(1);
+        }
+        if ($argc === 3) {
+            $addresses = json_decode(file_get_contents($argv[2]), false, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($addresses) || !$addresses) {
+                fwrite(STDERR, "Expected a JSON array of address objects.\n");
+                exit(1);
+            }
+            foreach ($addresses as $row) {
+                if (!($row instanceof stdClass)) {
+                    fwrite(STDERR, "Each address must be a JSON object.\n");
+                    exit(1);
+                }
+            }
+        }
+        print_r(FileUpload::geocodeAddresses($addresses));
         break;
     default:
         fwrite(STDERR, "Choose upload, preview, geocode-file, or geocode-addresses.\n");

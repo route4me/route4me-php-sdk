@@ -33,7 +33,9 @@ jobs:
         run: php tests/response-errors.php
 
       - name: Check file upload and geocoding requests
-        run: php tests/file-upload.php
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/file-upload.php
 
   phpstan:
     name: phpstan
