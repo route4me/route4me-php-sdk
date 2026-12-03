@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check tracking timestamp validation
+        run: php tests/tracking-timestamps.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

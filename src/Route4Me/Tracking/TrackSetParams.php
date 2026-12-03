@@ -91,8 +91,11 @@ class TrackSetParams extends Route4Me\Common
         }
 
         if (isset($params['device_timestamp'])) {
-            $template = '/[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}/i';
-            if (!preg_match($template, $params['device_timestamp'])) {
+            $timestamp = $params['device_timestamp'];
+            $template = '/\A([0-9]{4})-([0-9]{2})-([0-9]{2}) ([0-9]{2}):([0-9]{2}):([0-9]{2})\z/';
+            if (!is_string($timestamp) || !preg_match($template, $timestamp, $matches)
+                || !checkdate((int)$matches[2], (int)$matches[3], (int)$matches[1])
+                || (int)$matches[4] > 23 || (int)$matches[5] > 59 || (int)$matches[6] > 59) {
                 throw new BadParam('device_timestamp is invalid.');
             }
         }
