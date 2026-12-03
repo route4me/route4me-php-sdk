@@ -31,6 +31,7 @@ function curl_getinfo($handle, $option)
     if ($option !== CURLINFO_HTTP_CODE) {
         throw new RuntimeException('Unexpected cURL option');
     }
+
     return $GLOBALS['responseCode'];
 }
 

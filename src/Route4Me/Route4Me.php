@@ -178,7 +178,7 @@ class Route4Me
         }
 
         if ($result === false) {
-            throw new ApiError($curlError, (int) $code);
+            throw new ApiError($curlError, (int)$code);
         }
 
         $json = null;
