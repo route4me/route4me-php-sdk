@@ -16,7 +16,6 @@ class Schedules extends Common
 {
     public function __construct()
     {
-        Route4Me::setBaseUrl('');
     }
 
     /**
@@ -44,6 +43,7 @@ class Schedules extends Common
 
         return $this->toSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULES,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -63,6 +63,7 @@ class Schedules extends Common
     {
         return $this->toSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . $scheduleId,
+            'baseUrl' => '',
             'method' => 'GET',
         ]));
     }
@@ -79,6 +80,7 @@ class Schedules extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULES,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
 
@@ -111,6 +113,7 @@ class Schedules extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULES_PAGINATION,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => [
                 'with_pagination' => true,
@@ -163,6 +166,7 @@ class Schedules extends Common
 
         return $this->toSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . $scheduleId,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -185,6 +189,7 @@ class Schedules extends Common
     {
         return $this->toSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . $scheduleId,
+            'baseUrl' => '',
             'method' => 'DELETE',
             'query' => ['with_routes' => $withRoutes],
         ]));
@@ -209,6 +214,7 @@ class Schedules extends Common
 
         return $this->toRouteSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -228,6 +234,7 @@ class Schedules extends Common
     {
         return $this->toRouteSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id,
+            'baseUrl' => '',
             'method' => 'GET',
         ]));
     }
@@ -244,6 +251,7 @@ class Schedules extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
 
@@ -276,6 +284,7 @@ class Schedules extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES_PAGINATION,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => [
                 'with_pagination' => true,
@@ -321,6 +330,7 @@ class Schedules extends Common
 
         return $this->toRouteSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -340,6 +350,7 @@ class Schedules extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id,
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]);
 
@@ -359,6 +370,7 @@ class Schedules extends Common
     {
         return $this->toRouteSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id . '/items',
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]));
     }
@@ -390,6 +402,7 @@ class Schedules extends Common
 
         return $this->toRouteSchedule(Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES_REPLACE . '/' . $route_id,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -411,6 +424,7 @@ class Schedules extends Common
     {
         return Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id . '/preview',
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => ['start' => $start, 'end' => $end],
         ]);
@@ -429,6 +443,7 @@ class Schedules extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULED_ROUTES_IS_COPY . '/' . $route_id,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
 
@@ -451,6 +466,7 @@ class Schedules extends Common
     {
         return Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_SCHEDULED_ROUTES_GET_COPIES,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => [
@@ -490,6 +506,7 @@ class Schedules extends Common
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RECURRING_ROUTES_MASTER_ROUTES,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
