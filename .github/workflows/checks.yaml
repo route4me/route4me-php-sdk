@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check account and member reader requests
+        run: php tests/account-readers.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
