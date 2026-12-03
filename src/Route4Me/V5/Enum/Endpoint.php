@@ -58,6 +58,10 @@ class Endpoint
 
     const VehicleLocation = self::MAIN_HOST . '/vehicles/location';
 
+    const VehicleJobResult = self::MAIN_HOST . '/vehicles/job-tracker/result';
+
+    const VehicleJobStatus = self::MAIN_HOST . '/vehicles/job-tracker/status';
+
     const VehicleProfiles = self::MAIN_HOST . '/vehicle-profiles';
 
     const VehicleLicense = self::MAIN_HOST . '/vehicles/license';
