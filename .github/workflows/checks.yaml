@@ -35,6 +35,9 @@ jobs:
       - name: Check offline Depot API readers
         run: php tests/depot-readers.php
 
+      - name: Check offline Depot job deletion and downloads
+        run: php tests/depot-jobs-extra.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
