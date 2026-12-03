@@ -605,16 +605,18 @@ class Route extends Common
      */
     public function updateRoute($params)
     {
-        $allQueryFields = ['route_id', 'reoptimize', 'route_destination_id'];
+        $allQueryFields = ['route_id', 'reoptimize', 'route_destination_id', 'recompute_directions'];
         $allBodyFields = ['addresses', 'parameters', 'unlink_from_master_optimization'];
+        $body = (isset($params['addresses']) || isset($params['parameters']) || isset($params['unlink_from_master_optimization']))
+            ? Route4Me::generateRequestParameters($allBodyFields, $params)
+            : null;
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ROUTE_V4,
             'method' => 'PUT',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
-            'body' => (isset($params['addresses']) || isset($params['parameters']) || isset($params['unlink_from_master_optimization']))
-                            ? Route4Me::generateRequestParameters($allBodyFields, $params)
-                            : null,
+            'body' => $body,
+            'HTTPHEADER' => isset($params['recompute_directions']) && $body !== null ? 'Content-Type: application/json' : null,
         ]);
 
         return $result;
