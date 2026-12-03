@@ -33,6 +33,8 @@ $cases = [
     'empty singular error' => ['{"error":""}', '{"error":""}'],
     'multiple errors' => ['{"errors":["first","second"]}', 'first' . PHP_EOL . 'second'],
     'singular error takes precedence' => ['{"error":"primary","errors":["other"]}', 'primary'],
+    'empty errors list' => ['{"errors":[]}', '{"errors":[]}'],
+    'empty singular error and list' => ['{"error":"","errors":[]}', ''],
     'invalid errors field' => ['{"errors":"bad"}', '{"errors":"bad"}'],
     'structured errors' => ['{"errors":[{"field":"invalid"}]}', '{"errors":[{"field":"invalid"}]}'],
 ];
