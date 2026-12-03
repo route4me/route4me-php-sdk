@@ -482,8 +482,12 @@ class Route extends DataObjectBase
 
     public function updateAddress($address = null)
     {
-        $body = sizeof($this->addresses) < 1 ? get_object_vars($this->parameters)
-            : ($this->addresses[0] ?? get_object_vars($this->parameters));
+        $body = $address ?? $this->addresses[0] ?? null;
+        if ($body === null) {
+            $body = is_object($this->parameters)
+                ? get_object_vars($this->parameters)
+                : (is_array($this->parameters) ? $this->parameters : []);
+        }
 
         $result = Route4Me::makeRequst([
             'url' => EndpointV4::ADDRESS_V4,
