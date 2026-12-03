@@ -4,7 +4,7 @@ This opt-in workload supports the serialization investigation in #185. It calls
 the real `Order::addOrdersFromCsvFile()` with an in-memory CSV stream and captures
 synthetic cURL requests. It contains no production optimization or performance
 result. It depends on the CSV correctness fix in #158, exact base
-`55397ec6151d61410c78201c230faffe535e7ff4`; uncorrected master rejects a nonempty
+`2b127b198756c418f968cd84c6c534d1152a84ba`; uncorrected master rejects a nonempty
 header and cannot serve as a meaningful import baseline. Keep the workload PR
 based on `fix/php-csv-order-errors-62` until that fix lands, then retarget it.
 
