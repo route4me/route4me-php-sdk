@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check vehicle job readers offline
+        run: php tests/vehicle-jobs.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
