@@ -37,6 +37,8 @@ jobs:
           composer dump-autoload --no-dev --no-plugins --no-scripts
           php benchmarks/json-conversion.php verify encode 1000
           php benchmarks/json-conversion.php verify decode 1000
+            php benchmarks/form-conversion.php verify query 1000
+            php benchmarks/form-conversion.php verify multipart 1000
 
   phpstan:
     name: phpstan
