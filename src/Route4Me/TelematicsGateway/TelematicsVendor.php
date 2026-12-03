@@ -86,7 +86,7 @@ class TelematicsVendor extends Common
      */
     public static function GetTelematicsVendors($params)
     {
-        $allQueryFields = ['vendor_id', 'is_integrated', 'page', 'per_page', 'country', 'feature', 'search', 'vendors'];
+        $allQueryFields = ['vendor_id', 'is_integrated', 'page', 'per_page', 'country', 'feature', 'search', 'vendors', 'size', 'api_token'];
 
         $vendors = Route4Me::makeRequst([
             'baseUrl' => Endpoint::TELEMATICS_VENDORS,
@@ -159,7 +159,7 @@ class TelematicsVendor extends Common
     public static function getVendorById($vendorId)
     {
         if ($vendorId != null) {
-            return self::GetTelematicsVendors($vendorId);
+            return self::GetTelematicsVendors(['vendor_id' => $vendorId]);
         } else {
             return null;
         }
