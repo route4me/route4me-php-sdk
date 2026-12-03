@@ -35,6 +35,9 @@ jobs:
       - name: Check route custom data requests
         run: php tests/route-custom-data.php
 
+      - name: Check route custom data replacement offline
+        run: php tests/route-custom-data-update.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

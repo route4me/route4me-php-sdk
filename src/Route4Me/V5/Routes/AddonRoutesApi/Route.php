@@ -5,6 +5,7 @@ namespace Route4Me\V5\Routes\AddonRoutesApi;
 use Route4Me\Common as Common;
 use Route4Me\Enum\Endpoint as EndpointV4;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\Route4Me as Route4Me;
 use Route4Me\V5\Addresses\Address as Address;
 use Route4Me\V5\DataObjectBase as DataObjectBase;
@@ -12,6 +13,7 @@ use Route4Me\V5\Enum\Endpoint as Endpoint;
 use Route4Me\V5\Routes\AddonRoutesApi\RouteParametersQuery as RouteParametersQuery;
 use Route4Me\V5\Routes\RouteParameters as RouteParameters;
 use Route4Me\V5\Vehicles\DataTypes\Vehicle as Vehicle;
+use stdClass;
 
 class Route extends DataObjectBase
 {
@@ -206,6 +208,37 @@ class Route extends DataObjectBase
             'baseUrl' => '',
             'url' => str_replace('{route_id}', rawurlencode($routeId), Endpoint::RouteCustomData),
             'method' => 'GET',
+        ]);
+    }
+
+    /**
+     * Replace all custom data for a route with a dictionary of string or null values.
+     * Omitted keys are removed; a null-valued entry can clear stored custom data.
+     *
+     * @param string $routeId Nonempty route identifier, encoded as one path segment.
+     * @param array|stdClass $customData Complete replacement dictionary.
+     * @return mixed Complete decoded response.
+     * @throws ApiError
+     * @throws BadParam
+     */
+    public static function updateRouteCustomData(string $routeId, $customData)
+    {
+        if (trim($routeId) === '' || $routeId === '.' || $routeId === '..'
+            || (!is_array($customData) && !$customData instanceof stdClass)) {
+            throw new BadParam('Supply a route ID and a custom-data dictionary.');
+        }
+        foreach ($customData as $value) {
+            if ($value !== null && !is_string($value)) {
+                throw new BadParam('Custom-data values must be strings or null.');
+            }
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => str_replace('{route_id}', rawurlencode($routeId), Endpoint::RouteCustomData),
+            'method' => 'PUT',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => (object)$customData,
         ]);
     }
 
