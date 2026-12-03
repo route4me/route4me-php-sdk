@@ -58,6 +58,8 @@ class Endpoint
 
     const OA_USER_VENDORS = 'https://oa.route4me.com/api/v1/user/vendors';
 
+    const OA_API_KEYS = 'https://oa.route4me.com/api/v1/api_keys';
+
     const VERIFY_DEVICE_LICENSE = '/api/device/verify_device_license.php';
 
     const USER_LICENSE = '/api/member/user_license.php';
