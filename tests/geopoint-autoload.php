@@ -1,5 +1,16 @@
 <?php
 
+if (($argv[1] ?? null) === 'direct-include') {
+    require_once __DIR__ . '/../src/Route4Me/Common.php';
+    require_once __DIR__ . '/../src/Route4Me/V5/Addresses/GeoPoint.php';
+    $point = Route4Me\V5\GeoPoint::fromArray(['lat' => 0.0, 'lng' => -1.0]);
+    if (get_class($point) !== Route4Me\V5\GeoPoint::class || $point->toArray() !== ['lat' => 0.0, 'lng' => -1.0]) {
+        throw new RuntimeException('Loading the old file path changed the legacy GeoPoint model');
+    }
+
+    return;
+}
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 // Load each public name through Composer, rather than including model files.
