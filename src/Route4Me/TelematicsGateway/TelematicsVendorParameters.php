@@ -40,6 +40,12 @@ class TelematicsVendorParameters extends Common
     public $country;
 
     /**
+     * Vendor size: global, regional or local.
+     * @var string
+     */
+    public $size;
+
+    /**
      * Vendor's feature.
      * @var type string
      */
