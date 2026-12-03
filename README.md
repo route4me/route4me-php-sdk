@@ -116,6 +116,20 @@ Now execute the dependency manager (https://getcomposer.org/download/) in your p
 
 ## Examples
 
+### Update account geofence settings
+
+With the SDK account key configured, submit the three geofence form values.
+The method returns the reply bytes and raises the SDK's normal API error on
+a failed request.
+
+```php
+$reply = \Route4Me\AccountSettings::updateGeofence([
+    'geofence_type' => 'circle',
+    'geofence_size' => 30,
+    'geofence_time_on_site' => 21,
+]);
+```
+
 ### Single Driver Route Optimization
 
 ```php

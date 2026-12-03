@@ -8,6 +8,8 @@ class Endpoint
 
     const BASE_URL = 'https://api.route4me.com';
 
+    const ACCOUNT_SETTINGS = '/actions/myAccount_settings_action.php';
+
     const WH_BASE_URL = 'https://wh.route4me.com/modules';
 
     const AVOIDANCE_ZONE = '/api.v4/avoidance.php';
