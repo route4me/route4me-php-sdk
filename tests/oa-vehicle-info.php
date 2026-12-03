@@ -49,6 +49,7 @@ if (VehicleInfo::getAll(1) !== ['data' => [], 'metadata' => ['total' => 0]]) {
 }
 $code = 403;
 $fixtureBody = '{"error":"Access denied"}';
+
 try {
     VehicleInfo::getAll(1);
 } catch (ApiError $error) {

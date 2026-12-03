@@ -7,7 +7,9 @@ use Route4Me\Route4Me;
 
 class VehicleInfo
 {
-    /** Read an OA telematics vehicle page, including its metadata. */
+    /**
+     * Read an OA telematics vehicle page, including its metadata.
+     */
     public static function getAll(int $limit)
     {
         return Route4Me::makeRequst([

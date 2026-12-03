@@ -14,6 +14,7 @@ if (!$key || $limit === false) {
 }
 
 Route4Me::setApiKey($key);
+
 try {
     $page = VehicleInfo::getAll($limit);
     echo json_encode($page, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . PHP_EOL;
