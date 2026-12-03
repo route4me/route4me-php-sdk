@@ -94,16 +94,41 @@ class TeamManagement extends Common
             'method' => 'GET',
         ]);
 
-        if (is_array($result)) {
-            $arr = [];
-            foreach ($result as $key => $value) {
-                array_push($arr, $this->toResponseTeam($value));
-            }
+        return $this->toResponseTeams($result);
+    }
 
-            return $arr;
+    /**
+     * Search team members by text, driver status or optimization problem ID.
+     *
+     * @return ResponseTeam[]|null
+     */
+    public function getFilteredUsers(?string $query = null, ?bool $driversOnly = null, ?string $optimizationProblemId = null) : ?array
+    {
+        $result = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS,
+            'method' => 'GET',
+            'query' => [
+                'query' => $query,
+                'drivers_only' => $driversOnly,
+                'optimization_problem_id' => $optimizationProblemId,
+            ],
+        ]);
+
+        return $this->toResponseTeams($result);
+    }
+
+    private function toResponseTeams($result) : ?array
+    {
+        if (!is_array($result)) {
+            return null;
+        }
+        $members = [];
+        foreach ($result as $value) {
+            $members[] = $this->toResponseTeam($value);
         }
 
-        return null;
+        return $members;
     }
 
     /**
@@ -272,16 +297,7 @@ class TeamManagement extends Common
             'query' => Route4Me::generateRequestParameters($allQueryFields, $options),
         ]);
 
-        if (is_array($result)) {
-            $arr = [];
-            foreach ($result as $key => $value) {
-                array_push($arr, $this->toResponseTeam($value));
-            }
-
-            return $arr;
-        }
-
-        return null;
+        return $this->toResponseTeams($result);
     }
 
     private function toResponseTeam($result) : ResponseTeam
