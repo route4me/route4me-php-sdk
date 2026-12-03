@@ -44,6 +44,9 @@ jobs:
           php tests/account-geofence.php
           php tests/oa-login.php
 
+      - name: Check legacy member update and delete requests
+        run: php tests/legacy-members.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
