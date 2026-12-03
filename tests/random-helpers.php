@@ -132,35 +132,51 @@ foreach ([TelematicsVendor::class, GatewayVendor::class] as $vendorClass) {
     }
 }
 
-$vehicle = new Vehicle();
+// These overrides model applications written against the existing SDK declarations.
+$vehicle = new class extends Vehicle {
+    public function getRandomVehicleId($page, $perPage)
+    {
+        return parent::getRandomVehicleId($page, $perPage);
+    }
+};
 $vehicleEndpoint = Endpoint::WH_BASE_URL . Endpoint::VEHICLE_V4;
 foreach ([null, [], ['data' => []], ['data' => 'invalid']] as $payload) {
     $actual = requestFixture($payload, static function () use ($vehicle) {
-        return $vehicle->getRandomVehicleId();
+        return $vehicle->getRandomVehicleId(1, 10);
     }, $vehicleEndpoint, ['page' => 1, 'perPage' => 10, 'with_pagination' => 1]);
     expectSame(null, $actual, 'empty vehicle list');
 }
-foreach ([[], [4, 3], [null, null]] as $arguments) {
+foreach ([[1, 10], [4, 3], [null, null]] as $arguments) {
     $actual = requestFixture(['data' => [7 => ['vehicle_id' => 'vehicle-7']]], static function () use ($vehicle, $arguments) {
         return $vehicle->getRandomVehicleId(...$arguments);
     }, $vehicleEndpoint, ['page' => $arguments[0] ?? 1, 'perPage' => $arguments[1] ?? 10]);
     expectSame('vehicle-7', $actual, 'vehicle defaults and explicit pagination');
 }
 
-$order = new Order();
+$order = new class extends Order {
+    public function getRandomOrderId($offset, $limit)
+    {
+        return parent::getRandomOrderId($offset, $limit);
+    }
+
+    public function getRandomOrder($offset, $limit)
+    {
+        return parent::getRandomOrder($offset, $limit);
+    }
+};
 $orderData = ['order_id' => 42, 'address_1' => 'Example address'];
 $orderEndpoint = Endpoint::BASE_URL . Endpoint::ORDER_V4;
 foreach (['getRandomOrder' => $orderData, 'getRandomOrderId' => 42] as $method => $expected) {
     foreach ([null, [], ['results' => []], ['results' => 'invalid']] as $payload) {
         $actual = requestFixture($payload, static function () use ($order, $method) {
-            return $order->$method();
+            return $order->$method(0, 10);
         }, $orderEndpoint, ['offset' => 0, 'limit' => 10]);
         expectSame(null, $actual, $method . ' empty list');
     }
-    foreach ([[], [5, 2]] as $arguments) {
+    foreach ([[0, 10], [5, 2]] as $arguments) {
         $actual = requestFixture(['results' => [8 => $orderData]], static function () use ($order, $method, $arguments) {
             return $order->$method(...$arguments);
-        }, $orderEndpoint, ['offset' => $arguments[0] ?? 0, 'limit' => $arguments[1] ?? 10]);
+        }, $orderEndpoint, ['offset' => $arguments[0], 'limit' => $arguments[1]]);
         expectSame($expected, $actual, $method . ' preserved result');
     }
 }

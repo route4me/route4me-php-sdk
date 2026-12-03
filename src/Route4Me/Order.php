@@ -176,7 +176,7 @@ class Order extends Common
         return $response;
     }
 
-    public function getRandomOrderId($offset = 0, $limit = 10)
+    public function getRandomOrderId($offset, $limit)
     {
         $randomOrder = $this->getRandomOrder($offset, $limit);
 
@@ -187,7 +187,7 @@ class Order extends Common
         return $randomOrder['order_id'] ?? null;
     }
 
-    public function getRandomOrder($offset = 0, $limit = 10)
+    public function getRandomOrder($offset, $limit)
     {
         $params = ['offset' => $offset, 'limit' => $limit];
 

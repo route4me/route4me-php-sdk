@@ -113,7 +113,7 @@ class Vehicle extends Common
         return $response;
     }
 
-    public function getRandomVehicleId($page = 1, $perPage = 10)
+    public function getRandomVehicleId($page, $perPage)
     {
         $params = [
             'page' => $page ?? 1,
