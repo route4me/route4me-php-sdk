@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 address book group requests
+        run: php tests/address-book-groups.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
