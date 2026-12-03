@@ -6,7 +6,6 @@ use Route4Me\Common as Common;
 use Route4Me\Enum\Endpoint as EndpointV4;
 use Route4Me\Route4Me as Route4me;
 use Route4Me\V5\Addresses\Address as Address;
-use Route4Me\V5\Enum\Endpoint as Endpoint;
 use Route4Me\V5\Routes\AddonRoutesApi\Route as Route;
 use Route4Me\V5\Routes\RouteParameters as RouteParameters;
 

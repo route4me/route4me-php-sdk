@@ -4,7 +4,6 @@ namespace Route4Me\V5\Addresses;
 
 use Route4Me\Enum\Endpoint as Endpoint4;
 use Route4Me\Route4Me;
-use Route4Me\V5\Enum\Endpoint;
 
 /**
  * Class Address.
