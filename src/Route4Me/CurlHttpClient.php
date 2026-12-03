@@ -287,7 +287,7 @@ class CurlHttpClient
                 if (strpos(PHP_OS, 'WIN') !== false) {
                     $var_value = str_replace('/', '\\', $var_value);
                 } // win hack
-                $file_field_array[$var_name] = '@' . $var_value;
+                $file_field_array[$var_name] = new \CURLFile($var_value);
             }
         }
 
