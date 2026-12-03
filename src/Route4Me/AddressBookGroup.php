@@ -114,15 +114,11 @@ class AddressBookGroup extends Common
     {
         $abGroups = self::getAddressBookGroups($params);
 
-        if (isset($abGroups) && sizeof($abGroups) > 1) {
-            $groupsSize = sizeof($abGroups);
-
-                $randomGroupIndex = rand(0, $groupsSize - 1);
-
-                return $abGroups[$randomGroupIndex];
+        if (!is_array($abGroups) || $abGroups === []) {
+            return null;
         }
 
-        return null;
+        return $abGroups[array_rand($abGroups)];
     }
 
     /*

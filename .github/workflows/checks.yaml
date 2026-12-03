@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check random selection helpers
+        run: php tests/random-helpers.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

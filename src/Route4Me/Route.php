@@ -755,16 +755,12 @@ class Route extends Common
     public function GetRandomAddressFromRoute($route_id)
     {
         $route1 = self::getRoutes(['route_id' => $route_id]);
-
-        if (isset($route1)) {
-            $addresses = $route1->addresses;
-
-            $rnd = rand(0, sizeof($addresses) - 1);
-
-            return $addresses[$rnd];
-        } else {
+        $addresses = $route1 instanceof self ? $route1->addresses : (is_array($route1) ? ($route1['addresses'] ?? null) : null);
+        if (!is_array($addresses) || $addresses === []) {
             return null;
         }
+
+        return $addresses[array_rand($addresses)];
     }
 
     public function getRouteId()
