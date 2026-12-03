@@ -92,7 +92,7 @@ foreach ($methods as $operation => $method) {
         $responseCode = $operation === 'status' ? 202 : 200;
         $responseBody = json_encode($response);
         $requests = [];
-        if ($jobs->{$method}($jobId) !== $response) {
+        if ($response !== $jobs->{$method}($jobId)) {
             throw new RuntimeException('Vehicle job response envelope changed');
         }
         checkVehicleJobRequest($operation, $jobId);
