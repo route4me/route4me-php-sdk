@@ -7,6 +7,7 @@ Install the SDK with Composer, then run one script with PHP. Provide inputs thro
 | `GetConnections.php` | `ROUTE4ME_TELEMATICS_API_TOKEN` |
 | `GetConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_TOKEN` |
 | `CreateConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_VENDOR_ID`, `ROUTE4ME_TELEMATICS_CONNECTION_NAME` |
+| `UpdateConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_NAME` |
 | `DeleteConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_TOKEN` |
 | `RegisterMember.php` | `ROUTE4ME_API_KEY`, `ROUTE4ME_TELEMATICS_MEMBER_ID` |
 
@@ -20,4 +21,4 @@ php examples/TelematicsGateway/GetConnections.php
 
 Missing inputs and API failures produce a nonzero exit status. Empty successful responses are reported separately from responses containing data. Private response fields and API error details are not printed. Connection operations use only the telematics token; member registration uses only the account API key and member ID.
 
-An update example remains pending correction of the existing V4 update request encoding.
+The update example renames the connection selected by its token. It sends only the new name in the form body.

@@ -76,6 +76,7 @@ $cases = [
     ['GetConnections', 'GET', $tokenQuery, null, 'Connection listing'],
     ['GetConnection', 'GET', $connectionQuery, null, 'Connection lookup'],
     ['CreateConnection', 'POST', $tokenQuery, $createBody, 'Connection creation'],
+    ['UpdateConnection', 'PUT', $connectionQuery, 'name=Fixture+connection', 'Connection update'],
     ['DeleteConnection', 'DELETE', $connectionQuery, null, 'Connection deletion'],
     ['RegisterMember', 'GET', ['member_id' => '42', 'api_key' => 'fixture-account-key'], null, 'Member registration'],
 ];
@@ -103,6 +104,9 @@ try {
             if ($file === 'CreateConnection' && !in_array('Content-Type: multipart/form-data', $options[CURLOPT_HTTPHEADER], true)) {
                 throw new RuntimeException('Connection creation did not use multipart form fields');
             }
+            if ($file === 'UpdateConnection' && !in_array('Content-Type: application/x-www-form-urlencoded', $options[CURLOPT_HTTPHEADER], true)) {
+                throw new RuntimeException('Connection update did not use a URL-encoded form');
+            }
         }
         [$exitCode, $output, $errorOutput, $requests] = runTelematicsExample($file, $environment, $record, 403, '{"error":"PRIVATE_FIXTURE_VALUE"}');
         if ($exitCode !== 1 || $output !== '' || $errorOutput !== 'Request failed with HTTP status 403.' . PHP_EOL || count($requests) !== 1) {
@@ -117,6 +121,8 @@ try {
     // Missing mutation targets or names must not trigger a request.
     foreach ([
         ['DeleteConnection', 'ROUTE4ME_TELEMATICS_CONNECTION_TOKEN'],
+        ['UpdateConnection', 'ROUTE4ME_TELEMATICS_CONNECTION_TOKEN'],
+        ['UpdateConnection', 'ROUTE4ME_TELEMATICS_CONNECTION_NAME'],
         ['CreateConnection', 'ROUTE4ME_TELEMATICS_CONNECTION_NAME'],
         ['CreateConnection', 'ROUTE4ME_TELEMATICS_VENDOR_ID'],
         ['RegisterMember', 'ROUTE4ME_TELEMATICS_MEMBER_ID'],

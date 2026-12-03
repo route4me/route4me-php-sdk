@@ -60,7 +60,11 @@ $GLOBALS['exampleRequests'] = [];
 Route4Me::setApiKey('unrelated-fixture-key');
 Route4Me::setBaseUrl('https://unrelated.invalid');
 register_shutdown_function(static function () {
-    file_put_contents(getenv('R4M_EXAMPLE_FIXTURE_RECORD'), json_encode([
+    $record = getenv('R4M_EXAMPLE_FIXTURE_RECORD');
+    if ($record === false) {
+        return;
+    }
+    file_put_contents($record, json_encode([
         'requests' => $GLOBALS['exampleRequests'],
         'api_key' => Route4Me::getApiKey(),
         'base_url' => Route4Me::getBaseUrl(),

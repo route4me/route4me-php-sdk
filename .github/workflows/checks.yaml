@@ -36,6 +36,7 @@ jobs:
         run: |
           composer dump-autoload --no-dev --no-plugins --no-scripts
           php tests/telematics-examples.php
+            php tests/telematics-update-form.php
 
   phpstan:
     name: phpstan
