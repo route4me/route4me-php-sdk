@@ -29,6 +29,11 @@ jobs:
           git ls-files -z '*.php' | xargs -0 -n1 php -d error_reporting=E_ALL -d display_errors=1 -d log_errors=0 -l > lint.txt 2>&1 || true
           if grep -v -e '^No syntax errors detected' -e '^$' lint.txt; then exit 1; fi
 
+      - name: Run the vehicle and profile examples offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/vehicle-examples.php
+
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
