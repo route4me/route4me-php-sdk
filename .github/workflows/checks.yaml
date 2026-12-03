@@ -32,6 +32,13 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check tracking and order validation compatibility offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          for stage in tracking-valid tracking-early-error tracking-late-error order-valid order-invalid; do
+            php benchmarks/validation.php verify "$stage" 100 || exit 1
+          done
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
