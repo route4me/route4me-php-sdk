@@ -49,10 +49,11 @@ function curl_getinfo($handle, $option)
     return $GLOBALS['responseCode'];
 }
 
-function inspectAccountRequest($endpoint, $baseUrl)
+function inspectAccountRequest($endpoint, $baseUrl, array $query = [])
 {
     $options = $GLOBALS['requestOptions'];
-    if ($GLOBALS['requestCount'] !== 1 || ($options[CURLOPT_URL] ?? null) !== $endpoint . '?api_key=offline-test-key'
+    $expectedUrl = $endpoint . '?' . http_build_query(array_merge($query, ['api_key' => 'offline-test-key']));
+    if ($GLOBALS['requestCount'] !== 1 || ($options[CURLOPT_URL] ?? null) !== $expectedUrl
         || Route4Me::getBaseUrl() !== $baseUrl || !empty($options[CURLOPT_POST])
         || isset($options[CURLOPT_POSTFIELDS]) || isset($options[CURLOPT_CUSTOMREQUEST])) {
         throw new RuntimeException('Wrong GET request or shared base URL changed');
@@ -109,6 +110,27 @@ foreach ($cases as $case) {
     inspectAccountRequest($endpoint, 'https://example.invalid');
 }
 
+// Pagination is optional, filters unsupported fields, and retains zero offsets.
+foreach ([
+    [null, []],
+    [[], []],
+    [['limit' => 10, 'offset' => 0, 'ignored' => 1, 'api_key' => 'ignored'], ['limit' => 10, 'offset' => 0]],
+    [(object)['offset' => 25, 'limit' => 5], ['limit' => 5, 'offset' => 25]],
+    [['limit' => null, 'offset' => 0], ['offset' => 0]],
+    [['limit' => 0, 'offset' => null], ['limit' => 0]],
+] as [$params, $query]) {
+    $before = serialize($params);
+    $requestCount = 0;
+    $requestOptions = [];
+    $responseCode = 200;
+    $responseBody = '[{"member_id":42}]';
+    Route4Me::setBaseUrl('https://example.invalid');
+    if (Member::getMemberUsers($params) !== [['member_id' => 42]] || serialize($params) !== $before) {
+        throw new RuntimeException('Paginated member response or input changed');
+    }
+    inspectAccountRequest('https://api.route4me.com/api/member/view_users.php', 'https://example.invalid', $query);
+}
+
 // The existing API-key user reader continues to use its original V4 endpoint.
 $requestCount = 0;
 $requestOptions = [];
@@ -124,6 +146,31 @@ inspectAccountRequest('https://api.route4me.com/api.v4/user.php', 'https://api.r
 $profile = AccountProfile::fromArray(['member_id' => 42, 'preferred_units' => 'km']);
 if (!$profile instanceof AccountProfile || $profile->member_id !== 42 || $profile->preferred_units !== 'km') {
     throw new RuntimeException('Existing account profile hydration changed');
+}
+
+$runExample = static function (array $argv) {
+    ob_start();
+    include __DIR__ . '/../examples/Members/GetMemberUsers.php';
+
+    return ob_get_clean();
+};
+$oldKey = getenv('ROUTE4ME_API_KEY');
+putenv('ROUTE4ME_API_KEY=offline-test-key');
+
+try {
+    foreach ([
+        [['GetMemberUsers.php'], []],
+        [['GetMemberUsers.php', '10', '0'], ['limit' => 10, 'offset' => 0]],
+    ] as [$arguments, $query]) {
+        $requestCount = 0;
+        Route4Me::setBaseUrl('https://example.invalid');
+        if ($runExample($arguments) !== 'Member-list response received.' . PHP_EOL) {
+            throw new RuntimeException('Member-list example output changed');
+        }
+        inspectAccountRequest('https://api.route4me.com/api/member/view_users.php', 'https://example.invalid', $query);
+    }
+} finally {
+    putenv($oldKey === false ? 'ROUTE4ME_API_KEY' : 'ROUTE4ME_API_KEY=' . $oldKey);
 }
 
 restore_error_handler();

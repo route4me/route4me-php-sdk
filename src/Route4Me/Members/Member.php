@@ -84,15 +84,17 @@ class Member extends \Route4Me\Common
     /**
      * List account members through the legacy member-list endpoint.
      *
+     * @param array|object|null $params Optional limit and offset query fields.
      * @return mixed Decoded member-list response.
      * @throws ApiError
      */
-    public static function getMemberUsers()
+    public static function getMemberUsers($params = null)
     {
         return Route4Me::makeRequst([
             'baseUrl' => Endpoint::BASE_URL,
             'url' => Endpoint::VIEW_USERS,
             'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters(['limit', 'offset'], $params),
         ]);
     }
 
