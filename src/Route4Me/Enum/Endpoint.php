@@ -66,6 +66,8 @@ class Endpoint
 
     const OPTIMIZATION_PROBLEM = '/api.v4/optimization_problem.php';
 
+    const OPTIMIZATION_TIME_PREDICTION = '/api.v4/predict-optimization-time.php';
+
     const HYBRID_DATE_OPTIMIZATION = '/api.v4/hybrid_date_optimization.php';
 
     const CHANGE_HYBRID_OPTIMIZATION_DEPOT = '/api/change_hybrid_optimization_depot.php';
