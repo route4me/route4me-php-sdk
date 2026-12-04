@@ -42,6 +42,7 @@ if ($options[CURLOPT_URL] !== $expected || isset($options[CURLOPT_POSTFIELDS])
 ) {
     throw new RuntimeException('Incorrect virtual account registration');
 }
+
 try {
     Registration::registerVirtualAccount(0);
     throw new RuntimeException('Expected an invalid member ID to fail');
@@ -52,6 +53,7 @@ try {
 }
 $status = 403;
 $response = '{"errors":["Access denied"]}';
+
 try {
     Registration::registerVirtualAccount(37);
 } catch (ApiError $error) {

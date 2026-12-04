@@ -8,7 +8,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class Registration
 {
-    /** Register a virtual vendor account and return its registration response. */
+    /**
+     * Register a virtual vendor account and return its registration response.
+     */
     public static function registerVirtualAccount(int $memberId)
     {
         if ($memberId < 1) {
