@@ -64,6 +64,7 @@ foreach (['', '.', '..'] as $id) {
 }
 $code = 404;
 $response = '{"errors":["Unknown route"]}';
+
 try {
     RouteData::getCombinedRoute('missing');
 } catch (ApiError $error) {

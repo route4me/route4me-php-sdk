@@ -13,6 +13,7 @@ if (!$key || count($argv) !== 3) {
     exit(1);
 }
 Route4Me::setApiKey($key);
+
 try {
     switch ($argv[1]) {
         case 'route':
