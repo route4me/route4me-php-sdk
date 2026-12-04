@@ -35,6 +35,9 @@ jobs:
       - name: Check reused connection interfaces
         run: php tests/curl-interface.php
 
+      - name: Check native interface options without transfers
+        run: php tests/curl-interface-native.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

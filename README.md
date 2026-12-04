@@ -116,6 +116,25 @@ Now execute the dependency manager (https://getcomposer.org/download/) in your p
 
 ## Examples
 
+### Reusing CurlHttpClient with an IP binding
+
+`CurlHttpClient` retains its public cURL handle and caller-configured options between
+requests. After an SDK request sets an explicit `$ip`, a request with no `$ip`
+attempts to clear that binding. If the installed libcurl rejects the reset, the
+method returns `false` before attempting a transfer. `getErrorMsg()` reports the
+native option error. Explicit binding failures also return `false` before transfer.
+An accepted option still follows libcurl's normal transfer/error handling; acceptance
+alone does not establish that an interface is usable on the host operating system.
+
+A fresh client making unbound requests does not set an empty interface option.
+For libcurl combinations that cannot clear an existing binding, use a separately
+initialized `CurlHttpClient` for unbound requests and configure its required options
+explicitly. The SDK does not reset, replace or duplicate the original handle, or
+copy its cookies or last-transfer information to another client. SDK binding
+tracking does not keep handles alive and survives temporarily swapping the public
+handle. Direct changes to a handle's interface option remain the caller's
+responsibility.
+
 ### Single Driver Route Optimization
 
 ```php
