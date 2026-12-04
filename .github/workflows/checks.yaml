@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check production telematics errors
+        run: php tests/telematics-errors.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
