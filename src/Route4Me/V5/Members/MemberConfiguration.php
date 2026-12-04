@@ -7,7 +7,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class MemberConfiguration
 {
-    /** Retrieve configuration settings for the authenticated member. */
+    /**
+     * Retrieve configuration settings for the authenticated member.
+     */
     public static function getSettings()
     {
         return Route4Me::makeRequst([
