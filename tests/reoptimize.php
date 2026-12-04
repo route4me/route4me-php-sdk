@@ -1,0 +1,179 @@
+<?php
+
+namespace Route4Me;
+
+use Countable;
+use ErrorException;
+use Route4Me\Enum\Endpoint;
+use RuntimeException;
+
+spl_autoload_register(static function ($class) {
+    $path = __DIR__ . '/../src/' . str_replace('\\', '/', $class) . '.php';
+    if (is_file($path)) {
+        require_once $path;
+    }
+});
+
+// These functions capture the outgoing request without opening a connection.
+function curl_init()
+{
+    return (object)['options' => []];
+}
+
+function curl_setopt_array($handle, $options)
+{
+    $handle->options = $options;
+
+    return true;
+}
+
+function curl_setopt($handle, $option, $value)
+{
+    $handle->options[$option] = $value;
+
+    return true;
+}
+
+function curl_exec($handle)
+{
+    $GLOBALS['capturedRequest'] = $handle->options;
+
+    return '{"optimization_problem_id":"offline-optimization","state":4}';
+}
+
+function curl_getinfo($handle, $option)
+{
+    if ($option !== CURLINFO_HTTP_CODE) {
+        throw new RuntimeException('Unexpected cURL info option');
+    }
+
+    return 200;
+}
+
+function curl_error($handle)
+{
+    return '';
+}
+
+function curl_close($handle)
+{
+}
+
+set_error_handler(static function ($severity, $message, $file, $line) {
+    throw new ErrorException($message, 0, $severity, $file, $line);
+}, E_WARNING | E_NOTICE | E_DEPRECATED);
+
+$optimization = new OptimizationProblem();
+Route4Me::setBaseUrl('https://offline.invalid');
+Route4Me::setApiKey('offline-key');
+
+$body = [
+    'addresses' => [['lat' => 40.25, 'lng' => -73.75]],
+    'parameters' => ['route_name' => 'Reoptimization regression'],
+];
+$arrayParams = array_merge(['optimization_problem_id' => 'offline-optimization'], $body);
+$modelParams = new OptimizationProblemParams();
+$modelParams->optimization_problem_id = 'offline-optimization';
+$modelParams->addresses = $body['addresses'];
+$modelParams->parameters = $body['parameters'];
+$defaultModel = new OptimizationProblemParams();
+$defaultModel->optimization_problem_id = 'offline-optimization';
+$configuredModel = new OptimizationProblemParams();
+$configuredModel->optimization_problem_id = 'offline-optimization';
+$configuredModel->setParameters(RouteParameters::fromArray(['route_name' => 'Synthetic parameter model']));
+
+$cases = [
+    'array with ID only' => [['optimization_problem_id' => 'offline-optimization'], null],
+    'array with body' => [$arrayParams, $body],
+    'array with disabled flag' => [array_merge($arrayParams, ['reoptimize' => 0]), $body],
+    'object with body' => [(object)$arrayParams, $body],
+    'object with disabled flag' => [(object)array_merge($arrayParams, ['reoptimize' => false]), $body],
+    'SDK parameter model' => [$modelParams, $body],
+    'default SDK model with no addresses' => [$defaultModel, ['addresses' => [], 'parameters' => $defaultModel->parameters]],
+    'configured SDK model with no addresses' => [$configuredModel, ['addresses' => [], 'parameters' => $configuredModel->parameters]],
+];
+
+foreach ($cases as $name => [$params, $expectedBody]) {
+    $originalParams = serialize($params);
+    $GLOBALS['capturedRequest'] = null;
+    $result = $optimization->reoptimize($params);
+    $request = $GLOBALS['capturedRequest'];
+
+    if (($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT') {
+        throw new RuntimeException('Expected PUT for ' . $name);
+    }
+
+    $url = parse_url($request[CURLOPT_URL]);
+    parse_str($url['query'] ?? '', $query);
+    if ($url['host'] !== 'offline.invalid' || $url['path'] !== Endpoint::OPTIMIZATION_PROBLEM
+        || ($query['optimization_problem_id'] ?? null) !== 'offline-optimization'
+        || ($query['reoptimize'] ?? null) !== '1'
+    ) {
+        throw new RuntimeException('Missing reoptimization query or target for ' . $name);
+    }
+
+    $actualBody = $request[CURLOPT_POSTFIELDS] ?? null;
+    if ($actualBody !== ($expectedBody === null ? null : json_encode($expectedBody))) {
+        throw new RuntimeException('Unexpected request body for ' . $name);
+    }
+
+    if ($result !== ['optimization_problem_id' => 'offline-optimization', 'state' => 4]) {
+        throw new RuntimeException('Unexpected response for ' . $name);
+    }
+
+    if (serialize($params) !== $originalParams) {
+        throw new RuntimeException('Caller parameters changed for ' . $name);
+    }
+}
+
+class CountableUpdateParameters implements Countable
+{
+    public string $route_name = 'Synthetic countable parameters';
+    private int $size;
+
+    public function __construct(int $size)
+    {
+        $this->size = $size;
+    }
+
+    public function count() : int
+    {
+        return $this->size;
+    }
+}
+
+// Direct update keeps its supplied flag and body representation for both input shapes.
+$directCases = [
+    'route parameter model' => [$configuredModel->parameters, true],
+    'plain object parameters' => [(object)['route_name' => 'Synthetic plain parameters', 'flag' => false], true],
+    'empty object parameters' => [(object)[], true],
+    'nonempty array parameters' => [['route_name' => 'Synthetic array parameters'], true],
+    'empty array parameters' => [[], false],
+    'empty countable parameters' => [new CountableUpdateParameters(0), false],
+    'nonempty countable parameters' => [new CountableUpdateParameters(1), true],
+];
+foreach ($directCases as $name => [$parameters, $hasBody]) {
+    $values = ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => false, 'addresses' => [], 'parameters' => $parameters];
+    foreach ([$values, (object)$values] as $params) {
+        $before = serialize($params);
+        $GLOBALS['capturedRequest'] = null;
+        $result = OptimizationProblem::update($params);
+        $request = $GLOBALS['capturedRequest'];
+        $url = parse_url($request[CURLOPT_URL]);
+        parse_str($url['query'] ?? '', $query);
+        if (($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || $url['host'] !== 'offline.invalid'
+            || $url['path'] !== Endpoint::OPTIMIZATION_PROBLEM
+            || $query !== ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => '0', 'api_key' => 'offline-key']) {
+            throw new RuntimeException('Direct update query changed for ' . $name);
+        }
+        $expectedWire = $hasBody ? json_encode(['addresses' => [], 'parameters' => $parameters]) : null;
+        if (($request[CURLOPT_POSTFIELDS] ?? null) !== $expectedWire || serialize($params) !== $before) {
+            throw new RuntimeException('Direct update body or caller input changed for ' . $name);
+        }
+        if ($result !== ['optimization_problem_id' => 'offline-optimization', 'state' => 4]) {
+            throw new RuntimeException('Direct update response changed for ' . $name);
+        }
+    }
+}
+
+restore_error_handler();
