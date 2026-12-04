@@ -22,6 +22,7 @@ foreach (array_slice($argv, 2) as $value) {
     }
     $ids[] = $id;
 }
+
 try {
     $result = RouteStopStatus::update($ids, $argv[1]);
     echo json_encode($result, JSON_THROW_ON_ERROR) . PHP_EOL;

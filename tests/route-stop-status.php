@@ -57,6 +57,7 @@ foreach (['Skipped', 'Completed', 'Failed', 'Empty'] as $status) {
 }
 foreach ([[[], 'Failed'], [[0], 'Empty'], [[17], 'unknown']] as [$destinations, $invalidStatus]) {
     $before = $calls;
+
     try {
         RouteStopStatus::update($destinations, $invalidStatus);
     } catch (BadParam $error) {
@@ -68,6 +69,7 @@ foreach ([[[], 'Failed'], [[0], 'Empty'], [[17], 'unknown']] as [$destinations, 
 }
 $code = 422;
 $response = '{"error":"Unknown destination"}';
+
 try {
     RouteStopStatus::update([17], 'Completed');
 } catch (ApiError $error) {

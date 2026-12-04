@@ -8,7 +8,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class RouteStopStatus
 {
-    /** Set the status on one or more route destination IDs. */
+    /**
+     * Set the status on one or more route destination IDs.
+     */
     public static function update(array $destinationIds, string $status)
     {
         if (!$destinationIds || !in_array($status, ['Skipped', 'Completed', 'Failed', 'Empty'], true)) {
