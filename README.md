@@ -119,7 +119,7 @@ Now execute the dependency manager (https://getcomposer.org/download/) in your p
 Some examples include `assert()` checks. After configuring an example's API key and parameters, enable these checks for development by setting `zend.assertions=1` when starting PHP:
 
 ```sh
-php -d zend.assertions=1 examples/Activities/GetActivities.php
+php -d zend.assertions=1 examples/Activities/GetRouteTeamActivities.php
 ```
 
 See the [PHP assertion documentation](https://www.php.net/manual/en/function.assert.php) for assertion behavior and configuration.

@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check example assertions offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php -d zend.assertions=1 tests/example-assertions.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
