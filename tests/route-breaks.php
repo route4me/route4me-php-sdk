@@ -65,6 +65,7 @@ if (json_decode($options[CURLOPT_POSTFIELDS], true) !== ['route_id' => $ids, 'br
 }
 foreach ([[[], [$rule]], [[$ids[0]], []], [[''], [$rule]]] as [$routes, $rules]) {
     $before = $calls;
+
     try {
         RouteBreaks::insert($routes, $rules);
     } catch (BadParam $error) {
@@ -76,6 +77,7 @@ foreach ([[[], [$rule]], [[$ids[0]], []], [[''], [$rule]]] as [$routes, $rules])
 }
 $code = 422;
 $response = '{"error":"Invalid break rule"}';
+
 try {
     RouteBreaks::insert($ids, [$rule]);
 } catch (ApiError $error) {

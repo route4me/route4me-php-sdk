@@ -21,6 +21,7 @@ $break = [
     'duration' => 900,
     'params' => array_fill(0, count($ids), 7),
 ];
+
 try {
     $result = RouteBreaks::insert($ids, [$break]);
     echo json_encode($result, JSON_THROW_ON_ERROR) . PHP_EOL;
