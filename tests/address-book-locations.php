@@ -75,6 +75,7 @@ if ($options[CURLOPT_POSTFIELDS] !== '{}') {
 }
 $status = 422;
 $response = '{"errors":["Invalid location filter"]}';
+
 try {
     Locations::getLocationsCombined(['filters' => ['view_mode' => 'unknown']]);
 } catch (ApiError $error) {

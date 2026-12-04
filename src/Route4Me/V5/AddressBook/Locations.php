@@ -37,7 +37,9 @@ class Locations
         return self::post('/export/columns', $params);
     }
 
-    /** Start the export and include the job tracking headers in the result. */
+    /**
+     * Start the export and include the job tracking headers in the result.
+     */
     public static function exportLocations(array $params)
     {
         return self::post('/export', $params, ['location', 'x-job-id']);
@@ -51,7 +53,7 @@ class Locations
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'HTTPHEADERS' => ['Accept: application/json'],
-            'body' => (object) $params,
+            'body' => (object)$params,
             'return_headers' => $headers,
         ]);
     }
