@@ -48,6 +48,7 @@ class Route4Me
      *   array  HTTPHEADERS                - Array of headers.
      *   string FILE                       - Path to uploading file.
      *   array  return_headers             - Array of response headers to return as a result.
+     *   bool   return_raw                 - Preserve successful response bytes instead of decoding them.
      * @throws ApiError
      */
     public static function makeRequst($options)
@@ -177,8 +178,13 @@ class Route4Me
             curl_close($ch);
         }
 
+        $returnRaw = ($options['return_raw'] ?? false) === true;
+        if ($returnRaw && $result === false) {
+            throw new ApiError($curlError, (int)$code);
+        }
+
         $json = null;
-        if (strpos($result, '<?xml') > -1) {
+        if (!$returnRaw && strpos($result, '<?xml') > -1) {
             $xml = simplexml_load_string($result);
             $json = self::object2array($xml);
         } else {
@@ -192,7 +198,7 @@ class Route4Me
                 if (count($response_headers) !== 0) {
                     $res = [
                         'code' => $code,
-                        'data' => $json,
+                        'data' => $returnRaw ? $result : $json,
                     ];
                     foreach ($return_headers as $key => $value) {
                         // most headers has char '-' but it is forbidden in PHP names replace it with '_'
@@ -202,11 +208,11 @@ class Route4Me
 
                     return $res;
                 }
-                if ($code == 204) {
+                if ($code == 204 && !$returnRaw) {
                     return true;
                 }
 
-                return $json;
+                return $returnRaw ? $result : $json;
             }
         } elseif (isset($code) && (!isset($result) || !$result)) {
             throw new ApiError($curlError, $code, $result);
