@@ -2,6 +2,7 @@
 
 namespace Route4Me;
 
+use Countable;
 use ErrorException;
 use Route4Me\Enum\Endpoint;
 use RuntimeException;
@@ -75,6 +76,11 @@ $modelParams = new OptimizationProblemParams();
 $modelParams->optimization_problem_id = 'offline-optimization';
 $modelParams->addresses = $body['addresses'];
 $modelParams->parameters = $body['parameters'];
+$defaultModel = new OptimizationProblemParams();
+$defaultModel->optimization_problem_id = 'offline-optimization';
+$configuredModel = new OptimizationProblemParams();
+$configuredModel->optimization_problem_id = 'offline-optimization';
+$configuredModel->setParameters(RouteParameters::fromArray(['route_name' => 'Synthetic parameter model']));
 
 $cases = [
     'array with ID only' => [['optimization_problem_id' => 'offline-optimization'], null],
@@ -83,6 +89,8 @@ $cases = [
     'object with body' => [(object)$arrayParams, $body],
     'object with disabled flag' => [(object)array_merge($arrayParams, ['reoptimize' => false]), $body],
     'SDK parameter model' => [$modelParams, $body],
+    'default SDK model with no addresses' => [$defaultModel, ['addresses' => [], 'parameters' => $defaultModel->parameters]],
+    'configured SDK model with no addresses' => [$configuredModel, ['addresses' => [], 'parameters' => $configuredModel->parameters]],
 ];
 
 foreach ($cases as $name => [$params, $expectedBody]) {
@@ -104,8 +112,8 @@ foreach ($cases as $name => [$params, $expectedBody]) {
         throw new RuntimeException('Missing reoptimization query or target for ' . $name);
     }
 
-    $actualBody = isset($request[CURLOPT_POSTFIELDS]) ? json_decode($request[CURLOPT_POSTFIELDS], true) : null;
-    if ($actualBody !== $expectedBody) {
+    $actualBody = $request[CURLOPT_POSTFIELDS] ?? null;
+    if ($actualBody !== ($expectedBody === null ? null : json_encode($expectedBody))) {
         throw new RuntimeException('Unexpected request body for ' . $name);
     }
 
@@ -115,6 +123,56 @@ foreach ($cases as $name => [$params, $expectedBody]) {
 
     if (serialize($params) !== $originalParams) {
         throw new RuntimeException('Caller parameters changed for ' . $name);
+    }
+}
+
+class CountableUpdateParameters implements Countable
+{
+    public string $route_name = 'Synthetic countable parameters';
+    private int $size;
+
+    public function __construct(int $size)
+    {
+        $this->size = $size;
+    }
+
+    public function count() : int
+    {
+        return $this->size;
+    }
+}
+
+// Direct update keeps its supplied flag and body representation for both input shapes.
+$directCases = [
+    'route parameter model' => [$configuredModel->parameters, true],
+    'plain object parameters' => [(object)['route_name' => 'Synthetic plain parameters', 'flag' => false], true],
+    'empty object parameters' => [(object)[], true],
+    'nonempty array parameters' => [['route_name' => 'Synthetic array parameters'], true],
+    'empty array parameters' => [[], false],
+    'empty countable parameters' => [new CountableUpdateParameters(0), false],
+    'nonempty countable parameters' => [new CountableUpdateParameters(1), true],
+];
+foreach ($directCases as $name => [$parameters, $hasBody]) {
+    $values = ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => false, 'addresses' => [], 'parameters' => $parameters];
+    foreach ([$values, (object)$values] as $params) {
+        $before = serialize($params);
+        $GLOBALS['capturedRequest'] = null;
+        $result = OptimizationProblem::update($params);
+        $request = $GLOBALS['capturedRequest'];
+        $url = parse_url($request[CURLOPT_URL]);
+        parse_str($url['query'] ?? '', $query);
+        if (($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || $url['host'] !== 'offline.invalid'
+            || $url['path'] !== Endpoint::OPTIMIZATION_PROBLEM
+            || $query !== ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => '0', 'api_key' => 'offline-key']) {
+            throw new RuntimeException('Direct update query changed for ' . $name);
+        }
+        $expectedWire = $hasBody ? json_encode(['addresses' => [], 'parameters' => $parameters]) : null;
+        if (($request[CURLOPT_POSTFIELDS] ?? null) !== $expectedWire || serialize($params) !== $before) {
+            throw new RuntimeException('Direct update body or caller input changed for ' . $name);
+        }
+        if ($result !== ['optimization_problem_id' => 'offline-optimization', 'state' => 4]) {
+            throw new RuntimeException('Direct update response changed for ' . $name);
+        }
     }
 }
 
