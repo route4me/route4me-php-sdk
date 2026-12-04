@@ -62,6 +62,7 @@ foreach ([
 }
 foreach ([['getJobResult', ['..']], ['getJobStatus', ['']], ['createJob', [[]]]] as [$method, $args]) {
     $before = $calls;
+
     try {
         Territories::$method(...$args);
     } catch (BadParam $error) {
@@ -73,6 +74,7 @@ foreach ([['getJobResult', ['..']], ['getJobStatus', ['']], ['createJob', [[]]]]
 }
 $code = 404;
 $response = '{"error":"Unknown job"}';
+
 try {
     Territories::getJobStatus('missing');
 } catch (ApiError $error) {
