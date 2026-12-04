@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check route examples offline
+        run: php tests/route-examples.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
