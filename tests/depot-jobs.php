@@ -78,6 +78,7 @@ foreach ([['getJob', ['..']], ['updateDepot', ['id', []]], ['updateJob', ['id', 
 }
 $code = 404;
 $response = '{"error":"Unknown job"}';
+
 try {
     DepotJobs::getJob('missing');
 } catch (ApiError $error) {
