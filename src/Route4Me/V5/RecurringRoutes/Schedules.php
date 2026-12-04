@@ -4,6 +4,7 @@ namespace Route4Me\V5\RecurringRoutes;
 
 use Route4Me\Common;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\Route4Me;
 use Route4Me\V5\Enum\Endpoint;
 
@@ -361,6 +362,28 @@ class Schedules extends Common
             'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id . '/items',
             'method' => 'DELETE',
         ]));
+    }
+
+    /**
+     * Delete a route's schedule items and retain the status response.
+     * The response can include status, status_code and is_success_status_code.
+     * The existing deleteRouteSchedule() method retains its RouteSchedule type.
+     * @return array|bool|null Complete decoded status response or no-content result.
+     * @throws ApiError
+     * @throws BadParam
+     */
+    public function deleteRouteScheduleItems(string $route_id)
+    {
+        if (trim($route_id) === '' || $route_id === '.' || $route_id === '..') {
+            throw new BadParam('A route ID is required to delete schedule items.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . rawurlencode($route_id) . '/items',
+            'method' => 'DELETE',
+            'HTTPHEADER' => 'Accept: application/json',
+        ]);
     }
 
     /**
