@@ -85,7 +85,7 @@ function checkOrderQueryRequest($url, $method, array $query, $body = null)
     $parts = parse_url($request[CURLOPT_URL]);
     parse_str($parts['query'], $actualQuery);
     $query['api_key'] = 'offline-key';
-    if ($parts['scheme'] . '://' . $parts['host'] . $parts['path'] !== $url
+    if ($url !== $parts['scheme'] . '://' . $parts['host'] . $parts['path']
         || !sameOrderValues($query, $actualQuery)
         || $request[CURLOPT_SSL_VERIFYPEER] !== true || $request[CURLOPT_SSL_VERIFYHOST] !== 2
     ) {
