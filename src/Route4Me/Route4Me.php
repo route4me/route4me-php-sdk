@@ -42,6 +42,7 @@ class Route4Me
      *   string api_key                    - API key to access to route4me server.
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
+     *   bool   multipart_put              - Send PUT body fields as multipart form data.
      *   string HTTPHEADER                 - Content type of body e.g.
      *                                       'Content-Type: application/json'
      *                                       'Content-Type: multipart/form-data'
@@ -165,7 +166,8 @@ class Route4Me
 
             if (is_numeric(array_search($method, ['DELETE', 'PUT']))) {
                 if (isset($body)) {
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+                    $multipart = $method === 'PUT' && ($options['multipart_put'] ?? false) === true;
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, $multipart ? $body : json_encode($body));
                 }
             }
         }
