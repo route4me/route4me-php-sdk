@@ -50,6 +50,7 @@ if ($responses !== []) {
 
 $responses = ['[]'];
 ob_start();
+
 try {
     require $example;
     throw new RuntimeException('The example skipped its missing-route assertion');
