@@ -58,6 +58,7 @@ if ($calls !== 1 || json_decode($output, true) !== json_decode($response, true)
 ) {
     throw new RuntimeException('Unexpected OA stop detection example request or response');
 }
+
 try {
     Stops::detect([], 0.5, 15);
     throw new RuntimeException('Expected an empty trace to fail');
@@ -68,6 +69,7 @@ try {
 }
 $code = 422;
 $response = '{"error":"Invalid trace"}';
+
 try {
     Stops::detect($payload['trace'], 0.5, 15);
 } catch (ApiError $error) {

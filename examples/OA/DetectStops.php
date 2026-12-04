@@ -14,6 +14,7 @@ if (!$key || !is_file($file) || !is_readable($file)) {
     exit(1);
 }
 Route4Me::setApiKey($key);
+
 try {
     $input = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     if (!isset($input['trace'], $input['max_distance'], $input['vehicle_median_int'])
@@ -21,7 +22,7 @@ try {
     ) {
         throw new BadParam('Supply trace, max_distance and vehicle_median_int in the request file.');
     }
-    $result = Stops::detect($input['trace'], (float) $input['max_distance'], (float) $input['vehicle_median_int']);
+    $result = Stops::detect($input['trace'], (float)$input['max_distance'], (float)$input['vehicle_median_int']);
     echo json_encode($result, JSON_THROW_ON_ERROR) . PHP_EOL;
 } catch (JsonException | BadParam $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);

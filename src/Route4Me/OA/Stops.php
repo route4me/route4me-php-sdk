@@ -8,7 +8,9 @@ use Route4Me\Route4Me;
 
 class Stops
 {
-    /** Detect stops from an ordered OA trace and the supplied detection settings. */
+    /**
+     * Detect stops from an ordered OA trace and the supplied detection settings.
+     */
     public static function detect(array $trace, float $maxDistance, float $vehicleMedianInt)
     {
         if (!$trace) {
