@@ -8,7 +8,9 @@ use Route4Me\V5\Enum\Endpoint;
 
 class Facilities
 {
-    /** List facilities by page, per_page, status, facility_type_id or search_query. */
+    /**
+     * List facilities by page, per_page, status, facility_type_id or search_query.
+     */
     public static function getFacilities(array $params = [])
     {
         $query = Route4Me::generateRequestParameters(['page', 'per_page', 'status', 'facility_type_id', 'search_query'], $params);
@@ -21,7 +23,9 @@ class Facilities
         return self::request(self::facilityPath($facilityId));
     }
 
-    /** Update the facility identified in the path using its writable API fields. */
+    /**
+     * Update the facility identified in the path using its writable API fields.
+     */
     public static function updateFacility(string $facilityId, array $params)
     {
         $body = Route4Me::generateRequestParameters(['facility_alias', 'address', 'coordinates', 'facility_types', 'status'], $params);

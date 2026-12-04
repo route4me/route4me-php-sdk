@@ -97,6 +97,7 @@ foreach ([['getFacility', ['.']], ['deleteFacility', ['..']], ['updateFacility',
 }
 $status = 404;
 $response = '{"errors":["Unknown facility"]}';
+
 try {
     Facilities::getFacility('missing');
 } catch (ApiError $error) {
