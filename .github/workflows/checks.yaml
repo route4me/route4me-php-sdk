@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check telematics vendor info and pending sync offline
+        run: php tests/telematics-coverage.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

@@ -4,6 +4,7 @@ namespace Route4Me\TelematicsGateway;
 
 use Route4Me\Common as Common;
 use Route4Me\Enum\Endpoint;
+use Route4Me\Exception\BadParam;
 use Route4Me\Route4Me as Route4Me;
 
 /**
@@ -96,6 +97,26 @@ class TelematicsVendor extends Common
         ]);
 
         return $vendors;
+    }
+
+    /**
+     * Retrieve gateway vendor information for a telematics API token.
+     * This uses the V4 gateway resource, separate from the public vendor catalog.
+     * @return mixed Complete decoded gateway vendor response.
+     * @throws BadParam
+     */
+    public static function getTelematicsVendorsInfo(string $apiToken)
+    {
+        if (trim($apiToken) === '') {
+            throw new BadParam('A telematics API token is required.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::TELEMATICS_VENDORS_INFO,
+            'method' => 'GET',
+            'query' => ['api_token' => $apiToken],
+        ]);
     }
 
     /**

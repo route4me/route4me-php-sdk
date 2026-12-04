@@ -58,6 +58,8 @@ class Endpoint
 
     const VehicleLocation = self::MAIN_HOST . '/vehicles/location';
 
+    const VehicleSyncTelematics = self::MAIN_HOST . '/vehicles/sync/pending';
+
     const VehicleProfiles = self::MAIN_HOST . '/vehicle-profiles';
 
     const VehicleLicense = self::MAIN_HOST . '/vehicles/license';
