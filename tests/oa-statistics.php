@@ -57,6 +57,7 @@ if (Statistics::getDetectedStops(100, 101) !== ['data' => []]) {
 }
 $code = 403;
 $response = '{"errors":["Access denied"]}';
+
 try {
     Statistics::getCreatedRoutes(0, 100);
 } catch (ApiError $error) {
