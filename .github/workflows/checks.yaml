@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check order filtering and query operations
+        run: php tests/order-queries.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

@@ -513,6 +513,67 @@ class Orders extends Common
         ]));
     }
 
+    /**
+     * Read archived orders; this operation does not archive or change orders.
+     *
+     * @param array|object|null $params cursor, per_page and optional filters.day_added.
+     * @return mixed The complete decoded archive response.
+     */
+    public function getArchivedOrders($params = null)
+    {
+        $body = Route4Me::generateRequestParameters(['cursor', 'per_page', 'filters'], $params);
+        if (isset($body['filters'])) {
+            $body['filters'] = (object)Route4Me::generateRequestParameters(['day_added'], $body['filters']);
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_ARCHIVE,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => (object)$body,
+        ]);
+    }
+
+    /**
+     * Get V5 order history by order ID or tracking number.
+     *
+     * @param array|object|null $params order_id and/or tracking_number.
+     * @return mixed The complete decoded history response.
+     */
+    public function getOrderHistory($params = null)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_HISTORY,
+            'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters(['order_id', 'tracking_number'], $params),
+        ]);
+    }
+
+    /**
+     * Retrieve combined order groups using scheduled-date and status filters.
+     *
+     * @param array|object|null $params filters.scheduled_for_range and filters.statuses.
+     * @return mixed The complete decoded aggregation response, including data.items.
+     */
+    public function getOrderGroups($params = null)
+    {
+        $body = Route4Me::generateRequestParameters(['filters'], $params);
+        $body['filters'] = (object)Route4Me::generateRequestParameters(
+            ['scheduled_for_range', 'statuses'],
+            $body['filters'] ?? null
+        );
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_GROUPS,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => $body,
+        ]);
+    }
+
     private function toResponseOrder($result) : ResponseOrder
     {
         if (is_array($result)) {
