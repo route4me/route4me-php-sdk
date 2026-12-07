@@ -108,11 +108,13 @@ expectLogout($options[CURLOPT_URL] === 'https://example.invalid/offline-follow-u
     && $options[CURLOPT_HTTPHEADER] === ['User-Agent: Route4Me php-sdk']
     && $options[CURLOPT_FOLLOWLOCATION] === true, 'OA logout leaked state into an ordinary request');
 Authentication::login('fixture@example.invalid', 'synthetic-password');
-expectLogout($options[CURLOPT_URL] === 'https://oa.route4me.com/api/v1/user/login'
+expectLogout(
+    $options[CURLOPT_URL] === 'https://oa.route4me.com/api/v1/user/login'
     && $options[CURLOPT_POST] === 1 && $options[CURLOPT_FOLLOWLOCATION] === false
     && $options[CURLOPT_HTTPHEADER] === ['User-Agent: Route4Me php-sdk', 'Content-Type: application/json', 'Accept: application/json']
     && json_decode($options[CURLOPT_POSTFIELDS], true) === ['email' => 'fixture@example.invalid', 'password' => 'synthetic-password'],
-    'OA logout changed the login request');
+    'OA logout changed the login request'
+);
 
 foreach ([401, 307, 500, 200] as $status) {
     $response = $status === 200 ? '{"errors":["Session rejected"]}' : '{"error":"Session rejected"}';
@@ -154,8 +156,10 @@ try {
         ob_start();
         require __DIR__ . '/../examples/OA/Logout.php';
         $output = ob_get_clean();
-        expectLogout($output === "OA logout request completed.\n" && $transfers === $before + 1,
-            'OA logout example printed private data or made an unexpected number of requests');
+        expectLogout(
+            $output === "OA logout request completed.\n" && $transfers === $before + 1,
+            'OA logout example printed private data or made an unexpected number of requests'
+        );
         expectLogoutRequest($exampleCookie);
     }
 } finally {
