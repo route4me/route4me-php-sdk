@@ -26,3 +26,9 @@ JSON input files contain an object with the desired fields. Keep passwords in pr
 | User-vendor update | `is_active`, `vendor_id`, `phone_number`, `last_name`, `website`, `company_name`, `first_name` |
 
 Use JSON booleans for `is_active`, numbers for `origin_r4m_member_id` and `vendor_id`, and strings for the other fields. Unknown and null fields are omitted by the SDK's parameter helper. Connection renaming sends only `name`. Affiliate listing supports `limit`; the connections list supports `limit` and `offset`.
+
+## Logout
+
+Run `php examples/OA/Logout.php`. To identify an existing OA session, set `R4M_OA_SESSION_COOKIE` to its Cookie header value in the environment. An absent or empty value omits the header. The example prints only request completion.
+
+`Route4Me\OA\Authentication::logout()` sends a GET to `https://oa.route4me.com/api/v1/user/logout`. An optional cookie applies only to this call. The method returns the decoded response and raises the SDK’s usual API errors. The published example returns `{"status":"logout"}`. [Reference response](https://github.com/route4me/route4me-curl/blob/643121fcc1fec191296281da8d972f9c5e432346/Linux/Route4Me%20OA/Login%20and%20Logout/User_logout_RESPONSE.json)
