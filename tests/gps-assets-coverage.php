@@ -4,6 +4,7 @@ namespace Route4Me;
 
 use ErrorException;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\Members\Member;
 use Route4Me\Tracking\Track;
 use RuntimeException;
@@ -39,7 +40,7 @@ function curl_exec($handle)
 {
     $GLOBALS['capturedRequest'] = $handle->options;
 
-    return json_encode($GLOBALS['response']);
+    return $GLOBALS['responseBody'];
 }
 
 function curl_getinfo($handle, $option)
@@ -103,7 +104,7 @@ $GLOBALS['responseCode'] = 200;
 $responses = [[], ['results' => []], ['result' => ['value' => 0, 'enabled' => false]]];
 
 foreach ($responses as $response) {
-    $GLOBALS['response'] = $response;
+    $GLOBALS['responseBody'] = json_encode($response);
     if (Track::getUserLocations() !== $response) {
         throw new RuntimeException('Track user-location response changed');
     }
@@ -136,11 +137,35 @@ foreach ($responses as $response) {
     checkExistingTrackingRequest('/api.v4/status.php', ['tracking' => '0007']);
 }
 
+$GLOBALS['capturedRequest'] = null;
+
+try {
+    Track::findAssetRoute('');
+    throw new RuntimeException('Missing validation for an empty asset query');
+} catch (BadParam $error) {
+    if ($GLOBALS['capturedRequest'] !== null) {
+        throw new RuntimeException('An empty asset query reached the transport');
+    }
+}
+
+foreach (['0', 'asset + /?key=value&label=#7'] as $query) {
+    foreach (['route lookup result', "{\"routes\": []}\n", '0', ''] as $body) {
+        $GLOBALS['responseBody'] = $body;
+        if (Track::findAssetRoute($query) !== $body) {
+            throw new RuntimeException('Asset route lookup changed the response body');
+        }
+        checkExistingTrackingRequest('/api/asset/find_route.php', ['query' => $query]);
+    }
+}
+
 $GLOBALS['responseCode'] = 422;
-$GLOBALS['response'] = ['error' => 'Offline request error'];
+$GLOBALS['responseBody'] = '{"error":"Offline request error"}';
 $calls = [
     static function () {
         return Track::getUserLocations();
+    },
+    static function () {
+        return Track::findAssetRoute('offline');
     },
     static function () {
         return Member::getUserLocations('offline');
@@ -157,7 +182,8 @@ foreach ($calls as $call) {
         $call();
         throw new RuntimeException('Missing existing tracking API error');
     } catch (ApiError $error) {
-        if ($error->getCode() !== 422 || $error->getMessage() !== 'Offline request error') {
+        if ($error->getCode() !== 422 || $error->getMessage() !== 'Offline request error'
+            || $error->getSource() !== $GLOBALS['responseBody']) {
             throw new RuntimeException('Existing tracking API error changed', 0, $error);
         }
     }

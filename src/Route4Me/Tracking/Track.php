@@ -4,6 +4,7 @@ namespace Route4Me\Tracking;
 
 use Route4Me;
 use Route4Me\Enum\Endpoint;
+use Route4Me\Exception\BadParam;
 
 class Track extends Route4Me\Common
 {
@@ -34,5 +35,25 @@ class Track extends Route4Me\Common
         ]);
 
         return $json;
+    }
+
+    /**
+     * Find a route by asset query and return the original response body.
+     *
+     * @throws BadParam
+     * @throws Route4Me\Exception\ApiError
+     */
+    public static function findAssetRoute(string $query): string
+    {
+        if ($query === '') {
+            throw new BadParam('An asset query is required.');
+        }
+
+        return Route4Me\Route4Me::makeRequst([
+            'url' => Endpoint::ASSET_FIND_ROUTE,
+            'method' => 'GET',
+            'query' => ['query' => $query],
+            'return_raw' => true,
+        ]);
     }
 }
