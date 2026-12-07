@@ -35,6 +35,9 @@ jobs:
       - name: Check OA analysis and report downloads
         run: php tests/oa-analysis.php
 
+      - name: Check distance requests and raw responses
+        run: php tests/distance.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

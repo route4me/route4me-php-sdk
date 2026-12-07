@@ -18,6 +18,8 @@ class Endpoint
 
     const ADDRESS_V4 = '/api.v4/address.php';
 
+    const DISTANCE = '/api/distance.php';
+
     const MOVE_ROUTE_DESTINATION = '/actions/route/move_route_destination.php';
 
     const DELETE_ROUTE_DESTINATION = '/actions/route/delete_route_destination.php';
