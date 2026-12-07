@@ -45,6 +45,11 @@ jobs:
           php tests/oa-login.php
           php tests/oa-user-mutations.php
 
+      - name: Check OA logout and cookie isolation offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php -d disable_functions=curl_exec tests/oa-logout.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

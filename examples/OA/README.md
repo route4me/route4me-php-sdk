@@ -46,3 +46,9 @@ The connection's body `api_key` is a connection credential. The configured accou
 The draw methods read table pages using multipart `start`, `length` and `draw` fields; they do not import records. Returned `data`, `recordsTotal`, `recordsFiltered` and `draw` are preserved.
 
 `ApiKeys` requires an explicit OA authentication token in its constructor. `getApiKeys($params)` supports `offset` and `limit`; `createApiKey($userId)` requires an explicit user ID. These requests send only the documented `x-auth-token` authentication header, without appending the configured account key. The example reads `R4M_OA_AUTH_TOKEN` for its `keys` commands. New operations do not follow redirects, and existing method behavior remains unchanged. All examples print only completion, so consume `$result` in your application to use returned records or keys.
+
+## Logout
+
+Run `php examples/OA/Logout.php`. To identify an existing OA session, set `R4M_OA_SESSION_COOKIE` to its Cookie header value in the environment. An absent or empty value omits the header. The example prints only request completion.
+
+`Route4Me\OA\Authentication::logout()` sends a GET to `https://oa.route4me.com/api/v1/user/logout`. An optional cookie applies only to this call. The method returns the decoded response and raises the SDK’s usual API errors. The published example returns `{"status":"logout"}`. [Reference response](https://github.com/route4me/route4me-curl/blob/643121fcc1fec191296281da8d972f9c5e432346/Linux/Route4Me%20OA/Login%20and%20Logout/User_logout_RESPONSE.json)
