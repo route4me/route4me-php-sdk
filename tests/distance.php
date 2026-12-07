@@ -88,6 +88,7 @@ foreach ($bodies as $distanceBody) {
 
 $distanceStatus = 422;
 $distanceBody = '{"error":"Distance unavailable"}';
+
 try {
     $distance->calculate($start, $end);
     throw new RuntimeException('Expected ApiError for an HTTP error');

@@ -14,6 +14,7 @@ if ($argc !== 3 || $argv[1] === '' || $argv[2] === '' || $apiKey === false || $a
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 Route4Me::setApiKey($apiKey);
+
 try {
     echo (new Distance())->calculate($argv[1], $argv[2]);
 } catch (ApiError $error) {
