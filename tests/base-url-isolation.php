@@ -48,7 +48,7 @@ function curl_setopt($handle, $option, $value)
 
 function curl_exec($handle)
 {
-    $GLOBALS['capturedUrl'] = $handle->options[CURLOPT_URL];
+    $GLOBALS['capturedOptions'] = $handle->options;
 
     return $GLOBALS['responseBody'];
 }
@@ -73,13 +73,27 @@ function curl_close($handle)
 
 function assertTargetAndBaseUrl($expectedUrl, $baseUrl, $name)
 {
-    $actualUrl = $GLOBALS['capturedUrl'];
+    $actualUrl = $GLOBALS['capturedOptions'][CURLOPT_URL] ?? '';
     if (explode('?', $actualUrl, 2)[0] !== $expectedUrl) {
         throw new RuntimeException('Unexpected request target for ' . $name);
     }
 
     if (Route4Me::getBaseUrl() !== $baseUrl) {
         throw new RuntimeException('Shared base URL changed after ' . $name);
+    }
+}
+
+function assertRequestMethodAndQuery($expectedMethod, array $expectedQuery, $name)
+{
+    $options = $GLOBALS['capturedOptions'];
+    $actualMethod = $options[CURLOPT_CUSTOMREQUEST]
+        ?? (!empty($options[CURLOPT_POST]) || isset($options[CURLOPT_POSTFIELDS]) ? 'POST' : 'GET');
+    parse_str(parse_url($options[CURLOPT_URL], PHP_URL_QUERY) ?? '', $actualQuery);
+    ksort($actualQuery);
+    ksort($expectedQuery);
+
+    if ($actualMethod !== $expectedMethod || $actualQuery !== $expectedQuery) {
+        throw new RuntimeException('Unexpected request method or query for ' . $name);
     }
 }
 
@@ -180,7 +194,7 @@ foreach ([Endpoint::BASE_URL, 'https://custom.invalid/proxy'] as $baseUrl) {
         foreach ([200, 422] as $responseCode) {
             $GLOBALS['responseCode'] = $responseCode;
             $GLOBALS['responseBody'] = $responseCode === 200 ? $responseBody : '{"error":"offline failure"}';
-            $GLOBALS['capturedUrl'] = '';
+            $GLOBALS['capturedOptions'] = [];
             $caught = false;
 
             try {
@@ -204,6 +218,21 @@ foreach ([Endpoint::BASE_URL, 'https://custom.invalid/proxy'] as $baseUrl) {
             assertTargetAndBaseUrl($baseUrl . Endpoint::ROUTE_V4, $baseUrl, 'legacy request after ' . $name);
         }
     }
+
+    // Check the complete public request across a V5 call and a distinct legacy call.
+    $GLOBALS['responseCode'] = 200;
+    $GLOBALS['responseBody'] = '[]';
+    RouteV5::getRoutes(['route_id' => 'first-route', 'limit' => 2, 'offset' => 0]);
+    assertTargetAndBaseUrl(EndpointV5::Routes, $baseUrl, 'first route query');
+    assertRequestMethodAndQuery('GET', [
+        'route_id' => 'first-route', 'limit' => '2', 'offset' => '0', 'api_key' => 'offline-key',
+    ], 'first route query');
+
+    $legacyRoute->updateRoute(['route_id' => 'second-route']);
+    assertTargetAndBaseUrl($baseUrl . Endpoint::ROUTE_V4, $baseUrl, 'second route query');
+    assertRequestMethodAndQuery('PUT', [
+        'route_id' => 'second-route', 'api_key' => 'offline-key',
+    ], 'second route query without first-call pagination');
 }
 
 Route4Me::setBaseUrl(Endpoint::BASE_URL);
