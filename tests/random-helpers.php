@@ -188,6 +188,13 @@ foreach ([[[], null], [null, null], [[$group], $group], [[6 => $group], $group]]
     }, Endpoint::BASE_URL . Endpoint::ADDRESS_BOOK_GROUP, ['offset' => 3, 'limit' => 2]);
     expectSame($expected, $actual, 'address book groups');
 }
+$groups = [$group, ['group_id' => 12, 'group_name' => 'Another group']];
+$actual = requestFixture($groups, static function () {
+    return AddressBookGroup::getRandomAddressBookGroup([]);
+}, Endpoint::BASE_URL . Endpoint::ADDRESS_BOOK_GROUP);
+if (!in_array($actual, $groups, true)) {
+    throw new RuntimeException('Expected a complete group from the address book group list');
+}
 
 $optimization = new OptimizationProblem();
 $optimizationEndpoint = Endpoint::BASE_URL . Endpoint::OPTIMIZATION_PROBLEM;
