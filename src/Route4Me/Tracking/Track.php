@@ -38,6 +38,43 @@ class Track extends Route4Me\Common
     }
 
     /**
+     * List members with a position on the route, in response order.
+     * Each member's tracking list contains only positions with the exact route ID.
+     *
+     * @throws BadParam
+     * @throws Route4Me\Exception\ApiError
+     */
+    public static function getUserLocationsForRoute(string $routeId): array
+    {
+        if ($routeId === '') {
+            throw new BadParam('A route ID is required.');
+        }
+
+        $locations = self::getUserLocations();
+        $matches = [];
+        foreach ((array)$locations as $location) {
+            $tracking = $location['tracking'] ?? null;
+            if (!is_array($tracking) || $tracking === []) {
+                continue;
+            }
+            // The service returns either one position object or an array of positions.
+            $positions = array_key_exists(0, $tracking) ? $tracking : [$tracking];
+            $onRoute = [];
+            foreach ($positions as $position) {
+                if (($position['route_id'] ?? null) === $routeId) {
+                    $onRoute[] = $position;
+                }
+            }
+            if ($onRoute !== []) {
+                $location['tracking'] = $onRoute;
+                $matches[] = $location;
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
      * Find a route by asset query and return the original response body.
      *
      * @throws BadParam

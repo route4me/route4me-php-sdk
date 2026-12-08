@@ -39,6 +39,7 @@ function curl_setopt($handle, $option, $value)
 function curl_exec($handle)
 {
     $GLOBALS['capturedRequest'] = $handle->options;
+    ++$GLOBALS['transferCount'];
 
     return $GLOBALS['responseBody'];
 }
@@ -101,6 +102,7 @@ $deviceInputs = [
 Route4Me::setBaseUrl('https://offline.invalid/custom');
 Route4Me::setApiKey('offline-key');
 $GLOBALS['responseCode'] = 200;
+$GLOBALS['transferCount'] = 0;
 $responses = [[], ['results' => []], ['result' => ['value' => 0, 'enabled' => false]]];
 
 foreach ($responses as $response) {
@@ -140,6 +142,39 @@ foreach ($responses as $response) {
 $GLOBALS['capturedRequest'] = null;
 
 try {
+    Track::getUserLocationsForRoute('');
+    throw new RuntimeException('Missing validation for an empty route ID');
+} catch (BadParam $error) {
+    if ($GLOBALS['capturedRequest'] !== null) {
+        throw new RuntimeException('An empty route ID reached the transport');
+    }
+}
+
+$routeId = 'North / 1?';
+$first = ['route_id' => $routeId, 'device_id' => 'first'];
+$second = ['route_id' => $routeId, 'device_id' => 'second'];
+$single = ['member_data' => ['member_id' => '11'], 'tracking' => $first];
+$multiple = ['from_cache' => false, 'tracking' => [null, $second, ['route_id' => strtolower($routeId)], $first]];
+$records = ['b' => $single, 'empty' => ['tracking' => null], 'a' => $multiple];
+$single['tracking'] = [$first];
+$multiple['tracking'] = [$second, $first];
+foreach ([
+    [$records, [$single, $multiple]],
+    [array_values($records), [$single, $multiple]],
+    [[['tracking' => [['route_id' => 'other']]], ['tracking' => []]], []],
+    [null, []],
+] as [$response, $expected]) {
+    $GLOBALS['responseBody'] = json_encode($response);
+    $before = $GLOBALS['transferCount'];
+    if (Track::getUserLocationsForRoute($routeId) !== $expected || $GLOBALS['transferCount'] !== $before + 1) {
+        throw new RuntimeException('Route lookup changed the matching members, positions or request count');
+    }
+    checkExistingTrackingRequest('/api/track/view_user_locations.php', []);
+}
+
+$GLOBALS['capturedRequest'] = null;
+
+try {
     Track::findAssetRoute('');
     throw new RuntimeException('Missing validation for an empty asset query');
 } catch (BadParam $error) {
@@ -161,6 +196,9 @@ foreach (['0', 'asset + /?key=value&label=#7'] as $query) {
 $GLOBALS['responseCode'] = 422;
 $GLOBALS['responseBody'] = '{"error":"Offline request error"}';
 $calls = [
+    static function () {
+        return Track::getUserLocationsForRoute('north');
+    },
     static function () {
         return Track::getUserLocations();
     },
