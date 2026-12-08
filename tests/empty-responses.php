@@ -40,6 +40,11 @@ function curl_error($handle)
     return $GLOBALS['responseBody'] === false ? 'Transfer interrupted' : '';
 }
 
+function curl_errno($handle)
+{
+    return $GLOBALS['responseBody'] === false ? CURLE_RECV_ERROR : CURLE_OK;
+}
+
 function checkResult($condition, $message)
 {
     if (!$condition) {
@@ -71,6 +76,19 @@ checkResult(curlExecRedir($handle) === 'ready', 'Failed transfers exhausted the 
 if (PHP_VERSION_ID < 80000) {
     curl_close($handle);
 }
+
+$client = new CurlHttpClient();
+$responseCode = 0;
+$responseBody = false;
+checkResult($client->fetchUrl('file:///unused') === false, 'fetchUrl did not return false after a transport error');
+$responseCode = 200;
+$responseBody = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nready";
+checkResult($client->fetchUrl('file:///unused') === 'ready', 'fetchUrl did not return the body on the next request');
+$client->close();
+
+$responseBody = '{"count":0,"active":false}';
+$result = Route4Me::makeRequst(['baseUrl' => 'file:///unused']);
+checkResult($result === ['count' => 0, 'active' => false], 'makeRequst did not return the decoded response');
 
 $schedules = new Schedules();
 $orders = new Orders();
