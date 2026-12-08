@@ -36,6 +36,17 @@ function curl_setopt($handle, $option, $value)
 function curl_exec($handle)
 {
     ++$GLOBALS['requestCount'];
+    if (isset($GLOBALS['accountResponses'])) {
+        $options = $GLOBALS['requestOptions'];
+        $response = array_shift($GLOBALS['accountResponses']);
+        if ($response === null || $options[CURLOPT_URL] !== $response[0] || !empty($options[CURLOPT_POST])
+            || isset($options[CURLOPT_POSTFIELDS]) || isset($options[CURLOPT_CUSTOMREQUEST])) {
+            throw new RuntimeException('Unexpected preferred-unit request');
+        }
+        $GLOBALS['responseCode'] = $response[1];
+
+        return json_encode($response[2]);
+    }
 
     return $GLOBALS['responseBody'];
 }
@@ -147,6 +158,41 @@ $profile = AccountProfile::fromArray(['member_id' => 42, 'preferred_units' => 'k
 if (!$profile instanceof AccountProfile || $profile->member_id !== 42 || $profile->preferred_units !== 'km') {
     throw new RuntimeException('Existing account profile hydration changed');
 }
+
+// A team member's profile can report different units from the owner's.
+$profileReply = static function (array $body, $status = 200) {
+    return ['https://wh.route4me.com/modules/api/v5.0/profile-api?api_key=offline-test-key', $status, $body];
+};
+$ownerReply = static function (array $body, $status = 200) {
+    return ['https://api.route4me.com/api.v4/user.php?member_id=7&api_key=offline-test-key', $status, $body];
+};
+$teamProfile = $profileReply(['root_member_id' => 7, 'member_id' => 42, 'preferred_units' => 'mi']);
+Route4Me::setBaseUrl('https://example.invalid');
+foreach ([
+    [[$teamProfile, $ownerReply(['preferred_units' => 'km'])], 'km', null],
+    [[$profileReply(['root_member_id' => '7']), $ownerReply([])], null, null],
+    [[$teamProfile, $ownerReply(['preferred_units' => []])], null, null],
+    [[$profileReply(['member_id' => 42, 'preferred_units' => 'mi'])], null, null],
+    [[$profileReply(['root_member_id' => 0])], null, null],
+    [[$profileReply(['root_member_id' => ['invalid']])], null, null],
+    [[$profileReply(['error' => 'Profile unavailable'], 403)], null, 403],
+    [[$teamProfile, $ownerReply(['error' => 'Owner unavailable'], 404)], null, 404],
+] as [$responses, $expected, $expectedStatus]) {
+    $accountResponses = $responses;
+    $unit = null;
+    $status = null;
+
+    try {
+        $unit = AccountProfile::getAccountPreferredUnit();
+    } catch (ApiError $error) {
+        $status = $error->getCode();
+    }
+    if ($unit !== $expected || $status !== $expectedStatus || $accountResponses !== []
+        || Route4Me::getBaseUrl() !== 'https://example.invalid') {
+        throw new RuntimeException('Account preferred unit or request isolation changed');
+    }
+}
+unset($accountResponses);
 
 $runExample = static function (array $argv) {
     ob_start();
