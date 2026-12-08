@@ -209,6 +209,8 @@ try {
         [['GetMemberUsers.php', '10', '0'], ['limit' => 10, 'offset' => 0]],
     ] as [$arguments, $query]) {
         $requestCount = 0;
+        $responseCode = 200;
+        $responseBody = '[{"member_id":42}]';
         Route4Me::setBaseUrl('https://example.invalid');
         if ($runExample($arguments) !== 'Member-list response received.' . PHP_EOL) {
             throw new RuntimeException('Member-list example output changed');
