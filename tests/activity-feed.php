@@ -96,7 +96,8 @@ foreach ($cases as $name => [$arguments, $expectedQuery]) {
         $url = parse_url($request[CURLOPT_URL]);
         parse_str($url['query'] ?? '', $query);
         if ($url['host'] !== 'offline.invalid' || $url['path'] !== '/proxy' . Endpoint::ACTIVITY_FEED
-            || $query !== array_merge($expectedQuery, ['api_key' => 'offline-key'])
+            || $query !== $expectedQuery
+            || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         ) {
             throw new RuntimeException('Unexpected activity feed query for ' . $name);
         }
