@@ -98,12 +98,12 @@ foreach ([null, 'offline-route'] as $routeId) {
             if ($routeId !== null) {
                 $expectedQuery['route_id'] = $routeId;
             }
-            $expectedQuery['api_key'] = 'offline-key';
             $body = json_decode($request[CURLOPT_POSTFIELDS], true);
             ksort($body);
             if ($url['scheme'] !== 'https' || $url['host'] !== 'offline.invalid'
                 || $url['path'] !== '/custom/api.v4/optimization_problem.php'
                 || $query !== $expectedQuery || $body !== $expectedBody
+                || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
                 || ($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT'
                 || isset($request[CURLOPT_POST])
                 || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)
