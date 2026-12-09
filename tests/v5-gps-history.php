@@ -66,17 +66,18 @@ function checkV5HistoryRequest($path, $field, $identifier)
     $request = end($GLOBALS['requests']);
     $url = parse_url($request[CURLOPT_URL]);
     parse_str($url['query'], $query);
-    $expectedQuery = ['format' => 'json', $field => (string)$identifier, 'api_key' => 'offline-key &+'];
+    $expectedQuery = ['format' => 'json', $field => (string)$identifier];
     if ($url['scheme'] !== 'https' || $url['host'] !== 'wh.route4me.com'
         || $url['path'] !== '/modules/api/v5.0' . $path || $query !== $expectedQuery
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
         || isset($request[CURLOPT_CUSTOMREQUEST])
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key&+', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
     ) {
         throw new RuntimeException('V5 history request scope or transport changed');
     }
-    if (Route4Me::getBaseUrl() !== 'https://offline.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://offline.invalid/custom' || Route4Me::getApiKey() !== 'offline-key&+') {
         throw new RuntimeException('V5 history request changed shared configuration');
     }
 }
@@ -86,7 +87,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://offline.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key&+');
 $track = new Track();
 $GLOBALS['requests'] = [];
 $GLOBALS['responseCode'] = 200;
@@ -161,7 +162,8 @@ $legacyRequest = end($GLOBALS['requests']);
 $legacyUrl = parse_url($legacyRequest[CURLOPT_URL]);
 parse_str($legacyUrl['query'], $legacyQuery);
 if ($legacyUrl['host'] !== 'offline.invalid' || $legacyUrl['path'] !== '/custom/api/track/view_user_locations.php'
-    || $legacyQuery !== ['query' => 'offline', 'api_key' => 'offline-key &+']) {
+    || $legacyQuery !== ['query' => 'offline']
+    || !in_array('Authorization: Bearer offline-key&+', $legacyRequest[CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('V5 history request affected a later V4 request');
 }
 
