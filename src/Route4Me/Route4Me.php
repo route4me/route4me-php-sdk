@@ -4,6 +4,7 @@ namespace Route4Me;
 
 use Route4Me\Enum\Endpoint;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 
 class Route4Me
 {
@@ -28,6 +29,30 @@ class Route4Me
     public static function getBaseUrl()
     {
         return self::$baseUrl;
+    }
+
+    /**
+     * Encodes one value, such as an ID, for use as a single URL path segment.
+     *
+     * The value cannot add path segments, a query string or a fragment, so it
+     * cannot change which endpoint a request reaches. An empty value, "." and
+     * ".." are rejected because they would point the request at the parent path.
+     * A "/" is rejected rather than encoded, because the API servers decode
+     * "%2F" back to "/" before they match a route.
+     *
+     * @param mixed $value
+     *
+     * @throws BadParam
+     */
+    public static function pathSegment($value) : string
+    {
+        $value = (string)$value;
+
+        if ($value === '' || $value === '.' || $value === '..' || strpos($value, '/') !== false) {
+            throw new BadParam('Invalid path segment: "' . $value . '"');
+        }
+
+        return rawurlencode($value);
     }
 
     /**
@@ -369,13 +394,13 @@ class Route4Me
         if (is_array($params)) {
             foreach ($allFields as $field) {
                 if (isset($params[$field])) {
-                    $generatedPath .= $params[$field] . '/';
+                    $generatedPath .= self::pathSegment($params[$field]) . '/';
                 }
             }
         } elseif (is_object($params)) {
             foreach ($allFields as $field) {
                 if (isset($params->{$field})) {
-                    $generatedPath .= $params->{$field} . '/';
+                    $generatedPath .= self::pathSegment($params->{$field}) . '/';
                 }
             }
         }
