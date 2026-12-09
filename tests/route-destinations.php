@@ -66,8 +66,9 @@ function checkDestinationRequest($path, $method, $body)
         throw new RuntimeException('Expected one V5 destination request');
     }
     $request = $GLOBALS['requests'][0];
-    $url = 'https://wh.route4me.com/modules/api/v5.0/route-destinations' . $path . '?api_key=offline-key+%26%2B';
+    $url = 'https://wh.route4me.com/modules/api/v5.0/route-destinations' . $path;
     if ($request[CURLOPT_URL] !== $url || ($request[CURLOPT_CUSTOMREQUEST] ?? null) !== $method
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || isset($request[CURLOPT_POST]) || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
         || $request[CURLOPT_FOLLOWLOCATION] !== true
@@ -77,7 +78,7 @@ function checkDestinationRequest($path, $method, $body)
     if ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Missing destination JSON content type');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Destination request changed shared configuration');
     }
 }
@@ -87,7 +88,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 $destinations = new RouteDestinations();
 $params = [
     'route_id' => 'offline-route',
@@ -186,7 +187,7 @@ foreach ($invalidCalls as [$method, $arguments]) {
 
 // Runnable examples require explicit target IDs and preserve request scoping.
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key');
 $exampleBody = array_replace($params, ['lat' => 0.0]);
 $examples = [
     ['UpdateDestinationVisitedStatus.php', ['offline-route', '7', 'false', '0', '-0.5'],
@@ -220,7 +221,8 @@ try {
 $responseBody = '{"ok":true}';
 $requests = [];
 if (Route4Me::makeRequst(['url' => '/legacy']) !== ['ok' => true]
-    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B') {
+    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-key', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Destination requests changed a later legacy request');
 }
 restore_error_handler();

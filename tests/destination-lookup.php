@@ -66,7 +66,8 @@ function checkDestinationLookup(array $body)
     }
     $request = $GLOBALS['requests'][0];
     $url = 'https://wh.route4me.com/modules/api/v5.0/routes/lookup-for-new-destination';
-    if ($request[CURLOPT_URL] !== $url . '?' . http_build_query(['api_key' => 'offline-key &+'])
+    if ($request[CURLOPT_URL] !== $url
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || ($request[CURLOPT_POST] ?? null) !== 1 || isset($request[CURLOPT_CUSTOMREQUEST])
         || $request[CURLOPT_POSTFIELDS] !== json_encode($body)
         || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)
@@ -74,7 +75,7 @@ function checkDestinationLookup(array $body)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true) {
         throw new RuntimeException('Incorrect destination lookup request');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Destination lookup changed caller configuration');
     }
 }
@@ -84,7 +85,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 $lookup = new DynamicInsert();
 $criteria = [
     'scheduled_for' => '2030-01-01', 'lat' => 0, 'lng' => 0, 'insert_mode' => 'beginning_of_route',
@@ -144,7 +145,7 @@ foreach ([null, false, 7, 'invalid'] as $invalid) {
     }
 }
 $previousKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key');
 $inputFile = tempnam(sys_get_temp_dir(), 'lookup-offline-');
 
 try {
@@ -173,7 +174,8 @@ try {
 }
 $requests = [];
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?' . http_build_query(['api_key' => 'offline-key &+'])) {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Destination lookup affected a subsequent request');
 }
 restore_error_handler();
