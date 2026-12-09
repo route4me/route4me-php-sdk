@@ -82,14 +82,13 @@ foreach ([TelematicsVendor::class, GatewayVendor::class] as $vendorClass) {
             if ($result !== $response || $requestCount !== 1) {
                 throw new RuntimeException('Vendor response changed for ' . $name);
             }
-            $expectedUrl = Endpoint::TELEMATICS_VENDORS . '?'
-                . http_build_query($parameters + ['api_key' => 'offline-key']);
             // Query ordering is not part of the public API contract.
             $actualUrl = $requestOptions[CURLOPT_URL] ?? '';
             parse_str(parse_url($actualUrl, PHP_URL_QUERY) ?? '', $actualQuery);
-            parse_str(parse_url($expectedUrl, PHP_URL_QUERY), $expectedQuery);
+            parse_str(http_build_query($parameters), $expectedQuery);
             if (strtok($actualUrl, '?') !== Endpoint::TELEMATICS_VENDORS
                 || $actualQuery != $expectedQuery
+                || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
                 || isset($requestOptions[CURLOPT_POST])
                 || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
                 || isset($requestOptions[CURLOPT_POSTFIELDS])
@@ -105,7 +104,8 @@ foreach ([TelematicsVendor::class, GatewayVendor::class] as $vendorClass) {
 
 $requestCount = 0;
 if (GatewayVendor::getVendorById('17') !== $response || $requestCount !== 1
-    || $requestOptions[CURLOPT_URL] !== Endpoint::TELEMATICS_VENDORS . '?vendor_id=17&api_key=offline-key'
+    || $requestOptions[CURLOPT_URL] !== Endpoint::TELEMATICS_VENDORS . '?vendor_id=17'
+    || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
 ) {
     throw new RuntimeException('Vendor ID helper dropped its argument');
 }
