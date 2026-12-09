@@ -72,6 +72,7 @@ foreach (['POST', 'PATCH'] as $method) {
             $headers[] = $header;
         }
         $headers[] = 'X-Test: offline';
+        $headers[] = 'Authorization: Bearer offline-key';
         $requestOptions = [];
         $requestCount = 0;
         $result = Route4Me::makeRequst($options);
@@ -79,7 +80,7 @@ foreach (['POST', 'PATCH'] as $method) {
         if ($result !== ['status' => true] || $requestCount !== 1) {
             throw new RuntimeException('Unexpected response or count for ' . $method . ': ' . $name);
         }
-        if (($requestOptions[CURLOPT_URL] ?? null) !== 'https://offline.invalid/upload?api_key=offline-key'
+        if (($requestOptions[CURLOPT_URL] ?? null) !== 'https://offline.invalid/upload'
             || ($requestOptions[CURLOPT_HTTPHEADER] ?? null) !== $headers
         ) {
             throw new RuntimeException('URL or headers changed for ' . $method . ': ' . $name);
