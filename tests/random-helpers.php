@@ -73,7 +73,13 @@ function requestFixture($payload, $callback, $endpoint, array $expectedQuery = [
         throw new RuntimeException('Unexpected helper endpoint or method');
     }
     $query = [];
-    parse_str(parse_url($url, PHP_URL_QUERY), $query);
+    parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
+    $authorization = array_values(array_filter($options[CURLOPT_HTTPHEADER] ?? [], static function ($header) {
+        return stripos($header, 'authorization:') === 0;
+    }));
+    if (array_key_exists('api_key', $query) || $authorization !== ['Authorization: Bearer offline-test-key']) {
+        throw new RuntimeException('Unexpected helper authentication');
+    }
     foreach ($expectedQuery as $key => $value) {
         if (($query[$key] ?? null) !== (string)$value) {
             throw new RuntimeException('Pagination or identifier changed: ' . $key);
