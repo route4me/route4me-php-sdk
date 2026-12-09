@@ -42,6 +42,12 @@ jobs:
           php tests/geopoint-autoload.php
           php tests/geopoint-autoload.php legacy-first
 
+      - name: Check URL path encoding of IDs
+        run: php tests/path-segments.php
+
+      - name: Check the API key is sent only as a Bearer header
+        run: php tests/bearer-auth.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
