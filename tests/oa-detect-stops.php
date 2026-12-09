@@ -50,7 +50,8 @@ require __DIR__ . '/../examples/OA/DetectStops.php';
 $output = ob_get_clean();
 fclose($fileHandle);
 if ($calls !== 1 || json_decode($output, true) !== json_decode($response, true)
-    || $options[CURLOPT_URL] !== 'https://oa.route4me.com/api/v1/stops/detect?api_key=offline'
+    || $options[CURLOPT_URL] !== 'https://oa.route4me.com/api/v1/stops/detect'
+    || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
     || empty($options[CURLOPT_POST]) || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)
     || !in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)
     || json_decode($options[CURLOPT_POSTFIELDS], true) !== $payload
