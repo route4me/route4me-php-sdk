@@ -43,9 +43,10 @@ foreach ([
 ] as $method => $path) {
     $before = $calls;
     $result = Statistics::$method(0, 100);
-    $url = 'https://oa.route4me.com/api/v1/statistics/' . $path . '/count-grouped?from_ts=0&trim_ts=100&api_key=offline';
+    $url = 'https://oa.route4me.com/api/v1/statistics/' . $path . '/count-grouped?from_ts=0&trim_ts=100';
     if ($calls !== $before + 1 || $options[CURLOPT_URL] !== $url || $result !== ['data' => [['time' => 100, 'counter' => 0]]]
         || !in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
     ) {
         throw new RuntimeException('Incorrect OA statistics request or result for ' . $method);
