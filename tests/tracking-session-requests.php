@@ -58,12 +58,12 @@ function inspectRequest($endpoint, $post, array $expectedQuery)
     $options = $GLOBALS['requestOptions'];
     $url = $options[CURLOPT_URL] ?? '';
     if ($GLOBALS['requestCount'] !== 1 || explode('?', $url, 2)[0] !== $endpoint
+        || !in_array('Authorization: Bearer offline-test-key', $options[CURLOPT_HTTPHEADER], true)
         || !empty($options[CURLOPT_POST]) !== $post || isset($options[CURLOPT_POSTFIELDS])) {
         throw new RuntimeException('Unexpected request method, endpoint or body');
     }
     $query = [];
-    parse_str(parse_url($url, PHP_URL_QUERY), $query);
-    $expectedQuery['api_key'] = 'offline-test-key';
+    parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
     foreach ($expectedQuery as $key => $value) {
         $expectedQuery[$key] = (string)$value;
     }
