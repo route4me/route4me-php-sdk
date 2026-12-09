@@ -16,3 +16,5 @@ Run each stage and count in a fresh process. Alternate baseline and candidate or
 Each process emits one JSON record with elapsed time, CPU time, memory, garbage collection counters, runtime settings and fingerprints. PHP 8.2 and newer can reset the peak before the stage. Older versions report the whole-process peak, which includes fixture preparation. Analyze each PHP version separately. This fixture is opt-in and is never timed by the pull request checks.
 
 Transport, CSV and multipart processing, startup and other workload families have separate investigations in the [performance milestone](https://github.com/route4me/route4me-php-sdk/milestone/7).
+
+For model hydration, serialization and release across repeated batches, see [Order object lifetimes](order-lifetimes.md).
