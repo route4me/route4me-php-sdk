@@ -62,12 +62,13 @@ foreach ($cases as [$name, $arguments, $method, $path, $query, $expectedBody]) {
     $output = ob_get_clean();
 
     $url = parse_url($options[CURLOPT_URL]);
-    parse_str($url['query'], $actualQuery);
+    parse_str($url['query'] ?? '', $actualQuery);
     $actualMethod = $options[CURLOPT_CUSTOMREQUEST] ?? (empty($options[CURLOPT_POST]) ? 'GET' : 'POST');
     if ($transfers !== $before + 1 || json_decode($output, true) !== ['ok' => true]
         || $url['scheme'] !== 'https' || $url['host'] !== 'wh.route4me.com'
         || $url['path'] !== '/modules/api/v5.0' . $path || $actualMethod !== $method
-        || $actualQuery !== $query + ['api_key' => 'offline']
+        || $actualQuery !== $query
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
     ) {
         throw new RuntimeException('Incorrect request or output for ' . $name);
     }
