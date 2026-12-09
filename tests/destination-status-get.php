@@ -68,8 +68,9 @@ function checkStatusGet(bool $condition, string $message) : void
 function inspectStatusGet(string $path, array $query) : void
 {
     $options = $GLOBALS['options'];
-    $url = 'https://api.route4me.com' . $path . '?' . http_build_query($query + ['api_key' => 'offline-key']);
+    $url = 'https://api.route4me.com' . $path . '?' . http_build_query($query);
     checkStatusGet($options[CURLOPT_URL] === $url, 'Wrong legacy GET URL or query');
+    checkStatusGet(in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true), 'Missing legacy GET Bearer authorization');
     checkStatusGet(!isset($options[CURLOPT_CUSTOMREQUEST]) && !isset($options[CURLOPT_POSTFIELDS])
         && empty($options[CURLOPT_POST]), 'Legacy GET unexpectedly uses a body or other method');
     checkStatusGet(Route4Me::getBaseUrl() === 'https://example.invalid' && Route4Me::getApiKey() === 'offline-key', 'Global settings changed');
@@ -141,7 +142,8 @@ $response = '{"status":true}';
 foreach ([['markAsVisited', $actions[0][1], 'is_visited'], ['markAsDeparted', $actions[1][1], 'is_departed']] as [$method, $path, $field]) {
     $query = ['route_id' => 'route', 'address_id' => 9, $field => false, 'member_id' => 7];
     checkStatusGet($address->$method($query) === ['status' => true], 'Existing PUT result changed');
-    checkStatusGet($options[CURLOPT_URL] === 'https://api.route4me.com' . $path . '?' . http_build_query($query + ['api_key' => 'offline-key'])
+    checkStatusGet($options[CURLOPT_URL] === 'https://api.route4me.com' . $path . '?' . http_build_query($query)
+        && in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)
         && $options[CURLOPT_CUSTOMREQUEST] === 'PUT' && !isset($options[CURLOPT_POSTFIELDS]), 'Existing PUT request changed');
 }
 Address::setVisitedViaRouteAction('route', 9, 7, false);

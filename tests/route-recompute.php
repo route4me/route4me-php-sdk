@@ -64,11 +64,11 @@ function checkRouteRequest($host, $method, array $query, $body, $configuredHost)
         throw new RuntimeException('Expected one route request');
     }
     $request = $GLOBALS['requests'][0];
-    $query['api_key'] = 'offline-key &+';
     $headers = ['User-Agent: Route4Me php-sdk'];
     if (isset($query['recompute_directions']) && $body !== null) {
         $headers[] = 'Content-Type: application/json';
     }
+    $headers[] = 'Authorization: Bearer offline-key';
     if ($request[CURLOPT_URL] !== $host . '/api.v4/route.php?' . http_build_query($query)
         || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== $method || isset($request[CURLOPT_POST])
         || ($request[CURLOPT_POSTFIELDS] ?? null) !== ($body === null ? null : json_encode($body))
@@ -76,7 +76,7 @@ function checkRouteRequest($host, $method, array $query, $body, $configuredHost)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true) {
         throw new RuntimeException('Route method, URL, query, body or transport options changed');
     }
-    if (Route4Me::getBaseUrl() !== $configuredHost || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== $configuredHost || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Route request changed shared configuration');
     }
 }
@@ -88,7 +88,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 // Construct before configuring the caller host: constructor behavior is separate.
 $routes = [new Route(), new AddonRoute()];
 Route4Me::setBaseUrl('https://configured.invalid');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 $routeId = 'offline route/&+';
 $parameters = (object)['member_id' => 7];
 $addresses = [['route_destination_id' => 7, 'sequence_no' => 0]];
@@ -159,12 +159,13 @@ foreach ($routes as $index => $route) {
 }
 $requests = [];
 Route4Me::makeRequst(['url' => '/subsequent']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?' . http_build_query(['api_key' => 'offline-key &+'])) {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Route operations affected a subsequent request');
 }
 
 $previousKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key');
 $inputFile = tempnam(sys_get_temp_dir(), 'recompute-offline-');
 Route4Me::setBaseUrl('https://api.route4me.com');
 

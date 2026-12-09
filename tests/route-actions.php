@@ -74,10 +74,11 @@ function checkRouteAction($pathAndQuery, $method, $body, $configuredHost)
     } elseif (($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'DELETE' || isset($request[CURLOPT_POST])) {
         throw new RuntimeException('Destination removal did not use DELETE');
     }
-    if ($request[CURLOPT_URL] !== 'https://api.route4me.com' . $pathAndQuery . '&api_key=offline-key+%26%2B'
+    $headers[] = 'Authorization: Bearer offline-key';
+    if ($request[CURLOPT_URL] !== 'https://api.route4me.com' . $pathAndQuery
         || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body || $request[CURLOPT_HTTPHEADER] !== $headers
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
-        || Route4Me::getBaseUrl() !== $configuredHost || Route4Me::getApiKey() !== 'offline-key &+') {
+        || Route4Me::getBaseUrl() !== $configuredHost || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Route action encoding, body, headers or caller configuration changed');
     }
 }
@@ -88,7 +89,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 // Existing Route construction sets the default host; configure the caller afterward.
 $route = new Route();
 Route4Me::setBaseUrl('https://configured.invalid');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 $routeId = 'route /&+';
 $routeName = 'Offline café &+=~?';
 $renameBody = 'route_name=Offline+caf%C3%A9+%26%2B%3D%7E%3F&route_id=route+%2F%26%2B';
@@ -158,13 +159,14 @@ foreach ([['body' => 'raw&value=1'], ['body' => 'raw&value=1', 'body_raw' => fal
     ['body' => ['value' => false]]] as $options) {
     $requests = [];
     Route4Me::makeRequst(['url' => '/legacy', 'method' => 'POST'] + $options);
-    if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/legacy?api_key=offline-key+%26%2B'
+    if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/legacy'
+        || !in_array('Authorization: Bearer offline-key', $requests[0][CURLOPT_HTTPHEADER], true)
         || $requests[0][CURLOPT_POSTFIELDS] !== json_encode($options['body'])) {
         throw new RuntimeException('Route actions changed default POST serialization');
     }
 }
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key');
 $examples = [
     ['RenameRoute.php', [$routeId, $routeName], $renamePath, 'POST', $renameBody, 'Route rename response received.'],
     ['RemoveRouteDestinationV4.php', [$routeId, '7'], $removePath, 'DELETE', null, 'Route destination removal response received.'],

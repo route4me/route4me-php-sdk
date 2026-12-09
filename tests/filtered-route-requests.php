@@ -37,6 +37,7 @@ function expectRouteRequest($result, string $expectedUrl, $expectedBody)
     $options = $GLOBALS['options'];
     if ($options[CURLOPT_URL] !== $expectedUrl || ($options[CURLOPT_POST] ?? null) !== 1
         || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || $options[CURLOPT_POSTFIELDS] !== json_encode($expectedBody, JSON_THROW_ON_ERROR)
         || $result !== json_decode($GLOBALS['response'], true)
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
@@ -50,14 +51,14 @@ Route4Me::setBaseUrl('https://example.invalid');
 $status = 200;
 $response = '{"data":[{"route_id":"example"}],"links":{"next":"page2"},"meta":{"total":2}}';
 $listUrl = 'https://wh.route4me.com/modules/api/v5.0/routes/list';
-$searchUrl = 'https://wh.route4me.com/modules/api/v5.1/routes?api_key=offline';
+$searchUrl = 'https://wh.route4me.com/modules/api/v5.1/routes';
 $filters = ['route_id' => 'first,second'];
 expectRouteRequest(
     Route::getRoutesList($filters, ['page' => 2, 'per_page' => 10]),
-    $listUrl . '?page=2&per_page=10&api_key=offline',
+    $listUrl . '?page=2&per_page=10',
     ['filters' => $filters]
 );
-expectRouteRequest(Route::getRoutesList([]), $listUrl . '?api_key=offline', ['filters' => (object)[]]);
+expectRouteRequest(Route::getRoutesList([]), $listUrl, ['filters' => (object)[]]);
 $criteria = ['search_query' => 'West', 'filters' => ['member_id' => 0], 'page' => 2, 'order_by' => [['route_alias', 'asc']]];
 expectRouteRequest(Route::getRoutesByFilter($criteria), $searchUrl, $criteria);
 expectRouteRequest(Route::getRoutesByFilter([]), $searchUrl, (object)[]);
@@ -89,9 +90,9 @@ foreach ([true, false] as $visited) {
         } else {
             $query['is_visited'] = (int)$visited;
         }
-        $query['api_key'] = 'offline';
         if ($result !== ['status' => true] || $options[CURLOPT_URL] !== $url . '?' . http_build_query($query)
             || ($options[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || isset($options[CURLOPT_POSTFIELDS])
+            || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
             || Route4Me::getBaseUrl() !== 'https://example.invalid'
         ) {
             throw new RuntimeException('Unexpected visit action request or result');
@@ -103,7 +104,8 @@ $query = ['route_id' => 'R/1', 'address_id' => 7, 'is_visited' => 1, 'member_id'
 $legacyAddress = new Address();
 Route4Me::setBaseUrl('https://example.invalid');
 $legacyAddress->markAsVisited($query);
-if ($options[CURLOPT_URL] !== 'https://example.invalid/actions/address/update_address_visited.php?' . http_build_query($query + ['api_key' => 'offline'])
+if ($options[CURLOPT_URL] !== 'https://example.invalid/actions/address/update_address_visited.php?' . http_build_query($query)
+    || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
     || ($options[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT'
 ) {
     throw new RuntimeException('Legacy visited action changed');
