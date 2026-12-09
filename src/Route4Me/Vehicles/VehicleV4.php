@@ -227,7 +227,7 @@ class VehicleV4 extends Common
     {
         $response = Route4Me::makeRequst([
             'baseUrl' => Endpoint::WH_BASE_URL,
-            'url' => Endpoint::VEHICLE_V4 . '/' . $vehicleID,
+            'url' => Endpoint::VEHICLE_V4 . '/' . Route4Me::pathSegment($vehicleID),
             'method' => 'GET',
         ]);
 
@@ -246,7 +246,7 @@ class VehicleV4 extends Common
 
         $response = Route4Me::makeRequst([
             'baseUrl' => Endpoint::WH_BASE_URL,
-            'url' => Endpoint::VEHICLE_V4 . '/' . $vehicleID,
+            'url' => Endpoint::VEHICLE_V4 . '/' . Route4Me::pathSegment($vehicleID),
             'method' => 'PUT',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
             'HTTPHEADER' => 'Content-Type: application/json',
@@ -285,7 +285,7 @@ class VehicleV4 extends Common
 
         $response = Route4Me::makeRequst([
             'baseUrl' => Endpoint::WH_BASE_URL,
-            'url' => Endpoint::VEHICLE_V4 . '/' . $vehicleID,
+            'url' => Endpoint::VEHICLE_V4 . '/' . Route4Me::pathSegment($vehicleID),
             'method' => 'DELETE',
             'HTTPHEADER' => 'Content-Type: application/json',
         ]);

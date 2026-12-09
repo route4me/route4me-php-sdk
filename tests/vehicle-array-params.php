@@ -60,7 +60,7 @@ $expectedBody = [
     'vehicle_alias' => 'Updated alias',
     'is_operational' => false,
 ];
-$expectedUrl = Endpoint::WH_BASE_URL . Endpoint::VEHICLE_V4 . '/vehicle-array-test?api_key=offline-test-key';
+$expectedUrl = Endpoint::WH_BASE_URL . Endpoint::VEHICLE_V4 . '/vehicle-array-test';
 
 foreach ([Vehicle::class, VehicleV4::class] as $vehicleClass) {
     $vehicle = new $vehicleClass();
@@ -88,6 +88,9 @@ foreach ([Vehicle::class, VehicleV4::class] as $vehicleClass) {
             }
             if (!in_array('Content-Type: application/json', $requestOptions[CURLOPT_HTTPHEADER], true)) {
                 throw new RuntimeException('Missing JSON content type for ' . $case);
+            }
+            if (!in_array('Authorization: Bearer offline-test-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
+                throw new RuntimeException('Missing Bearer authorization for ' . $case);
             }
             if ($httpMethod === 'PUT') {
                 $body = json_decode($requestOptions[CURLOPT_POSTFIELDS] ?? '', true);
