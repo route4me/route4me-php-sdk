@@ -59,6 +59,7 @@ if (!in_array($stage, ['hydrate', 'prepare-request'], true) || !in_array($count,
 
 $autoload = $argv[3] ?? __DIR__ . '/../vendor/autoload.php';
 require $autoload;
+require_once __DIR__ . '/address-workload.php';
 
 $input = addressFixture($count);
 $inputDigest = digestRows($input);
@@ -75,15 +76,7 @@ if (function_exists('memory_reset_peak_usage')) {
     memory_reset_peak_usage();
 }
 $start = hrtime(true);
-if ($stage === 'hydrate') {
-    foreach ($input as $row) {
-        $output[] = Address::fromArray($row);
-    }
-} else {
-    foreach ($input as $row) {
-        $output[] = Route4Me::generateRequestParameters($fields, $row);
-    }
-}
+$output = runAddressBatchStage($stage, $input, $fields);
 $elapsed = hrtime(true) - $start;
 $endMemory = memory_get_usage();
 $peakMemory = memory_get_peak_usage();

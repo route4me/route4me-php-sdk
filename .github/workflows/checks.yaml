@@ -22,6 +22,11 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Check address batch stage behavior without sampling
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/address-batch-stages.php
+
       # php -l exits 0 on deprecations and warnings, so fail on any output line
       # that is not a clean result.
       - name: Check syntax and deprecations
@@ -38,6 +43,12 @@ jobs:
           for stage in tracking-valid tracking-early-error tracking-late-error order-valid order-invalid; do
             php benchmarks/validation.php verify "$stage" 100 || exit 1
           done
+
+      - name: Check URL path encoding of IDs
+        run: php tests/path-segments.php
+
+      - name: Check the API key is sent only as a Bearer header
+        run: php tests/bearer-auth.php
 
   phpstan:
     name: phpstan
