@@ -73,6 +73,7 @@ function inspectDepotJob($method, $id)
     checkDepotJob($options[CURLOPT_URL] === 'https://apps.route4me.com/depots/api/v0.1' . $path . rawurlencode($id) . $query, 'Job path or credential scope changed');
     checkDepotJob(($options[CURLOPT_CUSTOMREQUEST] ?? 'GET') === $method
         && !isset($options[CURLOPT_POST]) && !isset($options[CURLOPT_POSTFIELDS]), 'Job method or body changed');
+    checkDepotJob($options[CURLOPT_HTTPHEADER] === ['User-Agent: Route4Me php-sdk'], 'Job added account authentication headers');
     checkDepotJob(Route4Me::getBaseUrl() === 'https://caller.invalid' && Route4Me::getApiKey() === 'synthetic +/&?', 'Job changed shared configuration');
 }
 

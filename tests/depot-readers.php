@@ -135,6 +135,14 @@ foreach (['', ' ', '.', '..'] as $invalid) {
     checkDepot($caught && $depotCalls === $beforeCalls, 'Invalid depot identifier sent a request');
 }
 
+// The service-specific opt-out must not change a later account request.
+Route4Me::setApiKey('subsequent-account-key');
+$depotCode = 200;
+$depotResponse = '[]';
+Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
+checkDepot($depotOptions[CURLOPT_URL] === 'https://caller.invalid/custom/subsequent'
+    && in_array('Authorization: Bearer subsequent-account-key', $depotOptions[CURLOPT_HTTPHEADER], true), 'Depot request changed subsequent account authentication');
+
 require_once __DIR__ . '/../examples/Depot/ReadDepotApi.php';
 Route4Me::setApiKey('caller-key');
 $oldEnvironmentKey = getenv('ROUTE4ME_API_KEY');

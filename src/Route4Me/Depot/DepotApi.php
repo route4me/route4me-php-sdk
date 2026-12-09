@@ -73,6 +73,7 @@ class DepotApi
         // independent of an API key configured for unrelated SDK operations.
         return Route4Me::makeRequst([
             'baseUrl' => 'https://apps.route4me.com' . $path . ($encodedQuery === '' ? '' : '?' . $encodedQuery),
+            'include_api_key' => false,
             'method' => $method,
             'return_raw' => $returnRaw,
         ]);
