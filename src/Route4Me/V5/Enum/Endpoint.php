@@ -110,6 +110,8 @@ class Endpoint
 
     const TELEMATICS_INFO_VEHICLES = self::STAGING_HOST . '/info/vehicles';
 
+    const TELEMATICS_PRODUCTION_INFO = 'https://production-api-telematics.route4me.com/api/info';
+
     const TELEMATICS_INFO_VEHICLE = self::STAGING_HOST . '/info/vehicle/{vehicle_id}/track';
 
     const TELEMATICS_INFO_MODULES = self::STAGING_HOST . '/info/members';

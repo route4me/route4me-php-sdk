@@ -65,6 +65,7 @@ class Route4Me
      *   string url                        - HTTP URL.
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
+     *   bool   include_api_key            - Apply automatic account authentication (default true).
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
      *   string HTTPHEADER                 - Content type of body e.g.
@@ -107,9 +108,10 @@ class Route4Me
         $baseUrl = $options['baseUrl'] ?? self::getBaseUrl();
 
         // The street data service keeps the API key in the query string, as before.
-        $keyInQuery = parse_url((string)$baseUrl, PHP_URL_HOST) === parse_url(Endpoint::STREET_DATA, PHP_URL_HOST);
+        $includeApiKey = ($options['include_api_key'] ?? true) !== false;
+        $keyInQuery = $includeApiKey && parse_url((string)$baseUrl, PHP_URL_HOST) === parse_url(Endpoint::STREET_DATA, PHP_URL_HOST);
 
-        $apiKey = (string)self::getApiKey();
+        $apiKey = $includeApiKey ? (string)self::getApiKey() : '';
 
         if ($keyInQuery) {
             $query = array_merge($query, ['api_key' => self::getApiKey()]);
