@@ -14,6 +14,12 @@ class Endpoint
 
     const Routes = self::MAIN_HOST . '/routes';
 
+    const RouteCustomData = self::Routes . '/{route_id}/custom-data';
+
+    const RouteCustomDataBulk = self::Routes . '/custom-data/bulk';
+
+    const RouteCustomDataKeys = self::Routes . '/custom-data/keys';
+
     const RoutesDuplicate = self::MAIN_HOST . '/routes/duplicate';
 
     const RoutesMerge = self::MAIN_HOST . '/routes/merge';
