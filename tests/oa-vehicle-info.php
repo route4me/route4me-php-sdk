@@ -37,7 +37,8 @@ ob_start();
 require __DIR__ . '/../examples/OA/GetVehicleInfo.php';
 $actual = json_decode(ob_get_clean(), true, 512, JSON_THROW_ON_ERROR);
 if ($calls !== 1 || $actual !== json_decode($fixtureBody, true)
-    || $options[CURLOPT_URL] !== 'https://oa.route4me.com/api/v1/vehicles_info/all?limit=10&api_key=offline'
+    || $options[CURLOPT_URL] !== 'https://oa.route4me.com/api/v1/vehicles_info/all?limit=10'
+    || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
     || !in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)
     || isset($options[CURLOPT_POSTFIELDS]) || Route4Me::getBaseUrl() !== 'https://example.invalid'
 ) {
