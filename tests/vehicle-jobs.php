@@ -67,13 +67,14 @@ function checkVehicleJobRequest($operation, $jobId)
     }
     $request = $GLOBALS['requests'][0];
     $url = 'https://wh.route4me.com/modules/api/v5.0/vehicles/job-tracker/' . $operation . '/' . rawurlencode($jobId);
-    if ($request[CURLOPT_URL] !== $url . '?' . http_build_query(['api_key' => 'offline-key &+'])
+    if ($request[CURLOPT_URL] !== $url
+        || !in_array('Authorization: Bearer offline-key&+', $request[CURLOPT_HTTPHEADER], true)
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_CUSTOMREQUEST]) || isset($request[CURLOPT_POSTFIELDS])
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true) {
         throw new RuntimeException('Incorrect vehicle job method, path, query or body');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key&+') {
         throw new RuntimeException('Vehicle job reader changed caller configuration');
     }
 }
@@ -83,9 +84,9 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key&+');
 $jobs = new Jobs();
-$jobId = 'offline job/with?reserved=&#+';
+$jobId = 'offline job+with?reserved=&#+';
 $methods = ['result' => 'getVehicleJobResult', 'status' => 'getVehicleJobStatus'];
 foreach ($methods as $operation => $method) {
     foreach ([['status' => false, 'status_code' => 0, 'is_success_status_code' => false], ['status' => true, 'data' => []], [], null] as $response) {
@@ -110,7 +111,7 @@ foreach ($methods as $operation => $method) {
         }
     }
     checkVehicleJobRequest($operation, $jobId);
-    foreach ([null, '', ' ', '.', '..', false, 7, [], new stdClass()] as $invalidId) {
+    foreach ([null, '', ' ', '.', '..', 'job/other', false, 7, [], new stdClass()] as $invalidId) {
         $requests = [];
 
         try {
@@ -125,7 +126,7 @@ foreach ($methods as $operation => $method) {
 }
 
 $previousKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key&+');
 
 try {
     foreach (array_keys($methods) as $operation) {
@@ -153,7 +154,8 @@ try {
 }
 $requests = [];
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?' . http_build_query(['api_key' => 'offline-key &+'])) {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key&+', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Vehicle job reader affected a subsequent request');
 }
 restore_error_handler();

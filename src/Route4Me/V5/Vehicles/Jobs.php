@@ -35,7 +35,7 @@ class Jobs
 
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => $endpoint . '/' . rawurlencode($jobId),
+            'url' => $endpoint . '/' . Route4Me::pathSegment($jobId),
             'method' => 'GET',
             'HTTPHEADERS' => ['Accept: application/json'],
         ]);
