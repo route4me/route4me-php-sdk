@@ -66,12 +66,12 @@ function checkExistingTrackingRequest($path, array $query, $body = null)
 {
     $request = $GLOBALS['capturedRequest'];
     $url = parse_url($request[CURLOPT_URL]);
-    parse_str($url['query'], $actualQuery);
-    $query['api_key'] = 'offline-key';
+    parse_str($url['query'] ?? '', $actualQuery);
     ksort($query);
     ksort($actualQuery);
     if ($url['scheme'] !== 'https' || $url['host'] !== 'offline.invalid'
         || $url['path'] !== '/custom' . $path || $actualQuery !== $query
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || isset($request[CURLOPT_CUSTOMREQUEST])
         || Route4Me::getBaseUrl() !== 'https://offline.invalid/custom'
         || Route4Me::getApiKey() !== 'offline-key'

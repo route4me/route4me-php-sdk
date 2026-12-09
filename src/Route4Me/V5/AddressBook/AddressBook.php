@@ -527,7 +527,7 @@ class AddressBook extends Common
         ];
 
         return $this->toResponseAddress(Route4Me::makeRequst([
-            'url' => Endpoint::ADDRESSES . '/' . $addressId,
+            'url' => Endpoint::ADDRESSES . '/' . Route4Me::pathSegment($addressId),
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -883,7 +883,7 @@ class AddressBook extends Common
     public function getAddressesAsynchronousJobStatus(string $jobId) : StatusChecker
     {
         return new StatusChecker(Route4Me::makeRequst([
-            'url' => Endpoint::ADDRESSES_JOB_TRACKER_STATUS . '/' . $jobId,
+            'url' => Endpoint::ADDRESSES_JOB_TRACKER_STATUS . '/' . Route4Me::pathSegment($jobId),
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: application/json',
             'return_headers' => ['X-R4M-Async-Job-Running-Time'],
@@ -902,7 +902,7 @@ class AddressBook extends Common
     public function getAddressesAsynchronousJobResult(string $jobId) : bool
     {
         $result = Route4Me::makeRequst([
-            'url' => Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . $jobId,
+            'url' => Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . Route4Me::pathSegment($jobId),
             'method' => 'GET',
         ]);
 
