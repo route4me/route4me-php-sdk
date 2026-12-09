@@ -34,9 +34,10 @@ $transfers = 0;
 $response = '{"id":2,"api_token":"fixture-token"}';
 $status = 200;
 $result = Registration::registerVirtualAccount(37);
-$expected = 'https://production-api-telematics.route4me.com/api?member_id=37&is_virtual=true&api_key=synthetic';
+$expected = 'https://production-api-telematics.route4me.com/api?member_id=37&is_virtual=true';
 if ($options[CURLOPT_URL] !== $expected || isset($options[CURLOPT_POSTFIELDS])
     || !in_array('Accept: text/html', $options[CURLOPT_HTTPHEADER], true)
+    || !in_array('Authorization: Bearer synthetic', $options[CURLOPT_HTTPHEADER], true)
     || $result !== ['id' => 2, 'api_token' => 'fixture-token']
     || Route4Me::getBaseUrl() !== 'https://example.invalid'
 ) {
