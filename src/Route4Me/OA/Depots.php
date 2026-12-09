@@ -39,7 +39,7 @@ class Depots
 
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => Endpoint::OA_DEPOTS . rawurlencode((string)$depotId),
+            'url' => Endpoint::OA_DEPOTS . Route4Me::pathSegment($depotId),
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: application/json',
         ]);

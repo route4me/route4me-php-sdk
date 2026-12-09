@@ -64,12 +64,12 @@ function checkDepotRequest($suffix, array $expectedQuery)
 {
     $options = end($GLOBALS['requests']);
     $url = parse_url($options[CURLOPT_URL]);
-    parse_str($url['query'], $query);
-    $expectedQuery['api_key'] = 'offline-key';
+    parse_str($url['query'] ?? '', $query);
     ksort($query);
     ksort($expectedQuery);
     if ($url['scheme'] !== 'https' || $url['host'] !== 'oa.route4me.com'
         || $url['path'] !== '/api/v1/depot/' . $suffix || $query !== $expectedQuery
+        || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)
         || !in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)
         || isset($options[CURLOPT_POST]) || isset($options[CURLOPT_POSTFIELDS]) || isset($options[CURLOPT_CUSTOMREQUEST])
         || Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key') {
@@ -93,7 +93,7 @@ $cases = [
     ['getDepot', [42], '42', []],
     ['getDepot', ['00042'], '00042', []],
     ['getDepot', ['9007199254740993'], '9007199254740993', []],
-    ['getDepot', ['depot /?#%'], 'depot%20%2F%3F%23%25', []],
+    ['getDepot', ['depot +?#%'], 'depot%20%2B%3F%23%25', []],
 ];
 foreach ($cases as [$method, $args, $path, $query]) {
     $originalArgs = serialize($args);
@@ -124,7 +124,7 @@ foreach ($cases as [$method, $args, $path, $query]) {
     checkDepotRequest($path, $query);
 }
 
-foreach (['', '.', '..', null, false, 1.5, [], (object)[]] as $invalidId) {
+foreach (['', '.', '..', 'depot/other', null, false, 1.5, [], (object)[]] as $invalidId) {
     $requests = [];
     $caught = null;
 
