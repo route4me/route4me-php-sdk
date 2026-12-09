@@ -58,7 +58,7 @@ class CapacityProfiles
             throw new BadParam('A positive vehicle capacity profile ID is required.');
         }
 
-        return rawurlencode((string)$profileId);
+        return Route4Me::pathSegment($profileId);
     }
 
     private function body($params)

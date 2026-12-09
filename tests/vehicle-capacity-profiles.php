@@ -66,18 +66,18 @@ function checkCapacityRequest($path, $method, array $query, $body)
         throw new RuntimeException('Expected one capacity profile request');
     }
     $request = $GLOBALS['requests'][0];
-    $query['api_key'] = 'offline-key &+';
     $url = 'https://wh.route4me.com/modules/api/v5.0/vehicle-capacity-profiles' . $path;
     $actualMethod = isset($request[CURLOPT_POST]) ? 'POST' : ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET');
     $actualBody = $request[CURLOPT_POSTFIELDS] ?? null;
-    if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($query)
+    if ($request[CURLOPT_URL] !== $url . ($query ? '?' . http_build_query($query) : '')
+        || !in_array('Authorization: Bearer offline-key&+', $request[CURLOPT_HTTPHEADER], true)
         || $actualMethod !== $method || ($body === null ? $actualBody !== null : $actualBody !== json_encode((object)$body))
         || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true) {
         throw new RuntimeException('Incorrect capacity profile request');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key&+') {
         throw new RuntimeException('Capacity profiles changed caller configuration');
     }
 }
@@ -87,7 +87,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key&+');
 $profiles = new CapacityProfiles();
 $query = ['page' => 2, 'per_page' => 3, 'order_by' => [['max_volume', 'asc']], 'filters' => ['search_query' => 'offline &+']];
 $body = [
@@ -170,7 +170,7 @@ if ($profiles->deleteCapacityProfile(17) !== true) {
 checkCapacityRequest('/17', 'DELETE', [], null);
 
 $previousKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key&+');
 $inputFile = tempnam(sys_get_temp_dir(), 'capacity-offline-');
 
 try {
@@ -208,7 +208,8 @@ try {
 }
 $requests = [];
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?' . http_build_query(['api_key' => 'offline-key &+'])) {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key&+', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Capacity profile operation affected a subsequent request');
 }
 restore_error_handler();
