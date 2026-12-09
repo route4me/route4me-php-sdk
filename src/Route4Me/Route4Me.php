@@ -66,7 +66,8 @@ class Route4Me
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
      *   array  query                      - Array of query parameters.
-     *   array  body                       - Array of body parameters.
+     *   array|string body                 - Body parameters, or a pre-encoded string with body_raw.
+     *   bool   body_raw                   - Send a pre-encoded POST body string without JSON encoding.
      *   string HTTPHEADER                 - Content type of body e.g.
      *                                       'Content-Type: application/json'
      *                                       'Content-Type: multipart/form-data'
@@ -193,7 +194,9 @@ class Route4Me
                     break;
                 case 'POST':
                     if (isset($body)) {
-                        if (isset($options['HTTPHEADER'])
+                        if (($options['body_raw'] ?? false) === true) {
+                            $bodyData = $body;
+                        } elseif (isset($options['HTTPHEADER'])
                             && strpos($options['HTTPHEADER'], 'multipart/form-data') > 0) {
                             $bodyData = $body;
                         } else {

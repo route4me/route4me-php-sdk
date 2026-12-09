@@ -41,6 +41,9 @@ jobs:
       - name: Check OA analysis and report downloads
         run: php tests/oa-analysis.php
 
+      - name: Check route export form requests and response bytes
+        run: php tests/route-export.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
