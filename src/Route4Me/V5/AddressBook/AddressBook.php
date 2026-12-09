@@ -891,22 +891,35 @@ class AddressBook extends Common
     }
 
     /**
-     * Get the asynchronous job result by specifying the 'job_id' path parameter.
+     * Return the truthiness of a scalar status from the asynchronous job result.
+     * Use getAddressesAsynchronousJobResultData() to retrieve the complete payload.
      *
      * @see {@link https://virtserver.swaggerhub.com/Route4Me/address-book/1.0.0}
      *
-     * @param  int    filename             - Job ID get result.
+     * @param string $jobId - Job ID to get the result for.
      * @return bool
-     * @throws Exception\ApiError
+     * @throws ApiError
      */
     public function getAddressesAsynchronousJobResult(string $jobId) : bool
     {
-        $result = Route4Me::makeRequst([
+        $result = $this->getAddressesAsynchronousJobResultData($jobId);
+
+        return is_array($result) && isset($result['status']) && is_scalar($result['status']) && (bool)$result['status'];
+    }
+
+    /**
+     * Get the complete decoded asynchronous job result without reducing it to a status.
+     *
+     * @param string $jobId - Job ID to get the result for.
+     * @return mixed Complete decoded response from the request layer.
+     * @throws ApiError
+     */
+    public function getAddressesAsynchronousJobResultData(string $jobId)
+    {
+        return Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . Route4Me::pathSegment($jobId),
             'method' => 'GET',
         ]);
-
-        return is_array($result) && isset($result['status']) && $result['status'] ? $result['status'] : false;
     }
 
     private function toResponseAddress($result) : ResponseAddress
