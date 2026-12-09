@@ -251,10 +251,10 @@ function csvOrderCheckRequests(array $fixture, $count)
         throw new RuntimeException('CSV request or fake-handle count changed');
     }
     foreach ($GLOBALS['csvOrderRequests'] as $index => $options) {
-        if (($options[CURLOPT_URL] ?? null) !== 'https://api.route4me.com/api.v4/order.php?api_key=offline-csv-key'
+        if (($options[CURLOPT_URL] ?? null) !== 'https://api.route4me.com/api.v4/order.php'
             || ($options[CURLOPT_POST] ?? null) !== 1
             || ($options[CURLOPT_POSTFIELDS] ?? null) !== $fixture['bodies'][$index]
-            || ($options[CURLOPT_HTTPHEADER] ?? null) !== ['User-Agent: Route4Me php-sdk']
+            || ($options[CURLOPT_HTTPHEADER] ?? null) !== ['User-Agent: Route4Me php-sdk', 'Authorization: Bearer offline-csv-key']
             || ($options[CURLOPT_SSL_VERIFYHOST] ?? null) !== 2
             || ($options[CURLOPT_SSL_VERIFYPEER] ?? null) !== true) {
             throw new RuntimeException('CSV order request method, fields, types, bytes or order changed');
