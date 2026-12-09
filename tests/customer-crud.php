@@ -64,12 +64,12 @@ function checkCustomerRequest($suffix, $method, $body, array $expectedQuery)
 {
     $options = end($GLOBALS['requests']);
     $url = parse_url($options[CURLOPT_URL]);
-    parse_str($url['query'], $query);
-    $expectedQuery['api_key'] = 'offline-key';
+    parse_str($url['query'] ?? '', $query);
     ksort($query);
     ksort($expectedQuery);
     if ($url['scheme'] !== 'https' || $url['host'] !== 'wh.route4me.com'
         || $url['path'] !== '/modules/api/v5.0/customers' . $suffix || $query !== $expectedQuery
+        || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)
         || Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Unexpected customer URL or changed shared configuration');
     }
@@ -94,8 +94,8 @@ $payload = [
     'facility_ids' => ['fixture-facility'],
 ];
 $input = $payload + ['ignored' => 'omitted', 'api_key' => 'unused', 'customer_id' => 'ignored'];
-$id = 'customer /?#%';
-$suffix = '/customer%20%2F%3F%23%25';
+$id = 'customer ?#%';
+$suffix = '/customer%20%3F%23%25';
 $cases = [
     ['createCustomer', [$input], '', 'POST', json_encode($payload), []],
     ['createCustomer', [[]], '', 'POST', '{}', []],
@@ -143,7 +143,7 @@ if ($customers->deleteCustomer('fixture-id') !== true) {
 checkCustomerRequest('/fixture-id', 'DELETE', '{}', []);
 
 foreach (['getCustomerById', 'updateCustomer', 'deleteCustomer'] as $method) {
-    foreach (['', '.', '..', null, false, 1.5, [], (object)[]] as $invalidId) {
+    foreach (['', '.', '..', 'customer/id', null, false, 1.5, [], (object)[]] as $invalidId) {
         $requests = [];
         $caught = null;
 

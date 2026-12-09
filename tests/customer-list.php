@@ -79,7 +79,8 @@ foreach ($cases as $name => [$arguments, $expectedBody, $response]) {
     if ($result !== $response || $requestCount !== 1) {
         throw new RuntimeException('Customer response changed for ' . $name);
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::CUSTOMERS_LIST . '?api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::CUSTOMERS_LIST
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || ($requestOptions[CURLOPT_POST] ?? null) !== 1
         || ($requestOptions[CURLOPT_POSTFIELDS] ?? null) !== $expectedBody
         || !in_array('Content-Type: application/json', $requestOptions[CURLOPT_HTTPHEADER], true)

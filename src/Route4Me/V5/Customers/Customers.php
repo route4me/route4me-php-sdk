@@ -88,7 +88,7 @@ class Customers
             throw new BadParam('A customer identifier must be a nonempty string or integer, not a dot path segment.');
         }
 
-        return Endpoint::CUSTOMERS . '/' . rawurlencode((string)$customerId);
+        return Endpoint::CUSTOMERS . '/' . Route4Me::pathSegment($customerId);
     }
 
     /**
