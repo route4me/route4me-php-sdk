@@ -16,7 +16,7 @@ class RouteStatus
     {
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => Endpoint::ROUTE_STATUS . '/' . rawurlencode($routeId),
+            'url' => Endpoint::ROUTE_STATUS . '/' . Route4Me::pathSegment($routeId),
             'method' => 'GET',
         ]);
     }
@@ -30,7 +30,7 @@ class RouteStatus
     {
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => Endpoint::ROUTE_STATUS . '/' . rawurlencode($routeId) . '/history',
+            'url' => Endpoint::ROUTE_STATUS . '/' . Route4Me::pathSegment($routeId) . '/history',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters(['order_by', 'start', 'end'], $options),
         ]);
@@ -45,7 +45,7 @@ class RouteStatus
     {
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => Endpoint::ROUTE_STATUS . '/' . rawurlencode($routeId) . '/rollback',
+            'url' => Endpoint::ROUTE_STATUS . '/' . Route4Me::pathSegment($routeId) . '/rollback',
             'method' => 'GET',
         ]);
     }
@@ -59,7 +59,7 @@ class RouteStatus
     {
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => Endpoint::ROUTE_STATUS . '/' . rawurlencode($routeId),
+            'url' => Endpoint::ROUTE_STATUS . '/' . Route4Me::pathSegment($routeId),
             'method' => 'POST',
             'body' => (object)Route4Me::generateRequestParameters(['status', 'lat', 'lng', 'event_timestamp'], $params),
             'HTTPHEADER' => 'Content-Type: application/json',

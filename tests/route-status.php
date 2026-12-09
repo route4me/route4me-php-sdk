@@ -53,8 +53,8 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 Route4Me::setApiKey('offline-key');
 Route4Me::setBaseUrl('https://configured.invalid');
 $statuses = new RouteStatus();
-$routeId = 'offline/route ?#';
-$encodedRouteId = 'offline%2Froute%20%3F%23';
+$routeId = 'offline+route ?#';
+$encodedRouteId = 'offline%2Broute%20%3F%23';
 $status = ['route_id' => $routeId, 'status' => 'started', 'lat' => 0, 'lng' => 0, 'started_at' => 0, 'completed_at' => null];
 $update = ['status' => 'started', 'lat' => 0, 'lng' => 0, 'event_timestamp' => 0];
 $cases = [
@@ -64,7 +64,7 @@ $cases = [
         'getRouteStatusHistory',
         [$routeId, ['order_by' => 'asc', 'start' => 0, 'end' => 172800, 'unrelated' => 'excluded']],
         '/' . $encodedRouteId . '/history',
-        'order_by=asc&start=0&end=172800&',
+        'order_by=asc&start=0&end=172800',
         null,
         ['data' => [$status]],
     ],
@@ -84,7 +84,8 @@ foreach ($cases as $name => [$method, $arguments, $path, $query, $body, $respons
     if (call_user_func_array([$statuses, $method], $arguments) !== $response || $requestCount !== 1) {
         throw new RuntimeException('Route status response changed for ' . $name);
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::ROUTE_STATUS . $path . '?' . $query . 'api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::ROUTE_STATUS . $path . ($query !== '' ? '?' . $query : '')
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
     ) {
         throw new RuntimeException('Incorrect route status endpoint for ' . $name);
@@ -125,7 +126,8 @@ foreach ($cases as $name => [$method, $arguments, $path, $query, $body, $respons
 $responseCode = 200;
 $responseBody = '[]';
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-key') {
+if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Route status request changed subsequent request host');
 }
 
