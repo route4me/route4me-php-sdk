@@ -106,10 +106,12 @@ foreach ($cases as $name => [$params, $expectedBody]) {
     $url = parse_url($request[CURLOPT_URL]);
     parse_str($url['query'] ?? '', $query);
     if ($url['host'] !== 'offline.invalid' || $url['path'] !== Endpoint::OPTIMIZATION_PROBLEM
-        || ($query['optimization_problem_id'] ?? null) !== 'offline-optimization'
-        || ($query['reoptimize'] ?? null) !== '1'
+        || $query !== ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => '1']
     ) {
         throw new RuntimeException('Missing reoptimization query or target for ' . $name);
+    }
+    if (!in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER] ?? [], true)) {
+        throw new RuntimeException('Missing reoptimization Bearer authorization for ' . $name);
     }
 
     $actualBody = $request[CURLOPT_POSTFIELDS] ?? null;
@@ -163,8 +165,11 @@ foreach ($directCases as $name => [$parameters, $hasBody]) {
         parse_str($url['query'] ?? '', $query);
         if (($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || $url['host'] !== 'offline.invalid'
             || $url['path'] !== Endpoint::OPTIMIZATION_PROBLEM
-            || $query !== ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => '0', 'api_key' => 'offline-key']) {
+            || $query !== ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => '0']) {
             throw new RuntimeException('Direct update query changed for ' . $name);
+        }
+        if (!in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER] ?? [], true)) {
+            throw new RuntimeException('Missing direct update Bearer authorization for ' . $name);
         }
         $expectedWire = $hasBody ? json_encode(['addresses' => [], 'parameters' => $parameters]) : null;
         if (($request[CURLOPT_POSTFIELDS] ?? null) !== $expectedWire || serialize($params) !== $before) {
