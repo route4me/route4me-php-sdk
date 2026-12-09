@@ -232,6 +232,29 @@ class OptimizationProblem extends Common
         return $optimize;
     }
 
+    /**
+     * Update one destination within an optimization.
+     *
+     * @param array|object $params Optimization/destination IDs and address fields.
+     * @return array The decoded optimization response.
+     */
+    public static function updateDestination($params)
+    {
+        $allQueryFields = ['optimization_problem_id', 'route_destination_id', 'route_id'];
+        $allBodyFields = array_diff(array_keys(get_class_vars(Address::class)), $allQueryFields);
+        if ($params instanceof Address) {
+            $params = $params->toArray();
+        }
+
+        return Route4Me::makeRequst([
+            'url' => Endpoint::OPTIMIZATION_PROBLEM,
+            'method' => 'PUT',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
+            'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
+        ]);
+    }
+
     public function getOptimizationId()
     {
         return $this->optimization_problem_id;
