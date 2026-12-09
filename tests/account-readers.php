@@ -40,6 +40,7 @@ function curl_exec($handle)
         $options = $GLOBALS['requestOptions'];
         $response = array_shift($GLOBALS['accountResponses']);
         if ($response === null || $options[CURLOPT_URL] !== $response[0] || !empty($options[CURLOPT_POST])
+            || !in_array('Authorization: Bearer offline-test-key', $options[CURLOPT_HTTPHEADER], true)
             || isset($options[CURLOPT_POSTFIELDS]) || isset($options[CURLOPT_CUSTOMREQUEST])) {
             throw new RuntimeException('Unexpected preferred-unit request');
         }
@@ -63,9 +64,10 @@ function curl_getinfo($handle, $option)
 function inspectAccountRequest($endpoint, $baseUrl, array $query = [])
 {
     $options = $GLOBALS['requestOptions'];
-    $expectedUrl = $endpoint . '?' . http_build_query(array_merge($query, ['api_key' => 'offline-test-key']));
+    $expectedUrl = $query === [] ? $endpoint : $endpoint . '?' . http_build_query($query);
     if ($GLOBALS['requestCount'] !== 1 || ($options[CURLOPT_URL] ?? null) !== $expectedUrl
         || Route4Me::getBaseUrl() !== $baseUrl || !empty($options[CURLOPT_POST])
+        || !in_array('Authorization: Bearer offline-test-key', $options[CURLOPT_HTTPHEADER], true)
         || isset($options[CURLOPT_POSTFIELDS]) || isset($options[CURLOPT_CUSTOMREQUEST])) {
         throw new RuntimeException('Wrong GET request or shared base URL changed');
     }
@@ -161,10 +163,10 @@ if (!$profile instanceof AccountProfile || $profile->member_id !== 42 || $profil
 
 // A team member's profile can report different units from the owner's.
 $profileReply = static function (array $body, $status = 200) {
-    return ['https://wh.route4me.com/modules/api/v5.0/profile-api?api_key=offline-test-key', $status, $body];
+    return ['https://wh.route4me.com/modules/api/v5.0/profile-api', $status, $body];
 };
 $ownerReply = static function (array $body, $status = 200) {
-    return ['https://api.route4me.com/api.v4/user.php?member_id=7&api_key=offline-test-key', $status, $body];
+    return ['https://api.route4me.com/api.v4/user.php?member_id=7', $status, $body];
 };
 $teamProfile = $profileReply(['root_member_id' => 7, 'member_id' => 42, 'preferred_units' => 'mi']);
 Route4Me::setBaseUrl('https://example.invalid');

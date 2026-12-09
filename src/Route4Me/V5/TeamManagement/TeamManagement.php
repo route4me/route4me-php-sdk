@@ -143,7 +143,7 @@ class TeamManagement extends Common
     public function getUser(int $userId) : ResponseTeam
     {
         return $this->toResponseTeam(Route4Me::makeRequst([
-            'url' => Endpoint::TEAM_USERS . '/' . $userId,
+            'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
             'method' => 'GET',
         ]));
     }
@@ -160,7 +160,7 @@ class TeamManagement extends Common
     public function delete(int $userId) : ResponseTeam
     {
         return $this->toResponseTeam(Route4Me::makeRequst([
-            'url' => Endpoint::TEAM_USERS . '/' . $userId,
+            'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
             'method' => 'DELETE',
         ]));
     }
@@ -219,7 +219,7 @@ class TeamManagement extends Common
         ];
 
         return $this->toResponseTeam(Route4Me::makeRequst([
-            'url' => Endpoint::TEAM_USERS . '/' . $userId,
+            'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
             'method' => 'PATCH',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),

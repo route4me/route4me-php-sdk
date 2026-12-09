@@ -38,6 +38,7 @@ function expectTeamRequest(string $url, string $method, $body = null)
     $options = $GLOBALS['options'];
     $actual = $options[CURLOPT_CUSTOMREQUEST] ?? (isset($options[CURLOPT_POST]) ? 'POST' : 'GET');
     if ($options[CURLOPT_URL] !== $url || $actual !== $method
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || ($options[CURLOPT_POSTFIELDS] ?? null) !== ($body === null ? null : json_encode($body))
     ) {
         throw new RuntimeException('Unexpected team member request');
@@ -50,13 +51,13 @@ $list = 'https://wh.route4me.com/modules/api/v5.0/team/users';
 $status = 200;
 $response = '[{"member_id":17,"member_first_name":"Example"}]';
 $members = $team->getUsers();
-expectTeamRequest($list . '?api_key=offline', 'GET');
+expectTeamRequest($list, 'GET');
 if (!($members[0] instanceof ResponseTeam) || $members[0]->member_id !== 17) {
     throw new RuntimeException('Unfiltered team member hydration changed');
 }
 Route4Me::setBaseUrl('https://example.invalid');
 $members = $team->getFilteredUsers('East & West', false, '01/A');
-expectTeamRequest($list . '?query=East+%26+West&drivers_only=0&optimization_problem_id=01%2FA&api_key=offline', 'GET');
+expectTeamRequest($list . '?query=East+%26+West&drivers_only=0&optimization_problem_id=01%2FA', 'GET');
 if (!($members[0] instanceof ResponseTeam) || $members[0]->member_id !== 17
     || Route4Me::getBaseUrl() !== 'https://example.invalid'
 ) {
@@ -66,9 +67,9 @@ $response = '[]';
 if ($team->getFilteredUsers(null, true) !== []) {
     throw new RuntimeException('Expected empty filtered list');
 }
-expectTeamRequest($list . '?drivers_only=1&api_key=offline', 'GET');
+expectTeamRequest($list . '?drivers_only=1', 'GET');
 $team->getFilteredUsers();
-expectTeamRequest($list . '?api_key=offline', 'GET');
+expectTeamRequest($list, 'GET');
 $response = 'null';
 if ($team->getFilteredUsers('East') !== null) {
     throw new RuntimeException('Expected the existing nullable collection behavior');
@@ -77,18 +78,18 @@ if ($team->getFilteredUsers('East') !== null) {
 Route4Me::setBaseUrl('');
 $response = '{"member_id":17}';
 $member = $team->getUser(17);
-expectTeamRequest($list . '/17?api_key=offline', 'GET');
+expectTeamRequest($list . '/17', 'GET');
 if ($member->member_id !== 17) {
     throw new RuntimeException('Incorrect individual member');
 }
 $team->update(17, ['member_first_name' => 'New']);
-expectTeamRequest($list . '/17?api_key=offline', 'PATCH', ['member_first_name' => 'New']);
+expectTeamRequest($list . '/17', 'PATCH', ['member_first_name' => 'New']);
 $team->delete(17);
-expectTeamRequest($list . '/17?api_key=offline', 'DELETE');
+expectTeamRequest($list . '/17', 'DELETE');
 $response = '[{"member_id":17}]';
 $users = [['member_first_name' => 'One'], ['member_first_name' => 'Two']];
 $team->bulkInsert($users, ['conflicts' => 'skip']);
-expectTeamRequest('https://wh.route4me.com/modules/api/v5.0/team/bulk-insert?conflicts=skip&api_key=offline', 'POST', ['users' => $users]);
+expectTeamRequest('https://wh.route4me.com/modules/api/v5.0/team/bulk-insert?conflicts=skip', 'POST', ['users' => $users]);
 
 $response = '{"error":"Invalid filter"}';
 $status = 422;
