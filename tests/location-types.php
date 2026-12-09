@@ -70,7 +70,8 @@ foreach ($cases as [$method, $arguments, $path, $verb, $body, $response]) {
     if (call_user_func_array([$types, $method], $arguments) !== $response || $requestCount !== 1) {
         throw new RuntimeException('Location type response changed');
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::LOCATION_TYPES . $path . '?api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::LOCATION_TYPES . $path
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_POST])
         || ($requestOptions[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== $verb
         || ($requestOptions[CURLOPT_POSTFIELDS] ?? null) !== $body
@@ -129,7 +130,9 @@ foreach ($invalidCalls as [$method, $arguments]) {
 $responseCode = 200;
 $responseBody = '[]';
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-key') {
+if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('Location type request changed a later request');
 }
 restore_error_handler();
