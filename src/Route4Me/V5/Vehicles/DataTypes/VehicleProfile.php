@@ -195,7 +195,7 @@ class VehicleProfile extends Common
         //$vehicleProfileID = isset($params['vehicle_profile_id']) ? $params['vehicle_profile_id'] : null;
 
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::VehicleProfiles . '/' . $vehicleProfileId,
+            'url' => Endpoint::VehicleProfiles . '/' . Route4Me::pathSegment($vehicleProfileId),
             'method' => 'DELETE',
             'HTTPHEADER' => 'Content-Type: application/json; Accept: application/json',
         ]);
@@ -244,7 +244,7 @@ class VehicleProfile extends Common
     public function getVehicleProfileById($vehicleProfileId)
     {
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::VehicleProfiles . '/' . $vehicleProfileId,
+            'url' => Endpoint::VehicleProfiles . '/' . Route4Me::pathSegment($vehicleProfileId),
             'method' => 'GET',
         ]);
 
@@ -257,7 +257,7 @@ class VehicleProfile extends Common
         $allBodyFields = Route4Me::getObjectProperties(new self(), $excludeFields);
 
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::VehicleProfiles . '/' . $vehicleProfile['vehicle_profile_id'],
+            'url' => Endpoint::VehicleProfiles . '/' . Route4Me::pathSegment($vehicleProfile['vehicle_profile_id']),
             'method' => 'PATCH',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $vehicleProfile),
             'HTTPHEADER' => 'Content-Type: application/json',

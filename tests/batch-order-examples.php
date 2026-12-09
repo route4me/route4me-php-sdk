@@ -51,7 +51,8 @@ foreach ($cases as [$name, $arguments, $method, $path, $body, $fixture, $message
 
     $actualMethod = $request[CURLOPT_CUSTOMREQUEST] ?? (empty($request[CURLOPT_POST]) ? 'GET' : 'POST');
     if ($transfers !== $before + 1 || $actualMethod !== $method || $output !== $message . PHP_EOL
-        || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/orders-platform' . $path . '?api_key=offline'
+        || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/orders-platform' . $path
+        || !in_array('Authorization: Bearer offline', $request[CURLOPT_HTTPHEADER], true)
         || json_decode($request[CURLOPT_POSTFIELDS], true) !== $body
         || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)
     ) {
