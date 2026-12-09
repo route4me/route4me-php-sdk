@@ -101,18 +101,50 @@ class Route4Me
             }
         }
 
-        $ch = curl_init();
-
-        $url = isset($options['url'])
-            ? $options['url'] . '?' . http_build_query(array_merge(
-                $query,
-                ['api_key' => self::getApiKey()]
-            )) : '';
-
         // Per-request host override; falls back to the global default so existing
         // setBaseUrl() callers are unaffected. Prevents one call's host from leaking
         // into a later unrelated request.
         $baseUrl = $options['baseUrl'] ?? self::getBaseUrl();
+
+        // The street data service keeps the API key in the query string, as before.
+        $keyInQuery = parse_url((string)$baseUrl, PHP_URL_HOST) === parse_url(Endpoint::STREET_DATA, PHP_URL_HOST);
+
+        $apiKey = (string)self::getApiKey();
+
+        if ($keyInQuery) {
+            $query = array_merge($query, ['api_key' => self::getApiKey()]);
+        } else {
+            // Everywhere else the API key travels only in the Authorization header,
+            // never in the URL, so it does not end up in access logs, proxies or
+            // browser history. A caller-supplied api_key query value was always
+            // replaced by the global key before, so it is dropped rather than sent.
+            unset($query['api_key']);
+        }
+
+        if (!$keyInQuery && $apiKey !== '') {
+            // A header value is not encoded the way a query value was, so a
+            // key with whitespace or control characters could add headers.
+            if (preg_match('/[\x00-\x20\x7F]/', $apiKey)) {
+                throw new BadParam('Invalid API key');
+            }
+
+            // An Authorization header the caller passes explicitly wins, so the
+            // request never carries two of them.
+            $callerAuthorization = array_filter($headers, function ($header) {
+                return is_string($header) && stripos($header, 'authorization:') === 0;
+            });
+
+            if (!$callerAuthorization) {
+                $headers[] = 'Authorization: Bearer ' . $apiKey;
+            }
+        }
+
+        $ch = curl_init();
+
+        $queryString = http_build_query($query);
+        $url = isset($options['url'])
+            ? $options['url'] . ($queryString !== '' ? '?' . $queryString : '')
+            : '';
 
         $curlOpts = [
             CURLOPT_URL => $baseUrl . $url,
