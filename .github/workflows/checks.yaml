@@ -55,6 +55,9 @@ jobs:
           composer dump-autoload --no-dev --no-plugins --no-scripts
           php -d disable_functions=curl_exec tests/oa-logout.php
 
+      - name: Check legacy member update and delete requests
+        run: php tests/legacy-members.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
