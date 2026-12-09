@@ -105,7 +105,9 @@ foreach ($cases as $name => [$method, $arguments, $endpoint, $body, $response]) 
     if ($result !== $response || $requestCount !== 1) {
         throw new RuntimeException('Response envelope changed for ' . $name);
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== $endpoint . '?api_key=offline-key') {
+    if (($requestOptions[CURLOPT_URL] ?? null) !== $endpoint
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
+    ) {
         throw new RuntimeException('Incorrect endpoint or query for ' . $name);
     }
     if ($body !== null) {
