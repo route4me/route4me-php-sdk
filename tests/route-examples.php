@@ -100,9 +100,11 @@ try {
         }
         $actualUrl = $requestOptions[CURLOPT_URL] ?? '';
         parse_str(parse_url($actualUrl, PHP_URL_QUERY) ?? '', $actualQuery);
-        $expectedQuery['api_key'] = 'offline-key';
         if (strtok($actualUrl, '?') !== $endpoint || $actualQuery != $expectedQuery) {
             throw new RuntimeException('Incorrect endpoint or query from ' . $file);
+        }
+        if (!in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
+            throw new RuntimeException('Missing Bearer authorization from ' . $file);
         }
         if ($method === 'GET') {
             if (isset($requestOptions[CURLOPT_POST]) || isset($requestOptions[CURLOPT_CUSTOMREQUEST]) || isset($requestOptions[CURLOPT_POSTFIELDS])) {
