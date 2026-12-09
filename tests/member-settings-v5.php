@@ -43,7 +43,8 @@ foreach ([[], [$row]] as $rows) {
     require __DIR__ . '/../examples/MemberConfiguration/ListSettingsV5.php';
     $display = ob_get_clean();
     if ($transfers !== $before + 1 || $settings !== $fixture || $display !== ($rows ? 'example_option' . PHP_EOL : '')
-        || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/member-configuration-settings?api_key=offline'
+        || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/member-configuration-settings'
+        || !in_array('Authorization: Bearer offline', $request[CURLOPT_HTTPHEADER], true)
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_CUSTOMREQUEST]) || isset($request[CURLOPT_POSTFIELDS])
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
     ) {
