@@ -116,7 +116,7 @@ class Orders extends Common
     public function get(string $order_id) : ResponseOrder
     {
         return $this->toResponseOrder(Route4Me::makeRequst([
-            'url' => Endpoint::ORDER . '/' . $order_id,
+            'url' => Endpoint::ORDER . '/' . Route4Me::pathSegment($order_id),
             'baseUrl' => '',
             'method' => 'GET',
         ]));
@@ -146,7 +146,7 @@ class Orders extends Common
         ];
 
         return $this->toResponseOrder(Route4Me::makeRequst([
-            'url' => Endpoint::ORDER . '/' . $order_id,
+            'url' => Endpoint::ORDER . '/' . Route4Me::pathSegment($order_id),
             'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
@@ -166,7 +166,7 @@ class Orders extends Common
     public function delete(string $order_id) : bool
     {
         $res = Route4Me::makeRequst([
-            'url' => Endpoint::ORDER . '/' . $order_id,
+            'url' => Endpoint::ORDER . '/' . Route4Me::pathSegment($order_id),
             'baseUrl' => '',
             'method' => 'DELETE',
         ]);
@@ -499,7 +499,7 @@ class Orders extends Common
         $allBodyFields = ['order_custom_field_type', 'order_custom_field_label', 'order_custom_field_type_info'];
 
         return $this->toCustomField(Route4Me::makeRequst([
-            'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . $uuid,
+            'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . Route4Me::pathSegment($uuid),
             'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
@@ -519,7 +519,7 @@ class Orders extends Common
     public function deleteOrderCustomField(string $uuid) : CustomField
     {
         return $this->toCustomField(Route4Me::makeRequst([
-            'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . $uuid,
+            'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . Route4Me::pathSegment($uuid),
             'baseUrl' => '',
             'method' => 'DELETE',
         ]));

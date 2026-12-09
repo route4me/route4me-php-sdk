@@ -91,9 +91,13 @@ function assertRequestMethodAndQuery($expectedMethod, array $expectedQuery, $nam
     parse_str(parse_url($options[CURLOPT_URL], PHP_URL_QUERY) ?? '', $actualQuery);
     ksort($actualQuery);
     ksort($expectedQuery);
+    $authorization = array_values(array_filter($options[CURLOPT_HTTPHEADER] ?? [], static function ($header) {
+        return stripos($header, 'authorization:') === 0;
+    }));
 
-    if ($actualMethod !== $expectedMethod || $actualQuery !== $expectedQuery) {
-        throw new RuntimeException('Unexpected request method or query for ' . $name);
+    if ($actualMethod !== $expectedMethod || $actualQuery !== $expectedQuery
+        || $authorization !== ['Authorization: Bearer offline-key']) {
+        throw new RuntimeException('Unexpected request method, query or authorization for ' . $name);
     }
 }
 
@@ -225,13 +229,13 @@ foreach ([Endpoint::BASE_URL, 'https://custom.invalid/proxy'] as $baseUrl) {
     RouteV5::getRoutes(['route_id' => 'first-route', 'limit' => 2, 'offset' => 0]);
     assertTargetAndBaseUrl(EndpointV5::Routes, $baseUrl, 'first route query');
     assertRequestMethodAndQuery('GET', [
-        'route_id' => 'first-route', 'limit' => '2', 'offset' => '0', 'api_key' => 'offline-key',
+        'route_id' => 'first-route', 'limit' => '2', 'offset' => '0',
     ], 'first route query');
 
     $legacyRoute->updateRoute(['route_id' => 'second-route']);
     assertTargetAndBaseUrl($baseUrl . Endpoint::ROUTE_V4, $baseUrl, 'second route query');
     assertRequestMethodAndQuery('PUT', [
-        'route_id' => 'second-route', 'api_key' => 'offline-key',
+        'route_id' => 'second-route',
     ], 'second route query without first-call pagination');
 }
 

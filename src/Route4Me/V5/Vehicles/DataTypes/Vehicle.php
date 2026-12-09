@@ -231,7 +231,7 @@ class Vehicle extends Common
         $vehicleId = $vehicleParams['vehicle_id'];
 
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::Vehicles . '/' . $vehicleId,
+            'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleId),
             'baseUrl' => '',
             'method' => 'DELETE',
         ]);
@@ -329,7 +329,7 @@ class Vehicle extends Common
         $allQueryFields = ['vehicle_id'];
 
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::Vehicles . '/' . $vehicleParams['vehicle_id'],
+            'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']),
             'baseUrl' => '',
             'method' => 'GET',
             'query' => null,
@@ -346,7 +346,7 @@ class Vehicle extends Common
     public function getVehicleTrack($vehicleParams)
     {
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::Vehicles . '/' . $vehicleParams['vehicle_id'] . '/track',
+            'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']) . '/track',
             'baseUrl' => '',
             'method' => 'GET',
             'query' => null,
@@ -406,7 +406,7 @@ class Vehicle extends Common
         $allBodyFields = Route4Me::getObjectProperties(new self(), $excludeFields);
 
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::Vehicles . '/' . $vehicleParams['vehicle_id'],
+            'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']),
             'baseUrl' => '',
             'method' => 'PATCH',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $vehicleParams),
