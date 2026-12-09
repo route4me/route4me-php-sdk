@@ -45,7 +45,8 @@ foreach ([[], [['territory_id' => 42, 'territory_name' => 'Example zone']]] as $
     $before = $transfers;
     $actual = AvoidanceZones::getAvoidanceZones();
     if ($transfers !== $before + 1 || $actual !== $expected
-        || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/avoidance?api_key=offline'
+        || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/avoidance'
+        || !in_array('Authorization: Bearer offline', $request[CURLOPT_HTTPHEADER], true)
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_CUSTOMREQUEST]) || isset($request[CURLOPT_POSTFIELDS])
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
     ) {
