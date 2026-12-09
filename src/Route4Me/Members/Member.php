@@ -80,6 +80,19 @@ class Member extends \Route4Me\Common
         return $response;
     }
 
+    /**
+     * Retrieve the driver list through the dedicated drivers endpoint.
+     * @return mixed Decoded driver-list response.
+     */
+    public static function getDrivers()
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::VIEW_DRIVERS,
+            'method' => 'GET',
+        ]);
+    }
+
     public static function getUser($params)
     {
         $response = Route4Me::makeRequst([
