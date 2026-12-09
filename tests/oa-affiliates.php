@@ -66,11 +66,11 @@ function checkAffiliateRequest($path, $method, array $query, $body)
         throw new RuntimeException('Expected exactly one affiliate request');
     }
     $request = $GLOBALS['requests'][0];
-    $query['api_key'] = 'offline-key &+';
-    $expectedUrl = 'https://oa.route4me.com/api/v1/user/affiliates' . $path . '?' . http_build_query($query);
+    $expectedUrl = 'https://oa.route4me.com/api/v1/user/affiliates' . $path . ($query === [] ? '' : '?' . http_build_query($query));
     if ($request[CURLOPT_URL] !== $expectedUrl || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== $method
         || isset($request[CURLOPT_POST]) || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
         || $request[CURLOPT_FOLLOWLOCATION] !== true
     ) {
@@ -79,7 +79,7 @@ function checkAffiliateRequest($path, $method, array $query, $body)
     if ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Missing affiliate JSON content type');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key+abc') {
         throw new RuntimeException('Affiliate request changed shared configuration');
     }
 }
@@ -89,10 +89,10 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key+abc');
 $affiliates = new Affiliates();
-$affiliateId = 'offline/affiliate ?#%';
-$affiliatePath = '/offline%2Faffiliate%20%3F%23%25';
+$affiliateId = 'offline-affiliate ?#%';
+$affiliatePath = '/offline-affiliate%20%3F%23%25';
 $fields = [
     'is_active' => false,
     'company_name' => 'Offline "company"',
@@ -157,7 +157,7 @@ if ($affiliates->updateAffiliate($affiliateId, $fields) !== true) {
     throw new RuntimeException('No-content affiliate response changed');
 }
 checkAffiliateRequest($affiliatePath, 'PUT', [], json_encode($fields));
-foreach (['', ' ', '.', '..', null, false, [], (object)[]] as $invalidId) {
+foreach (['', ' ', '.', '..', 'segment/part', null, false, [], (object)[]] as $invalidId) {
     foreach ([['getAffiliate', [$invalidId]], ['updateAffiliate', [$invalidId, $fields]]] as [$method, $arguments]) {
         $requests = [];
 
@@ -175,7 +175,7 @@ foreach (['', ' ', '.', '..', null, false, [], (object)[]] as $invalidId) {
 // Run every CLI operation against the same fake transport and synthetic input.
 $inputFile = tempnam(sys_get_temp_dir(), 'affiliate-offline-');
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key+abc');
 $examples = [
     [['list'], '', 'GET', [], null],
     [['list', '0'], '', 'GET', ['limit' => 0], null],
@@ -213,7 +213,9 @@ try {
 $responseBody = '{"ok":true}';
 $requests = [];
 if (Route4Me::makeRequst(['url' => '/legacy']) !== ['ok' => true]
-    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B') {
+    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-key+abc', $requests[0][CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('Affiliate operations changed a later legacy request');
 }
 restore_error_handler();

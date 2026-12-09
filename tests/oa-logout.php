@@ -104,8 +104,8 @@ expectLogoutRequest(null);
 $status = 200;
 $response = '{}';
 Route4Me::makeRequst(['url' => '/offline-follow-up', 'method' => 'GET']);
-expectLogout($options[CURLOPT_URL] === 'https://example.invalid/offline-follow-up?api_key=unrelated-account-key'
-    && $options[CURLOPT_HTTPHEADER] === ['User-Agent: Route4Me php-sdk']
+expectLogout($options[CURLOPT_URL] === 'https://example.invalid/offline-follow-up'
+    && $options[CURLOPT_HTTPHEADER] === ['User-Agent: Route4Me php-sdk', 'Authorization: Bearer unrelated-account-key']
     && $options[CURLOPT_FOLLOWLOCATION] === true, 'OA logout leaked state into an ordinary request');
 Authentication::login('fixture@example.invalid', 'synthetic-password');
 expectLogout(

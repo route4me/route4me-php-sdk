@@ -65,7 +65,7 @@ class Affiliates
             throw new BadParam('A nonempty affiliate user ID is required.');
         }
 
-        return '/' . rawurlencode((string)$affiliateId);
+        return '/' . Route4Me::pathSegment($affiliateId);
     }
 
     private function request($path, $method, array $query = [], $body = null)

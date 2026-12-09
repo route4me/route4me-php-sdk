@@ -45,7 +45,7 @@ class UserVendors
             throw new BadParam('A nonempty vendor user ID is required.');
         }
 
-        return '/' . rawurlencode((string)$id);
+        return '/' . Route4Me::pathSegment($id);
     }
 
     private function request($path, $method, $body = null)

@@ -67,7 +67,8 @@ function checkTeamUpload($inputFile, $tags)
     }
     $request = $GLOBALS['requests'][0];
     $body = $request[CURLOPT_POSTFIELDS];
-    if ($request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/team/files?api_key=offline-key+%26%2B'
+    if ($request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/team/files'
+        || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || ($request[CURLOPT_POST] ?? null) !== 1 || ($request[CURLOPT_POSTREDIR] ?? null) !== 7
         || isset($request[CURLOPT_CUSTOMREQUEST]) || !is_array($body)
         || array_keys($body) !== ['upload_file', 'tags'] || !$body['upload_file'] instanceof CURLFile
@@ -79,7 +80,7 @@ function checkTeamUpload($inputFile, $tags)
     ) {
         throw new RuntimeException('Team upload method, fields, file or transport settings changed');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key+abc') {
         throw new RuntimeException('Team upload changed caller configuration');
     }
 }
@@ -88,7 +89,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 Route4Me::setBaseUrl('https://configured.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key+abc');
 $files = new Files();
 $inputFile = tempnam(sys_get_temp_dir(), 'team-offline-');
 $bytes = "PK\x03\x04\0\xffoffline\r\n";
@@ -143,7 +144,7 @@ try {
     $responseCode = 200;
     $responseBody = json_encode($record);
     $requests = [];
-    putenv('R4M_API_KEY=offline-key &+');
+    putenv('R4M_API_KEY=offline-key+abc');
     ob_start();
 
     try {
@@ -161,7 +162,8 @@ try {
     checkTeamUpload($inputFile, $tags);
     $requests = [];
     Route4Me::makeRequst(['url' => '/legacy', 'method' => 'POST', 'body' => ['value' => false]]);
-    if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B'
+    if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+        || !in_array('Authorization: Bearer offline-key+abc', $requests[0][CURLOPT_HTTPHEADER], true)
         || $requests[0][CURLOPT_POSTFIELDS] !== '{"value":false}') {
         throw new RuntimeException('Team upload changed a later legacy JSON request');
     }
