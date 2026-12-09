@@ -83,10 +83,10 @@ function checkOrderQueryRequest($url, $method, array $query, $body = null)
 {
     $request = $GLOBALS['capturedRequest'];
     $parts = parse_url($request[CURLOPT_URL]);
-    parse_str($parts['query'], $actualQuery);
-    $query['api_key'] = 'offline-key';
+    parse_str($parts['query'] ?? '', $actualQuery);
     if ($url !== $parts['scheme'] . '://' . $parts['host'] . $parts['path']
         || !sameOrderValues($query, $actualQuery)
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYPEER] !== true || $request[CURLOPT_SSL_VERIFYHOST] !== 2
     ) {
         throw new RuntimeException('Order request URL, query or TLS options changed');
