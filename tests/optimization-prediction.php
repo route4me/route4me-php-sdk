@@ -93,7 +93,8 @@ foreach ($cases as $response) {
     $result = OptimizationProblem::predictOptimizationTime($params);
     $request = $GLOBALS['capturedRequest'];
     $body = json_decode($request[CURLOPT_POSTFIELDS], true);
-    if ($request[CURLOPT_URL] !== 'https://offline.invalid/custom/api.v4/predict-optimization-time.php?api_key=offline-key'
+    if ($request[CURLOPT_URL] !== 'https://offline.invalid/custom/api.v4/predict-optimization-time.php'
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || ($request[CURLOPT_POST] ?? null) !== 1
         || isset($request[CURLOPT_CUSTOMREQUEST])
         || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)

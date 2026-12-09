@@ -32,6 +32,12 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check URL path encoding of IDs
+        run: php tests/path-segments.php
+
+      - name: Check the API key is sent only as a Bearer header
+        run: php tests/bearer-auth.php
+
       - name: Check optimization time prediction
         run: php tests/optimization-prediction.php
 
