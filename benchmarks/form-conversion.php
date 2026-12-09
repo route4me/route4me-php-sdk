@@ -88,13 +88,15 @@ if ($result !== []) {
 }
 if ($stage === 'query') {
     $expected = 'https://example.invalid/fixture?id=000042&filters%5Bempty%5D=&filters%5Bflag%5D=0'
-        . '&filters%5Blimit%5D=0&reserved=a+%26%2F%E6%9D%B1%E4%BA%AC&text=' . $text . '&api_key=offline';
-    if ($preparedUrl !== $expected || $preparedFields !== null) {
+        . '&filters%5Blimit%5D=0&reserved=a+%26%2F%E6%9D%B1%E4%BA%AC&text=' . $text;
+    if ($preparedUrl !== $expected || !in_array('Authorization: Bearer offline', $preparedHeaders, true)
+        || $preparedFields !== null) {
         throw new RuntimeException('Prepared query bytes changed');
     }
     $metrics['url_bytes'] = strlen($preparedUrl);
 } else {
-    if ($preparedUrl !== 'https://example.invalid/fixture?api_key=offline'
+    if ($preparedUrl !== 'https://example.invalid/fixture'
+        || !in_array('Authorization: Bearer offline', $preparedHeaders, true)
         || !in_array('Content-Type: multipart/form-data', $preparedHeaders, true)
         || $preparedFields !== $options['body'] || $preparedFields['document']->getFilename() !== $filePath
         || $preparedFields['document']->getMimeType() !== 'text/plain'
