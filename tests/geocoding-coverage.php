@@ -83,6 +83,7 @@ foreach ($streetCases as [$name, $method, $params, $expectedPath]) {
             $result = Geocoding::$method($input);
             $request = $GLOBALS['capturedRequest'];
             if ($request[CURLOPT_URL] !== 'https://rapid.route4me.com/' . $expectedPath . '?api_key=offline-key'
+                || in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
                 || isset($request[CURLOPT_POSTFIELDS]) || !empty($request[CURLOPT_POST])
                 || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== 'GET'
             ) {
@@ -104,7 +105,8 @@ foreach ([$forwardParams, (object)$forwardParams, Geocoding::fromArray($forwardP
     $GLOBALS['response'] = [['lat' => 40.25, 'lng' => -73.75]];
     $result = Geocoding::forwardGeocoding($input);
     $request = $GLOBALS['capturedRequest'];
-    if ($request[CURLOPT_URL] !== 'https://offline.invalid/api/geocoder.php?api_key=offline-key'
+    if ($request[CURLOPT_URL] !== 'https://offline.invalid/api/geocoder.php'
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || empty($request[CURLOPT_POST]) || ($request[CURLOPT_POSTFIELDS] ?? null) !== $forwardParams
         || $result !== $GLOBALS['response']
     ) {
@@ -119,7 +121,8 @@ foreach ([$reverseParams, (object)$reverseParams] as $input) {
     $url = parse_url($request[CURLOPT_URL]);
     parse_str($url['query'] ?? '', $query);
     if ($url['host'] !== 'offline.invalid' || $url['path'] !== '/api/geocoder.php'
-        || $query !== ['format' => 'json', 'addresses' => '40.25,-73.75', 'detailed' => '1', 'api_key' => 'offline-key']
+        || $query !== ['format' => 'json', 'addresses' => '40.25,-73.75', 'detailed' => '1']
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || $result !== $GLOBALS['response']
     ) {
         throw new RuntimeException('Unexpected reverse geocoding request or response');

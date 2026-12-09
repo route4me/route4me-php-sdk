@@ -90,7 +90,7 @@ class PodWorkflows extends Common
     public function getPodWorkflow(string $workflow_guid) : ResponsePodWorkflow
     {
         return $this->toResponsePodWorkflow(Route4Me::makeRequst([
-            'url' => Endpoint::POD_WORKFLOW . '/' . $workflow_guid,
+            'url' => Endpoint::POD_WORKFLOW . '/' . Route4Me::pathSegment($workflow_guid),
             'method' => 'GET',
         ]));
     }
@@ -112,7 +112,7 @@ class PodWorkflows extends Common
         'title', 'done_actions', 'failed_actions'];
 
         return $this->toResponsePodWorkflow(Route4Me::makeRequst([
-            'url' => Endpoint::POD_WORKFLOW . '/' . $workflow_guid,
+            'url' => Endpoint::POD_WORKFLOW . '/' . Route4Me::pathSegment($workflow_guid),
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -131,7 +131,7 @@ class PodWorkflows extends Common
     public function deletePodWorkflow(string $workflow_guid) : bool
     {
         $res = Route4Me::makeRequst([
-            'url' => Endpoint::POD_WORKFLOW . '/' . $workflow_guid,
+            'url' => Endpoint::POD_WORKFLOW . '/' . Route4Me::pathSegment($workflow_guid),
             'method' => 'DELETE',
         ]);
 
