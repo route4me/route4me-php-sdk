@@ -38,6 +38,12 @@ jobs:
       - name: Check native interface options without transfers
         run: php tests/curl-interface-native.php
 
+      - name: Check URL path encoding of IDs
+        run: php tests/path-segments.php
+
+      - name: Check the API key is sent only as a Bearer header
+        run: php tests/bearer-auth.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
