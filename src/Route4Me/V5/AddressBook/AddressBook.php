@@ -16,7 +16,6 @@ class AddressBook extends Common
 {
     public function __construct()
     {
-        Route4Me::setBaseUrl('');
     }
 
     /**
@@ -47,6 +46,7 @@ class AddressBook extends Common
 
         return $this->toResponseAll(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_INDEX_ALL,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $options),
         ]));
@@ -122,6 +122,7 @@ class AddressBook extends Common
 
         return $this->toResponseAll(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_INDEX_ALL,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $options),
@@ -156,6 +157,7 @@ class AddressBook extends Common
 
         return $this->toResponsePagination(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_INDEX_PAGINATION,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $options),
         ]));
@@ -231,6 +233,7 @@ class AddressBook extends Common
 
         return $this->toResponsePagination(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_INDEX_PAGINATION,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $options),
@@ -260,6 +263,7 @@ class AddressBook extends Common
 
         return $this->toResponseClustering(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_INDEX_CLUSTERING,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $options),
         ]));
@@ -324,6 +328,7 @@ class AddressBook extends Common
 
         return $this->toResponseClustering(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_INDEX_CLUSTERING,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $options),
@@ -343,6 +348,7 @@ class AddressBook extends Common
     {
         return $this->toResponseAddress(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_SHOW,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => ['address_id' => $addressId],
         ]));
@@ -362,6 +368,7 @@ class AddressBook extends Common
     {
         return $this->toResponseAll(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_SHOW,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => ['address_ids' => $addressIds],
@@ -453,6 +460,7 @@ class AddressBook extends Common
 
         return $this->toResponseAddress(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params_or_address),
@@ -489,6 +497,7 @@ class AddressBook extends Common
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_BATCH_CREATE,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => ['data' => $data],
@@ -528,6 +537,7 @@ class AddressBook extends Common
 
         return $this->toResponseAddress(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES . '/' . Route4Me::pathSegment($addressId),
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -565,6 +575,7 @@ class AddressBook extends Common
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_BATCH_UPDATE,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => $params,
@@ -658,6 +669,7 @@ class AddressBook extends Common
 
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_UPDATE_BY_AREAS,
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
             'return_headers' => ['location'],
@@ -682,6 +694,7 @@ class AddressBook extends Common
     {
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_DELETE,
+            'baseUrl' => '',
             'method' => 'DELETE',
             'HTTPHEADER' => 'Content-Type: application/json',
             'return_headers' => ['location', 'x-job-id'],
@@ -734,6 +747,7 @@ class AddressBook extends Common
 
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_DELETE_BY_AREAS,
+            'baseUrl' => '',
             'method' => 'DELETE',
             'return_headers' => ['location', 'x-job-id'],
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
@@ -753,6 +767,7 @@ class AddressBook extends Common
     {
         return Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_CUSTOM_FIELDS,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
     }
@@ -769,6 +784,7 @@ class AddressBook extends Common
     {
         return Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_DEPOTS,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
     }
@@ -788,6 +804,7 @@ class AddressBook extends Common
     {
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_EXPORT,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'return_headers' => ['location'],
@@ -841,6 +858,7 @@ class AddressBook extends Common
 
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_EXPORT_BY_AREAS,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
             'return_headers' => ['location'],
@@ -864,6 +882,7 @@ class AddressBook extends Common
     {
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_EXPORT_BY_AREA_IDS,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
             'return_headers' => ['location'],
@@ -884,6 +903,7 @@ class AddressBook extends Common
     {
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_STATUS . '/' . Route4Me::pathSegment($jobId),
+            'baseUrl' => '',
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: application/json',
             'return_headers' => ['X-R4M-Async-Job-Running-Time'],
@@ -903,6 +923,7 @@ class AddressBook extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . Route4Me::pathSegment($jobId),
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
 

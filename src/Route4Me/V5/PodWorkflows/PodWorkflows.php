@@ -16,7 +16,6 @@ class PodWorkflows extends Common
 {
     public function __construct()
     {
-        Route4Me::setBaseUrl('');
     }
 
     /**
@@ -42,6 +41,7 @@ class PodWorkflows extends Common
 
         return $this->toResponsePodWorkflow(Route4Me::makeRequst([
             'url' => Endpoint::POD_WORKFLOW,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -68,6 +68,7 @@ class PodWorkflows extends Common
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::POD_WORKFLOW,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allBodyFields, $params),
         ]);
@@ -91,6 +92,7 @@ class PodWorkflows extends Common
     {
         return $this->toResponsePodWorkflow(Route4Me::makeRequst([
             'url' => Endpoint::POD_WORKFLOW . '/' . Route4Me::pathSegment($workflow_guid),
+            'baseUrl' => '',
             'method' => 'GET',
         ]));
     }
@@ -113,6 +115,7 @@ class PodWorkflows extends Common
 
         return $this->toResponsePodWorkflow(Route4Me::makeRequst([
             'url' => Endpoint::POD_WORKFLOW . '/' . Route4Me::pathSegment($workflow_guid),
+            'baseUrl' => '',
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -132,6 +135,7 @@ class PodWorkflows extends Common
     {
         $res = Route4Me::makeRequst([
             'url' => Endpoint::POD_WORKFLOW . '/' . Route4Me::pathSegment($workflow_guid),
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]);
 

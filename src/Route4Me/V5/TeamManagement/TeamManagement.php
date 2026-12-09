@@ -16,7 +16,6 @@ class TeamManagement extends Common
 {
     public function __construct()
     {
-        Route4Me::setBaseUrl('');
     }
 
     /**
@@ -73,6 +72,7 @@ class TeamManagement extends Common
 
         return $this->toResponseTeam(Route4Me::makeRequst([
             'url' => Endpoint::TEAM_USERS,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -91,6 +91,7 @@ class TeamManagement extends Common
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::TEAM_USERS,
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
 
@@ -119,6 +120,7 @@ class TeamManagement extends Common
     {
         return $this->toResponseTeam(Route4Me::makeRequst([
             'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
+            'baseUrl' => '',
             'method' => 'GET',
         ]));
     }
@@ -136,6 +138,7 @@ class TeamManagement extends Common
     {
         return $this->toResponseTeam(Route4Me::makeRequst([
             'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]));
     }
@@ -195,6 +198,7 @@ class TeamManagement extends Common
 
         return $this->toResponseTeam(Route4Me::makeRequst([
             'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
+            'baseUrl' => '',
             'method' => 'PATCH',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -266,6 +270,7 @@ class TeamManagement extends Common
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::TEAM_USERS_BULK_INSERT,
+            'baseUrl' => '',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => ['users' => $body],

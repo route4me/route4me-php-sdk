@@ -68,8 +68,6 @@ class Route extends DataObjectBase
 
     public function __construct()
     {
-        //\Route4Me\Route4Me::setBaseUrl(EndpointV4::BASE_URL);
-        Route4Me::setBaseUrl('');
     }
 
     public static function fromArray(array $params)
@@ -131,7 +129,6 @@ class Route extends DataObjectBase
         if (isset($params['vehicle'])) {
             $route->vehicle = new Vehicle();
             $route->vehicle = Vehicle::fromArray($params['vehicle']);
-            //Route4Me::setBaseUrl(Endpoint::BASE_URL);
         }
 
         $route->member_config_storage = Common::getvalue($params, 'member_config_storage');
@@ -140,7 +137,6 @@ class Route extends DataObjectBase
         if (isset($params['parameters'])) {
             $route->parameters = new RouteParameters();
             $route->parameters = RouteParameters::fromArray($params['parameters']);
-            Route4Me::setBaseUrl(EndpointV4::BASE_URL);
         }
 
         if (isset($params['addresses'])) {
@@ -172,6 +168,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::Routes,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
         ]);
@@ -198,6 +195,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesPaginate,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
         ]);
@@ -211,6 +209,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesFallbackPaginate,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
         ]);
@@ -225,6 +224,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesFallbackDatatable,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
         ]);
@@ -239,6 +239,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesDatatable,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
         ]);
@@ -252,6 +253,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesFallback,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
         ]);
@@ -276,6 +278,7 @@ class Route extends DataObjectBase
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesDuplicate,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => [
                 'duplicate_routes_id' => $routeIDs,
@@ -297,6 +300,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::Routes,
+            'baseUrl' => '',
             'method' => 'DELETE',
             'query' => [
                 'route_id' => $routeId,
@@ -310,6 +314,7 @@ class Route extends DataObjectBase
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesDatatableConfig,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => null,
         ]);
@@ -321,6 +326,7 @@ class Route extends DataObjectBase
     {
         $result = Route4Me::makeRequst([
             'url' => Endpoint::RoutesDatatableConfigFallback,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => null,
         ]);
@@ -337,6 +343,7 @@ class Route extends DataObjectBase
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::Routes,
+            'baseUrl' => '',
             'method' => 'PUT',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $queryParams),
             'body' => $bodyParams,
