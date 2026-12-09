@@ -67,7 +67,8 @@ foreach ($cases as [$args, $method, $path, $query, $body, $status, $response]) {
     $actualMethod = $request[CURLOPT_CUSTOMREQUEST] ?? (empty($request[CURLOPT_POST]) ? 'GET' : 'POST');
     if ($transfers !== $before + 1 || $actualMethod !== $method || $actualBody !== $body
         || json_decode($display, true, 512, JSON_THROW_ON_ERROR) !== $expected
-        || $request[CURLOPT_URL] !== $url . $path . '?' . http_build_query($query + ['api_key' => 'offline'])
+        || $request[CURLOPT_URL] !== $url . $path . ($query === [] ? '' : '?' . http_build_query($query))
+        || !in_array('Authorization: Bearer offline', $request[CURLOPT_HTTPHEADER], true)
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
         || ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true))
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
@@ -81,7 +82,8 @@ $status = 200;
 $response = '{"data":[]}';
 $filters = ['status' => 0, 'facility_type_id' => 2, 'search_query' => 'A & B'];
 Facilities::getFacilities($filters + ['unrecognized' => 'ignore']);
-if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($filters + ['api_key' => 'offline'])) {
+if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($filters)
+    || !in_array('Authorization: Bearer offline', $request[CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Incorrect facility list filters');
 }
 $before = $transfers;
