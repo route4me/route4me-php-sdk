@@ -41,10 +41,11 @@ function curl_exec($handle)
             throw new RuntimeException('Unexpected order field: ' . $field);
         }
     }
-    if (($options[CURLOPT_URL] ?? null) !== Endpoint::BASE_URL . Endpoint::ORDER_V4 . '?api_key=offline-key'
+    if (($options[CURLOPT_URL] ?? null) !== Endpoint::BASE_URL . Endpoint::ORDER_V4
         || ($options[CURLOPT_POST] ?? null) !== 1
+        || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER] ?? [], true)
     ) {
-        throw new RuntimeException('Order request target or method changed');
+        throw new RuntimeException('Order request target, method or authorization changed');
     }
     ++$GLOBALS['requestCount'];
 
