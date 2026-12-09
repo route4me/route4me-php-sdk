@@ -47,7 +47,8 @@ foreach (['Skipped', 'Completed', 'Failed', 'Empty'] as $status) {
     require __DIR__ . '/../examples/Routes/UpdateRouteStopStatus.php';
     $output = ob_get_clean();
     if ($calls !== $before + 1 || json_decode($output, true) !== ['status' => true]
-        || $options[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/route-stop-status?api_key=offline'
+        || $options[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/route-stop-status'
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || empty($options[CURLOPT_POST]) || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)
         || json_decode($options[CURLOPT_POSTFIELDS], true) !== ['destination_ids' => [17, 22], 'status' => $status]
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
