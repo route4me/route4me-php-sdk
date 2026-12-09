@@ -59,10 +59,10 @@ $cases = [
     'empty options' => [[[]], '', ['results' => [], 'total' => 0]],
     'first page' => [
         [['offset' => 0, 'limit' => 40, 'unrelated' => 'excluded']],
-        'offset=0&limit=40&',
+        '?offset=0&limit=40',
         ['results' => [['activity_id' => 'offline-id', 'activity_type' => 'test']], 'total' => 1],
     ],
-    'later page' => [[['offset' => 40, 'limit' => 20]], 'offset=40&limit=20&', ['results' => [], 'total' => 40]],
+    'later page' => [[['offset' => 40, 'limit' => 20]], '?offset=40&limit=20', ['results' => [], 'total' => 40]],
 ];
 
 foreach ($cases as $name => [$arguments, $expectedQuery, $response]) {
@@ -72,7 +72,8 @@ foreach ($cases as $name => [$arguments, $expectedQuery, $response]) {
     if (call_user_func_array([$activities, 'getActivityFeed'], $arguments) !== $response || $requestCount !== 1) {
         throw new RuntimeException('Activity response envelope changed for ' . $name);
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::ACTIVITY_FEED . '?' . $expectedQuery . 'api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::ACTIVITY_FEED . $expectedQuery
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_POST])
         || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
         || isset($requestOptions[CURLOPT_POSTFIELDS])
