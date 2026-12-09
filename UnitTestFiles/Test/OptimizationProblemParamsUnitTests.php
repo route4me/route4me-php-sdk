@@ -125,6 +125,50 @@ class OptimizationProblemParamsUnitTests extends \PHPUnit\Framework\TestCase
         $this->assertContainsOnlyInstancesOf(OptimizationProblemParams::class, [$optParams]);
     }
 
+    public static function optimizationParamClasses()
+    {
+        return [
+            'v4' => [OptimizationProblemParams::class, Address::class],
+            'v5' => [\Route4Me\V5\OptimizationProblemParams::class, \Route4Me\V5\Addresses\Address::class],
+        ];
+    }
+
+    /**
+     * @dataProvider optimizationParamClasses
+     */
+    public function testFromArrayKeepsAddressesAndDepotsSeparate($paramsClass, $addressClass)
+    {
+        $stop = $addressClass::fromArray(['address' => 'Customer']);
+        $depot = $addressClass::fromArray(['address' => 'Second depot']);
+        $params = $paramsClass::fromArray([
+            'parameters' => [],
+            'addresses' => [$stop],
+            'depots' => [['address' => 'First depot'], $depot],
+        ]);
+
+        $this->assertSame([$stop], $params->addresses);
+        $this->assertCount(2, $params->depots);
+        $this->assertInstanceOf($addressClass, $params->depots[0]);
+        $this->assertSame('First depot', $params->depots[0]->address);
+        $this->assertSame($depot, $params->depots[1]);
+    }
+
+    /**
+     * @dataProvider optimizationParamClasses
+     */
+    public function testFromArrayAcceptsDepotsWithEmptyAddresses($paramsClass, $addressClass)
+    {
+        $depot = $addressClass::fromArray(['address' => 'Only depot']);
+        $params = $paramsClass::fromArray([
+            'parameters' => [],
+            'addresses' => [],
+            'depots' => [$depot],
+        ]);
+
+        $this->assertSame([], $params->addresses);
+        $this->assertSame([$depot], $params->depots);
+    }
+
     public function testWithoutParameters()
     {
         $this->expectException(BadParam::class);
