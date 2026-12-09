@@ -214,6 +214,29 @@ $problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
 var_dump($problem);
 ```
 
+### Fleet vehicle operations
+
+With the SDK API key configured, use the V5 fleet resource to select vehicles
+by state or operate on a list of vehicle IDs.
+
+```php
+use Route4Me\V5\Vehicles\Fleet;
+
+$activeVehicles = Fleet::getByState('active');
+$page = Fleet::getPage(['page' => 2, 'per_page' => 25, 'order_by' => [['vehicle_alias', 'asc']]]);
+$result = Fleet::bulkUpdate([['vehicle_id' => $vehicleId, 'vehicle_alias' => 'East van']]);
+```
+
+Choose the operation for the intended change and pass a nonempty list of IDs.
+Each call returns the decoded API response, including job information when supplied.
+
+| Change | Example |
+| --- | --- |
+| Activate selected vehicles | `Fleet::bulkActivate($vehicleIds)` |
+| Deactivate selected vehicles | `Fleet::bulkDeactivate($vehicleIds)` |
+| Restore selected vehicles | `Fleet::bulkRestore($vehicleIds)` |
+| Delete selected vehicles | `Fleet::bulkDelete($vehicleIds)` |
+
 ## Tests
 
     ./vendor/bin/phpunit
