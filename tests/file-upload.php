@@ -50,8 +50,9 @@ $cases = [
 foreach ($cases as [$method, $args, $path, $query, $type]) {
     $before = $transfers;
     $result = FileUpload::$method(...$args);
-    $expectedUrl = 'https://example.invalid/actions/upload/' . $path . '?' . http_build_query($query + ['api_key' => 'offline']);
-    if ($result !== ['status' => true, 'count' => 0] || $transfers !== $before + 1 || $options[CURLOPT_URL] !== $expectedUrl) {
+    $expectedUrl = 'https://example.invalid/actions/upload/' . $path . ($query === [] ? '' : '?' . http_build_query($query));
+    if ($result !== ['status' => true, 'count' => 0] || $transfers !== $before + 1 || $options[CURLOPT_URL] !== $expectedUrl
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Incorrect request or result for ' . $method);
     }
     if ($type === 'get') {
@@ -97,7 +98,8 @@ require __DIR__ . '/../examples/FileUpload/files.php';
 $output = ob_get_clean();
 fclose($batch);
 if ($transfers !== $before + 1 || empty($options[CURLOPT_POST])
-    || $options[CURLOPT_URL] !== 'https://example.invalid/actions/upload/json-geocode.php?api_key=offline'
+    || $options[CURLOPT_URL] !== 'https://example.invalid/actions/upload/json-geocode.php'
+    || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
     || $options[CURLOPT_POSTFIELDS] !== '{"rows":[{"address":"First","custom_data":{}},{"address":"Second","lat":0}]}'
     || strpos($output, '[temporary_addresses_storage_id] => storage-example') === false
     || strpos($output, '[address_count] => 2') === false
