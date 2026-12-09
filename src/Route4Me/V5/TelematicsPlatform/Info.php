@@ -57,6 +57,7 @@ class Info
             'baseUrl' => Endpoint::TELEMATICS_PRODUCTION_INFO . $path . '?'
                 . http_build_query(['api_token' => $apiToken], '', '&', PHP_QUERY_RFC3986),
             'method' => 'GET',
+            'include_api_key' => false,
             'HTTPHEADER' => 'Accept: text/html',
         ]);
     }

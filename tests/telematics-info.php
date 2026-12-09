@@ -70,6 +70,7 @@ foreach ($cases as $method => [$arguments, $path, $response]) {
             || isset($requestOptions[CURLOPT_POST]) || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
             || isset($requestOptions[CURLOPT_POSTFIELDS])
             || !in_array('Accept: text/html', $requestOptions[CURLOPT_HTTPHEADER], true)
+            || in_array('Authorization: Bearer offline-account-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         ) {
             throw new RuntimeException('Incorrect telematics info request');
         }
@@ -118,7 +119,9 @@ foreach ($invalidCalls as [$method, $arguments]) {
 $responseCode = 200;
 $responseBody = '[]';
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-account-key') {
+if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-account-key', $requestOptions[CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('Telematics info request changed a later request');
 }
 restore_error_handler();
