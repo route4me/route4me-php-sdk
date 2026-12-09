@@ -18,9 +18,10 @@ foreach ([$params, TelematicsConnectionParameters::fromArray($params)] as $input
     $request = array_pop($GLOBALS['exampleRequests']);
     if ($reply !== ['id' => 7, 'name' => 'saved'] || $request[CURLOPT_CUSTOMREQUEST] !== 'PUT'
         || $request[CURLOPT_URL] !== Route4Me::getBaseUrl() . Endpoint::TELEMATICS_CONNECTION
-            . '?api_token=fixture+api&connection_token=fixture%2F%3F&api_key=unrelated-fixture-key'
+            . '?api_token=fixture+api&connection_token=fixture%2F%3F'
         || $request[CURLOPT_POSTFIELDS] !== $expected
         || !in_array('Content-Type: application/x-www-form-urlencoded', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer unrelated-fixture-key', $request[CURLOPT_HTTPHEADER], true)
     ) {
         throw new RuntimeException('Telematics update fields, method, result or request target changed');
     }

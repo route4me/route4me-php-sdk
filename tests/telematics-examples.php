@@ -78,7 +78,7 @@ $cases = [
     ['CreateConnection', 'POST', $tokenQuery, $createBody, 'Connection creation'],
     ['UpdateConnection', 'PUT', $connectionQuery, 'name=Fixture+connection', 'Connection update'],
     ['DeleteConnection', 'DELETE', $connectionQuery, null, 'Connection deletion'],
-    ['RegisterMember', 'GET', ['member_id' => '42', 'api_key' => 'fixture-account-key'], null, 'Member registration'],
+    ['RegisterMember', 'GET', ['member_id' => '42'], null, 'Member registration'],
 ];
 
 try {
@@ -97,8 +97,13 @@ try {
             $path = $file === 'RegisterMember' ? '/api.v4/telematics/register.php' : '/api.v4/telematics/connections.php';
             $verb = $options[CURLOPT_CUSTOMREQUEST] ?? (!empty($options[CURLOPT_POST]) ? 'POST' : 'GET');
             $body = $options[CURLOPT_POSTFIELDS] ?? null;
+            $authorization = array_values(array_filter($options[CURLOPT_HTTPHEADER] ?? [], static function ($header) {
+                return stripos($header, 'authorization:') === 0;
+            }));
+            $expectedAuthorization = $file === 'RegisterMember' ? ['Authorization: Bearer fixture-account-key'] : [];
             if ($url['scheme'] !== 'https' || $url['host'] !== 'api.route4me.com' || $url['path'] !== $path
-                || $query !== $expectedQuery || $verb !== $method || $body !== $expectedBody) {
+                || $query !== $expectedQuery || $verb !== $method || $body !== $expectedBody
+                || $authorization !== $expectedAuthorization) {
                 throw new RuntimeException('Unexpected offline request for ' . $file);
             }
             if ($file === 'CreateConnection' && !in_array('Content-Type: multipart/form-data', $options[CURLOPT_HTTPHEADER], true)) {
