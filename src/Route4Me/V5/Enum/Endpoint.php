@@ -60,6 +60,8 @@ class Endpoint
 
     const VehicleProfiles = self::MAIN_HOST . '/vehicle-profiles';
 
+    const VehicleCapacityProfiles = self::MAIN_HOST . '/vehicle-capacity-profiles';
+
     const VehicleLicense = self::MAIN_HOST . '/vehicles/license';
 
     const VehicleSearch = self::MAIN_HOST . '/vehicles/search';

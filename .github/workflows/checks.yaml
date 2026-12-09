@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check vehicle capacity profiles offline
+        run: php tests/vehicle-capacity-profiles.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
