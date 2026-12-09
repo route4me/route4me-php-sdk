@@ -23,14 +23,15 @@ namespace Route4Me\Benchmarks\NativeBulk {
             $options = $handle->options;
             $url = $options[CURLOPT_URL] ?? '';
             $prefix = 'https://wh.route4me.com/modules/api/v5.0/address-book/addresses';
-            if ($url === $prefix . '?api_key=offline-placeholder') {
+            if ($url === $prefix) {
                 $kind = 'scalar';
-            } elseif ($url === $prefix . '/batch-create?api_key=offline-placeholder') {
+            } elseif ($url === $prefix . '/batch-create') {
                 $kind = 'chunked';
             } else {
                 throw new RuntimeException('Unexpected offline endpoint or credential');
             }
             if (empty($options[CURLOPT_POST]) || isset($options[CURLOPT_CUSTOMREQUEST])
+                || !in_array('Authorization: Bearer offline-placeholder', $options[CURLOPT_HTTPHEADER] ?? [], true)
                 || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER] ?? [], true)
             ) {
                 throw new RuntimeException('Expected JSON POST');
