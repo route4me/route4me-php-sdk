@@ -67,15 +67,16 @@ function checkScheduleRequest($url, $method, array $query, $expectedBaseUrl)
         throw new RuntimeException('Expected exactly one schedule request');
     }
     $request = $GLOBALS['requests'][0];
-    $query['api_key'] = 'offline-key &+';
-    if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($query)
+    $expectedUrl = $url . ($query === [] ? '' : '?' . http_build_query($query));
+    if ($request[CURLOPT_URL] !== $expectedUrl
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== $method
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
     ) {
         throw new RuntimeException('Incorrect schedule request');
     }
-    if (Route4Me::getBaseUrl() !== $expectedBaseUrl || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== $expectedBaseUrl || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Schedule method changed caller configuration');
     }
 }
@@ -84,7 +85,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 $schedules = new Schedules();
 Route4Me::setBaseUrl('');
 $collectionUrl = 'https://wh.route4me.com/modules/api/v5.0/recurring-routes/route-schedules';
@@ -202,7 +203,7 @@ foreach (['', ' ', '.', '..'] as $invalidId) {
 
 // The standalone example names one explicit route and prints no response data.
 $previousKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key');
 Route4Me::setBaseUrl('');
 $responseCode = 200;
 $responseBody = '{"status":true,"status_code":200,"is_success_status_code":true}';
