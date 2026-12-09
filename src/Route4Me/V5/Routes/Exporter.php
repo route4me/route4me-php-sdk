@@ -51,7 +51,7 @@ class Exporter
 
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => Endpoint::ROUTE_EXPORT . '/' . rawurlencode((string)$routeId) . '/export',
+            'url' => Endpoint::ROUTE_EXPORT . '/' . Route4Me::pathSegment($routeId) . '/export',
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/x-www-form-urlencoded',
             'body' => $body,

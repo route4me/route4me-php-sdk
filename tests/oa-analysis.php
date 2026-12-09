@@ -69,8 +69,7 @@ function checkAnalysisRequest($path, array $query, $download)
 {
     $request = end($GLOBALS['requests']);
     $url = parse_url($request[CURLOPT_URL]);
-    parse_str($url['query'], $actualQuery);
-    $query['api_key'] = 'offline-key';
+    parse_str($url['query'] ?? '', $actualQuery);
     ksort($query);
     ksort($actualQuery);
     $accept = $download
@@ -79,6 +78,7 @@ function checkAnalysisRequest($path, array $query, $download)
     if ($url['scheme'] !== 'https' || $url['host'] !== 'oa.route4me.com'
         || $url['path'] !== '/api/v1/analysis' . $path || $actualQuery !== $query
         || !in_array($accept, $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
         || isset($request[CURLOPT_CUSTOMREQUEST])
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
@@ -110,8 +110,8 @@ $flagQuery = [
     'show_savings' => '0', 'show_business_summary' => '0', 'show_location_analysis_summary' => '1',
     'show_location_analysis' => '1', 'show_detailed_routes_analysis' => '1',
 ];
-$identifier = 'route /?#%';
-$encodedIdentifier = 'route%20%2F%3F%23%25';
+$identifier = 'route ?#%';
+$encodedIdentifier = 'route%20%3F%23%25';
 $cases = [
     ['downloadReport', null, ['member_id' => '0012', 'from_ts' => 0, 'trim_ts' => 60, 'format' => 'xls'],
         '/download/report', ['member_id' => '0012', 'from_ts' => '0', 'trim_ts' => '60', 'format' => 'xls'], true],
@@ -195,7 +195,7 @@ foreach ([0, 200] as $code) {
 // Invalid path identifiers fail before a transfer, including dot segments.
 $requestCount = count($GLOBALS['requests']);
 foreach (['getReport', 'getOriginalRouteSummary', 'getAnalyzedRouteSummary', 'downloadRoutesComparisonReport'] as $method) {
-    foreach (['', '.', '..', null, false, [], (object)[]] as $id) {
+    foreach (['', '.', '..', 'route/id', null, false, [], (object)[]] as $id) {
         try {
             $analysis->$method($id);
             throw new RuntimeException('Accepted an invalid analysis identifier');
@@ -216,7 +216,8 @@ if ($analysis->getReport(0) !== ['ok' => true]) {
 }
 checkAnalysisRequest('/report/0', [], false);
 if (Route4Me::makeRequst(['url' => '/legacy']) !== ['ok' => true]
-    || end($GLOBALS['requests'])[CURLOPT_URL] !== 'https://offline.invalid/custom/legacy?api_key=offline-key'
+    || end($GLOBALS['requests'])[CURLOPT_URL] !== 'https://offline.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-key', end($GLOBALS['requests'])[CURLOPT_HTTPHEADER], true)
 ) {
     throw new RuntimeException('Analysis changed later legacy requests');
 }

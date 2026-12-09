@@ -66,18 +66,18 @@ function checkRouteExportRequest($encodedId, $body)
         throw new RuntimeException('Expected exactly one export request');
     }
     $request = $GLOBALS['requests'][0];
-    $url = 'https://wh.route4me.com/modules/api/v5.0/route-export/' . $encodedId . '/export'
-        . '?api_key=offline-key+%26%2B';
+    $url = 'https://wh.route4me.com/modules/api/v5.0/route-export/' . $encodedId . '/export';
     if ($request[CURLOPT_URL] !== $url || ($request[CURLOPT_POST] ?? null) !== 1
         || isset($request[CURLOPT_CUSTOMREQUEST]) || $request[CURLOPT_POSTFIELDS] !== $body
         || !in_array('Content-Type: application/x-www-form-urlencoded', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
         || $request[CURLOPT_FOLLOWLOCATION] !== true || $request[CURLOPT_POSTREDIR] !== 7
         || $request[CURLOPT_RETURNTRANSFER] !== true || $request[CURLOPT_TIMEOUT] !== 120
     ) {
         throw new RuntimeException('Export URL, form body or transport options changed');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key+abc') {
         throw new RuntimeException('Route export changed shared configuration');
     }
 }
@@ -87,10 +87,10 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key+abc');
 $exporter = new Exporter();
-$routeId = 'offline/route ?#%';
-$encodedId = 'offline%2Froute%20%3F%23%25';
+$routeId = 'offline-route ?#%';
+$encodedId = 'offline-route%20%3F%23%25';
 $responseCode = 200;
 $curlError = '';
 $defaultBody = 'all_custom_fields=True&format=csv';
@@ -179,7 +179,8 @@ foreach ([0, 200] as $responseCode) {
 }
 
 $invalidInputs = [
-    ['', null], [' ', null], ['.', null], ['..', null], [null, null], [false, null], [[], null], [(object)[], null],
+    ['', null], [' ', null], ['.', null], ['..', null], ['offline/route', null],
+    [null, null], [false, null], [[], null], [(object)[], null],
     [$routeId, ['format' => '']], [$routeId, ['format' => []]],
     [$routeId, ['all_custom_fields' => 'false']], [$routeId, ['all_custom_fields' => 0]],
     [$routeId, ['columns' => 'name']], [$routeId, ['columns' => [false]]],
@@ -199,7 +200,7 @@ foreach ($invalidInputs as [$id, $input]) {
 
 // The runnable CLI preserves stdout bytes, including line endings and NULs.
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key+abc');
 $curlError = '';
 $responseCode = 200;
 $exampleCases = [
@@ -240,7 +241,8 @@ foreach ([['value' => false], 'a=b&c=d', ''] as $body) {
         $result = Route4Me::makeRequst($extra + ['url' => '/legacy', 'method' => 'POST', 'body' => $body]);
         if ($result !== ['ok' => true, 'count' => 0] || count($requests) !== 1
             || $requests[0][CURLOPT_POSTFIELDS] !== json_encode($body)
-            || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B'
+            || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+            || !in_array('Authorization: Bearer offline-key+abc', $requests[0][CURLOPT_HTTPHEADER], true)
         ) {
             throw new RuntimeException('Default JSON request or response behavior changed');
         }
