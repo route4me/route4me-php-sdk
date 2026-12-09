@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check vehicle array and object parameters
+        run: php tests/vehicle-array-params.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
