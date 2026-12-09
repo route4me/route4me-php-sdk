@@ -38,6 +38,23 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check per-request API key and redirect options
+        run: php tests/request-auth-options.php
+
+      - name: Check user account and team file requests
+        run: |
+          php tests/oa-affiliates.php
+          php tests/oa-admins.php
+          php tests/oa-users.php
+          php tests/team-files.php
+          php tests/account-geofence.php
+          php tests/oa-login.php
+
+      - name: Check OA logout and cookie isolation offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php -d disable_functions=curl_exec tests/oa-logout.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

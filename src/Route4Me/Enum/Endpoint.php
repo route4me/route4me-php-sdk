@@ -4,7 +4,11 @@ namespace Route4Me\Enum;
 
 class Endpoint
 {
+    const OA_AFFILIATES = 'https://oa.route4me.com/api/v1/user/affiliates';
+
     const BASE_URL = 'https://api.route4me.com';
+
+    const ACCOUNT_SETTINGS = '/actions/myAccount_settings_action.php';
 
     const WH_BASE_URL = 'https://wh.route4me.com/modules';
 
@@ -45,6 +49,16 @@ class Endpoint
     const STREET_DATA_SERVICE = 'https://rapid.route4me.com/street_data/service/';
 
     const USER_V4 = '/api.v4/user.php';
+
+    const OA_ADMINS = 'https://oa.route4me.com/api/v1/user/admins';
+
+    const OA_MEMBERS = 'https://oa.route4me.com/api/v1/user/members';
+
+    const OA_PARTICIPANTS = 'https://oa.route4me.com/api/v1/user/participants';
+
+    const OA_USER_TELEMATICS_CONNECTIONS = 'https://oa.route4me.com/api/v1/user/telematics-connections';
+
+    const OA_USER_VENDORS = 'https://oa.route4me.com/api/v1/user/vendors';
 
     const VERIFY_DEVICE_LICENSE = '/api/device/verify_device_license.php';
 
