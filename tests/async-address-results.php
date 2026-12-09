@@ -4,6 +4,7 @@ namespace Route4Me;
 
 use ErrorException;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\V5\AddressBook\AddressBook;
 use Route4Me\V5\Enum\Endpoint;
 use RuntimeException;
@@ -12,6 +13,7 @@ require_once __DIR__ . '/../src/Route4Me/Common.php';
 require_once __DIR__ . '/../src/Route4Me/Enum/Endpoint.php';
 require_once __DIR__ . '/../src/Route4Me/V5/Enum/Endpoint.php';
 require_once __DIR__ . '/../src/Route4Me/Exception/ApiError.php';
+require_once __DIR__ . '/../src/Route4Me/Exception/BadParam.php';
 require_once __DIR__ . '/../src/Route4Me/Route4Me.php';
 require_once __DIR__ . '/../src/Route4Me/V5/AddressBook/AddressBook.php';
 
@@ -49,16 +51,19 @@ function curl_getinfo($handle, $option)
     return $GLOBALS['responseCode'];
 }
 
-function checkAsyncRequest($case)
+function checkAsyncRequest($case, $expectedSegment = 'offline-job')
 {
     $options = $GLOBALS['requestOptions'];
-    $expectedUrl = Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/offline-job?api_key=offline-test-key';
+    $expectedUrl = Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . $expectedSegment;
     if ($GLOBALS['requestCount'] !== 1 || ($options[CURLOPT_URL] ?? null) !== $expectedUrl) {
         throw new RuntimeException('Incorrect request count or URL for ' . $case);
     }
     if (($options[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== 'GET'
         || !empty($options[CURLOPT_POST]) || isset($options[CURLOPT_POSTFIELDS])) {
         throw new RuntimeException('Expected a GET without a body for ' . $case);
+    }
+    if (!in_array('Authorization: Bearer offline-test-key', $options[CURLOPT_HTTPHEADER] ?? [], true)) {
+        throw new RuntimeException('Missing Bearer authorization for ' . $case);
     }
 }
 
@@ -111,6 +116,28 @@ foreach ($cases as $name => [$payload, $expectedBool]) {
 }
 
 foreach (['getAddressesAsynchronousJobResultData', 'getAddressesAsynchronousJobResult'] as $method) {
+    $responseCode = 200;
+    $responseBody = '{"status":true}';
+    $requestCount = 0;
+    $requestOptions = [];
+    $addressBook->$method('offline job');
+    checkAsyncRequest($method . ' encoded ID', 'offline%20job');
+
+    foreach (['', '.', '..', 'offline/job'] as $jobId) {
+        $requestCount = 0;
+        $requestOptions = [];
+        $caughtError = null;
+
+        try {
+            $addressBook->$method($jobId);
+        } catch (BadParam $error) {
+            $caughtError = $error;
+        }
+        if ($caughtError === null || $requestCount !== 0 || $requestOptions !== []) {
+            throw new RuntimeException('Invalid job ID reached the request layer for ' . $method);
+        }
+    }
+
     $responseCode = 404;
     $responseBody = '{"error":"Job not found"}';
     $requestCount = 0;
