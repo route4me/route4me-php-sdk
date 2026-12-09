@@ -54,8 +54,8 @@ Route4Me::setApiKey('offline-key');
 Route4Me::setBaseUrl('https://configured.invalid');
 $connections = new Connections();
 $apiToken = 'offline token&value';
-$connectionToken = 'offline/connection ?#';
-$encodedConnection = '/offline%2Fconnection%20%3F%23/vehicles';
+$connectionToken = 'offline+connection ?#';
+$encodedConnection = '/offline%2Bconnection%20%3F%23/vehicles';
 $cases = [
     'getTelematicsConnections' => [[$apiToken], '', [['id' => 1, 'name' => 'offline connection']]],
     'getTelematicsConnectionVehicles' => [[$apiToken, $connectionToken], $encodedConnection, [['vehicle_id' => 'offline-vehicle', 'vehicle_location' => null]]],
@@ -78,6 +78,7 @@ foreach ($cases as $method => [$arguments, $path, $response]) {
             || isset($requestOptions[CURLOPT_POST])
             || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
             || isset($requestOptions[CURLOPT_POSTFIELDS])
+            || in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
             || !in_array('Accept: text/html', $requestOptions[CURLOPT_HTTPHEADER], true)
         ) {
             throw new RuntimeException('Incorrect telematics request for ' . $method);
@@ -118,7 +119,8 @@ if ($requestCount !== 1 || $requestOptions[CURLOPT_URL] !== Endpoint::TELEMATICS
 Route4Me::setApiKey('offline-key');
 $requestCount = 0;
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requestCount !== 1 || $requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-key') {
+if ($requestCount !== 1 || $requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Telematics request leaked its host or token to a later request');
 }
 

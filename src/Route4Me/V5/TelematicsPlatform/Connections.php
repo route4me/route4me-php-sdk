@@ -24,7 +24,7 @@ class Connections
      */
     public function getTelematicsConnectionVehicles(string $apiToken, string $connectionToken)
     {
-        return $this->request($apiToken, '/' . rawurlencode($connectionToken) . '/vehicles');
+        return $this->request($apiToken, '/' . Route4Me::pathSegment($connectionToken) . '/vehicles');
     }
 
     /**
@@ -34,7 +34,7 @@ class Connections
      */
     public function getTelematicsVehicleLocations(string $apiToken, string $connectionToken)
     {
-        return $this->request($apiToken, '/' . rawurlencode($connectionToken) . '/vehicles/locations');
+        return $this->request($apiToken, '/' . Route4Me::pathSegment($connectionToken) . '/vehicles/locations');
     }
 
     /**
@@ -44,7 +44,7 @@ class Connections
      */
     public function resyncTelematicsVehicles(string $apiToken, string $connectionToken)
     {
-        return $this->request($apiToken, '/' . rawurlencode($connectionToken) . '/vehicles/resync');
+        return $this->request($apiToken, '/' . Route4Me::pathSegment($connectionToken) . '/vehicles/resync');
     }
 
     private function request(string $apiToken, string $path)
@@ -52,6 +52,7 @@ class Connections
         return Route4Me::makeRequst([
             'baseUrl' => Endpoint::TELEMATICS_PRODUCTION_CONNECTIONS . $path . '?'
                 . http_build_query(['api_token' => $apiToken], '', '&', PHP_QUERY_RFC3986),
+            'include_api_key' => false,
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: text/html',
         ]);
