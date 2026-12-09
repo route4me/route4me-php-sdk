@@ -63,7 +63,8 @@ function checkDriversRequest()
 {
     $options = end($GLOBALS['requests']);
     if (count($GLOBALS['requests']) !== 1
-        || $options[CURLOPT_URL] !== 'https://api.route4me.com/api/drivers/view_drivers.php?api_key=offline-key'
+        || $options[CURLOPT_URL] !== 'https://api.route4me.com/api/drivers/view_drivers.php'
+        || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)
         || isset($options[CURLOPT_POST]) || isset($options[CURLOPT_CUSTOMREQUEST]) || isset($options[CURLOPT_POSTFIELDS])
         || Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Unexpected driver GET request or changed shared configuration');
@@ -108,7 +109,8 @@ $responseCode = 200;
 $responseBody = '[]';
 Route4Me::setBaseUrl('https://api.route4me.com');
 Member::getUsers();
-if (count($requests) !== 1 || $requests[0][CURLOPT_URL] !== 'https://api.route4me.com/api.v4/user.php?api_key=offline-key') {
+if (count($requests) !== 1 || $requests[0][CURLOPT_URL] !== 'https://api.route4me.com/api.v4/user.php'
+    || !in_array('Authorization: Bearer offline-key', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Existing user reader changed');
 }
 restore_error_handler();
