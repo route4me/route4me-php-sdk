@@ -42,6 +42,8 @@ class Endpoint
 
     const TEAM_USERS_BULK_INSERT = self::MAIN_HOST . '/team/bulk-insert';
 
+    const MEMBER_CONFIGURATION_SETTINGS = self::MAIN_HOST . '/member-configuration-settings';
+
     const DriverReview = self::MAIN_HOST . '/driver-reviews';
 
     // </editor-fold>
