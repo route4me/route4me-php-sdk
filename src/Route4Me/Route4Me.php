@@ -4,6 +4,7 @@ namespace Route4Me;
 
 use Route4Me\Enum\Endpoint;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 
 class Route4Me
 {
@@ -31,6 +32,30 @@ class Route4Me
     }
 
     /**
+     * Encodes one value, such as an ID, for use as a single URL path segment.
+     *
+     * The value cannot add path segments, a query string or a fragment, so it
+     * cannot change which endpoint a request reaches. An empty value, "." and
+     * ".." are rejected because they would point the request at the parent path.
+     * A "/" is rejected rather than encoded, because the API servers decode
+     * "%2F" back to "/" before they match a route.
+     *
+     * @param mixed $value
+     *
+     * @throws BadParam
+     */
+    public static function pathSegment($value) : string
+    {
+        $value = (string)$value;
+
+        if ($value === '' || $value === '.' || $value === '..' || strpos($value, '/') !== false) {
+            throw new BadParam('Invalid path segment: "' . $value . '"');
+        }
+
+        return rawurlencode($value);
+    }
+
+    /**
      * Make request with CURL.
      *
      * @since 1.2.3 changed error handling
@@ -40,6 +65,7 @@ class Route4Me
      *   string url                        - HTTP URL.
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
+     *   bool   include_api_key            - Apply automatic account authentication (default true).
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
      *   string HTTPHEADER                 - Content type of body e.g.
@@ -76,18 +102,51 @@ class Route4Me
             }
         }
 
-        $ch = curl_init();
-
-        $url = isset($options['url'])
-            ? $options['url'] . '?' . http_build_query(array_merge(
-                $query,
-                ['api_key' => self::getApiKey()]
-            )) : '';
-
         // Per-request host override; falls back to the global default so existing
         // setBaseUrl() callers are unaffected. Prevents one call's host from leaking
         // into a later unrelated request.
         $baseUrl = $options['baseUrl'] ?? self::getBaseUrl();
+
+        // The street data service keeps the API key in the query string, as before.
+        $includeApiKey = ($options['include_api_key'] ?? true) !== false;
+        $keyInQuery = $includeApiKey && parse_url((string)$baseUrl, PHP_URL_HOST) === parse_url(Endpoint::STREET_DATA, PHP_URL_HOST);
+
+        $apiKey = $includeApiKey ? (string)self::getApiKey() : '';
+
+        if ($keyInQuery) {
+            $query = array_merge($query, ['api_key' => self::getApiKey()]);
+        } else {
+            // Everywhere else the API key travels only in the Authorization header,
+            // never in the URL, so it does not end up in access logs, proxies or
+            // browser history. A caller-supplied api_key query value was always
+            // replaced by the global key before, so it is dropped rather than sent.
+            unset($query['api_key']);
+        }
+
+        if (!$keyInQuery && $apiKey !== '') {
+            // A header value is not encoded the way a query value was, so a
+            // key with whitespace or control characters could add headers.
+            if (preg_match('/[\x00-\x20\x7F]/', $apiKey)) {
+                throw new BadParam('Invalid API key');
+            }
+
+            // An Authorization header the caller passes explicitly wins, so the
+            // request never carries two of them.
+            $callerAuthorization = array_filter($headers, function ($header) {
+                return is_string($header) && stripos($header, 'authorization:') === 0;
+            });
+
+            if (!$callerAuthorization) {
+                $headers[] = 'Authorization: Bearer ' . $apiKey;
+            }
+        }
+
+        $ch = curl_init();
+
+        $queryString = http_build_query($query);
+        $url = isset($options['url'])
+            ? $options['url'] . ($queryString !== '' ? '?' . $queryString : '')
+            : '';
 
         $curlOpts = [
             CURLOPT_URL => $baseUrl . $url,
@@ -369,13 +428,13 @@ class Route4Me
         if (is_array($params)) {
             foreach ($allFields as $field) {
                 if (isset($params[$field])) {
-                    $generatedPath .= $params[$field] . '/';
+                    $generatedPath .= self::pathSegment($params[$field]) . '/';
                 }
             }
         } elseif (is_object($params)) {
             foreach ($allFields as $field) {
                 if (isset($params->{$field})) {
-                    $generatedPath .= $params->{$field} . '/';
+                    $generatedPath .= self::pathSegment($params->{$field}) . '/';
                 }
             }
         }

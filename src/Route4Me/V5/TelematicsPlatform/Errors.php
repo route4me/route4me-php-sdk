@@ -24,6 +24,7 @@ class Errors
         return Route4Me::makeRequst([
             'baseUrl' => Endpoint::TELEMATICS_PRODUCTION_ERRORS . '?'
                 . http_build_query($query, '', '&', PHP_QUERY_RFC3986),
+            'include_api_key' => false,
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: text/html',
         ]);

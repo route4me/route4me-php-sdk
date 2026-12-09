@@ -65,9 +65,13 @@ function checkTelematicsErrorsRequest(array $expectedPagination, $accountKey)
     $expectedQuery = array_merge(['api_token' => 'offline token&?#='], $expectedPagination);
     $expectedUrl = 'https://production-api-telematics.route4me.com/api/errors?'
         . http_build_query($expectedQuery, '', '&', PHP_QUERY_RFC3986);
+    $authorization = array_filter($options[CURLOPT_HTTPHEADER], static function ($header) {
+        return stripos($header, 'authorization:') === 0;
+    });
     if (count($GLOBALS['requests']) !== 1 || $options[CURLOPT_URL] !== $expectedUrl
         || isset($options[CURLOPT_POST]) || isset($options[CURLOPT_CUSTOMREQUEST]) || isset($options[CURLOPT_POSTFIELDS])
         || !in_array('Accept: text/html', $options[CURLOPT_HTTPHEADER], true)
+        || $authorization !== []
         || Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== $accountKey) {
         throw new RuntimeException('Unexpected telematics GET request or changed shared configuration');
     }
@@ -91,7 +95,7 @@ $cases = [
     [(object)$params, ['page' => 0, 'limit' => 20]],
     [['page' => null, 'limit' => 0], ['limit' => 0]],
 ];
-foreach (['unrelated-account-key', null] as $accountKey) {
+foreach (['unrelated-account-key', 'unrelated account key', null] as $accountKey) {
     Route4Me::setApiKey($accountKey);
     foreach ($cases as [$input, $pagination]) {
         $originalInput = serialize($input);
@@ -130,7 +134,8 @@ $requests = [];
 $responseCode = 200;
 $responseBody = '[]';
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if (count($requests) !== 1 || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=unrelated-account-key') {
+if (count($requests) !== 1 || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer unrelated-account-key', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Telematics authentication changed a later account request');
 }
 restore_error_handler();
