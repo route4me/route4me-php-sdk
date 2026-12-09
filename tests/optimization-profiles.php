@@ -66,12 +66,12 @@ function checkProfileRequest($path, $method, $body)
         throw new RuntimeException('Expected exactly one optimization profile request');
     }
     $request = $GLOBALS['requests'][0];
-    $expectedUrl = 'https://wh.route4me.com/modules/api/v5.0/optimization-profiles' . $path
-        . '?api_key=offline-key+%26%2B';
+    $expectedUrl = 'https://wh.route4me.com/modules/api/v5.0/optimization-profiles' . $path;
     $actualMethod = isset($request[CURLOPT_POST]) ? 'POST' : ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET');
     if ($request[CURLOPT_URL] !== $expectedUrl || $actualMethod !== $method
         || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key&+', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
     ) {
         throw new RuntimeException('Incorrect optimization profile request');
@@ -79,7 +79,7 @@ function checkProfileRequest($path, $method, $body)
     if ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Missing optimization profile JSON content type');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key&+') {
         throw new RuntimeException('Optimization profile request changed shared configuration');
     }
 }
@@ -88,7 +88,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key&+');
 Route4Me::setBaseUrl('https://configured.invalid');
 $profiles = new OptimizationProfiles();
 $profileId = 'offline/profile ?#';
@@ -208,7 +208,7 @@ foreach ($invalidCalls as [$method, $arguments]) {
 // Exercise each runnable example command with temporary, synthetic input only.
 $inputFile = tempnam(sys_get_temp_dir(), 'profile-offline-');
 $previousApiKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key&+');
 $exampleCases = [
     [['list'], null, '/data-list', 'GET', null],
     [['get', $profileId], null, $encodedId, 'GET', null],
@@ -248,7 +248,9 @@ $responseCode = 200;
 $responseBody = '[]';
 $requests = [];
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-key+%26%2B') {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key&+', $requests[0][CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('Optimization profile requests changed a later request');
 }
 restore_error_handler();
