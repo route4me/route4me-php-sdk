@@ -86,7 +86,7 @@ class Admins
             throw new BadParam('A nonempty administrator user ID is required.');
         }
 
-        return '/' . rawurlencode((string)$adminId);
+        return '/' . Route4Me::pathSegment($adminId);
     }
 
     private function request($path, $method, $body = null, $followRedirects = true)

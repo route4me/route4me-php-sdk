@@ -47,7 +47,8 @@ $settings = ['geofence_type' => 'circle', 'geofence_size' => 30, 'geofence_time_
 $fields = ['geofence_type' => 'circle', 'geofence_size' => '30', 'geofence_time_on_site' => '0'];
 foreach (["opaque\0reply\n", '{"success":true}', ''] as $response) {
     $reply = AccountSettings::updateGeofence($settings);
-    if ($reply !== $response || $options[CURLOPT_URL] !== 'https://api.route4me.com/actions/myAccount_settings_action.php?api_key=offline'
+    if ($reply !== $response || $options[CURLOPT_URL] !== 'https://api.route4me.com/actions/myAccount_settings_action.php'
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || ($options[CURLOPT_POST] ?? null) !== 1 || $options[CURLOPT_POSTFIELDS] !== $fields
         || !in_array('Content-Type: multipart/form-data', $options[CURLOPT_HTTPHEADER], true)
         || Route4Me::getBaseUrl() !== 'https://example.invalid' || $settings['geofence_size'] !== 30

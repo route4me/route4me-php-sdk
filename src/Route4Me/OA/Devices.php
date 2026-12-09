@@ -48,7 +48,7 @@ class Devices
             throw new BadParam('A nonempty member ID, device ID or stop timestamp is required.');
         }
 
-        return rawurlencode((string)$value);
+        return Route4Me::pathSegment($value);
     }
 
     private function request($path)

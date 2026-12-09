@@ -69,9 +69,6 @@ function checkUserMutation($path, $method, array $query, $body, $encoding, $toke
         throw new RuntimeException('Expected one OA resource request');
     }
     $request = $GLOBALS['requests'][0];
-    if (!$tokenAuth) {
-        $query['api_key'] = 'offline-account &+';
-    }
     $expectedUrl = 'https://oa.route4me.com/api/v1/' . $path . ($query === [] ? '' : '?' . http_build_query($query));
     $actualMethod = isset($request[CURLOPT_POST]) ? 'POST' : ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET');
     $expectedBody = $body === null ? null : ($encoding === 'form' ? $body : json_encode((object)$body));
@@ -80,16 +77,14 @@ function checkUserMutation($path, $method, array $query, $body, $encoding, $toke
         $headers[] = $encoding === 'form' ? 'Content-Type: multipart/form-data' : 'Content-Type: application/json';
     }
     $headers[] = 'Accept: application/json';
-    if ($tokenAuth) {
-        $headers[] = 'x-auth-token: offline-token';
-    }
+    $headers[] = $tokenAuth ? 'x-auth-token: offline-token' : 'Authorization: Bearer offline-account+key';
     if ($request[CURLOPT_URL] !== $expectedUrl || $actualMethod !== $method
         || ($request[CURLOPT_POSTFIELDS] ?? null) !== $expectedBody || $request[CURLOPT_HTTPHEADER] !== $headers
         || $request[CURLOPT_FOLLOWLOCATION] !== false || isset($request[CURLOPT_POSTREDIR])
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true) {
         throw new RuntimeException('OA resource URL, authentication, redirect, body or header contract changed');
     }
-    if (Route4Me::getApiKey() !== 'offline-account &+' || Route4Me::getBaseUrl() !== 'https://configured.invalid/custom') {
+    if (Route4Me::getApiKey() !== 'offline-account+key' || Route4Me::getBaseUrl() !== 'https://configured.invalid/custom') {
         throw new RuntimeException('OA resource request changed shared configuration');
     }
 }
@@ -97,17 +92,17 @@ function checkUserMutation($path, $method, array $query, $body, $encoding, $toke
 set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
-Route4Me::setApiKey('offline-account &+');
+Route4Me::setApiKey('offline-account+key');
 Route4Me::setBaseUrl('https://configured.invalid/custom');
 $affiliates = new Affiliates();
 $admins = new Admins();
 $participants = new Participants();
 $vendors = new UserVendors();
 $keys = new ApiKeys('offline-token');
-$id = 'offline/user ?&+';
-$segment = 'offline%2Fuser%20%3F%26%2B';
-$connectionId = 'offline/connection ?&+';
-$connectionSegment = 'offline%2Fconnection%20%3F%26%2B';
+$id = 'offline-user ?&+';
+$segment = 'offline-user%20%3F%26%2B';
+$connectionId = 'offline-connection ?&+';
+$connectionSegment = 'offline-connection%20%3F%26%2B';
 $affiliateFields = ['password' => 'offline-password', 'last_name' => 'User', 'phone_number' => '', 'email' => 'user@example.invalid', 'first_name' => 'Offline', 'company_name' => 'Offline', 'website' => 'https://example.invalid'];
 $adminFields = ['company_name' => 'Offline', 'first_name' => 'Offline', 'password' => 'offline-password', 'last_name' => 'User', 'website' => 'https://example.invalid', 'email' => 'user@example.invalid', 'phone_number' => ''];
 $participantFields = ['affiliate_user_id' => '007', 'phone_number' => '', 'origin_r4m_member_id' => 0, 'website' => 'https://example.invalid', 'last_name' => 'User', 'email' => 'user@example.invalid', 'company_name' => 'Offline', 'first_name' => 'Offline', 'password' => 'offline-password'];
@@ -189,12 +184,14 @@ foreach ([null, '', ' ', false, [], "invalid\r\nheader", "invalid\0token"] as $i
 $invalidCases = [[$keys, 'createApiKey', [null]], [$keys, 'createApiKey', [' ']], [$keys, 'createApiKey', [false]],
     [$participants, 'createTelematicsConnection', ['', $connectionFields]],
     [$participants, 'deleteTelematicsConnection', ['', $connectionId]],
-    [$participants, 'deleteTelematicsConnection', [$id, '..']]];
+    [$participants, 'deleteTelematicsConnection', [$id, '..']],
+    [$participants, 'deleteTelematicsConnection', [$id, 'connection/part']]];
 foreach ([[$affiliates, 'setAffiliateActive'], [$admins, 'setAdminActive'], [$participants, 'setParticipantActive'], [$vendors, 'setVendorActive']] as [$receiver, $method]) {
     foreach (['false', 0, 1, null, []] as $invalid) {
         $invalidCases[] = [$receiver, $method, [$id, $invalid]];
     }
     $invalidCases[] = [$receiver, $method, ['..', false]];
+    $invalidCases[] = [$receiver, $method, ['user/part', false]];
 }
 foreach ($invalidCases as [$receiver, $method, $arguments]) {
     $requests = [];
@@ -212,7 +209,7 @@ foreach ($invalidCases as [$receiver, $method, $arguments]) {
 $inputFile = tempnam(sys_get_temp_dir(), 'oa-mutations-offline-');
 $previousKey = getenv('R4M_API_KEY');
 $previousToken = getenv('R4M_OA_AUTH_TOKEN');
-putenv('R4M_API_KEY=offline-account &+');
+putenv('R4M_API_KEY=offline-account+key');
 putenv('R4M_OA_AUTH_TOKEN=offline-token');
 $examples = [
     [['affiliates', 'create', $inputFile], 'user/affiliates', 'POST', [], $affiliateFields, 'json', false],
@@ -264,7 +261,8 @@ $responseCode = 200;
 $responseBody = '{"ok":true}';
 $requests = [];
 Route4Me::makeRequst(['url' => '/legacy', 'method' => 'POST', 'body' => ['value' => false]]);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-account+%26%2B'
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-account+key', $requests[0][CURLOPT_HTTPHEADER], true)
     || $requests[0][CURLOPT_FOLLOWLOCATION] !== true || $requests[0][CURLOPT_POSTREDIR] !== 7
     || $requests[0][CURLOPT_POSTFIELDS] !== '{"value":false}') {
     throw new RuntimeException('OA mutations affected a subsequent default request');

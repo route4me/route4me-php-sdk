@@ -151,7 +151,7 @@ class Participants
             throw new BadParam('A nonempty participant or telematics connection ID is required.');
         }
 
-        return rawurlencode((string)$id);
+        return Route4Me::pathSegment($id);
     }
 
     private function participantUrl($participantId)
