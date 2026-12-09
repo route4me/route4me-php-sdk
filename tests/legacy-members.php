@@ -70,7 +70,8 @@ function checkLegacy(bool $condition, string $message) : void
 function inspectLegacy(string $method, $payload) : void
 {
     $options = $GLOBALS['requestOptions'];
-    checkLegacy($options[CURLOPT_URL] === 'https://www.route4me.com/api/member/view_users.php?api_key=offline-account', 'Legacy endpoint or authentication');
+    checkLegacy($options[CURLOPT_URL] === 'https://www.route4me.com/api/member/view_users.php'
+        && in_array('Authorization: Bearer offline-account', $options[CURLOPT_HTTPHEADER], true), 'Legacy endpoint or authentication');
     checkLegacy(($options[CURLOPT_CUSTOMREQUEST] ?? null) === $method && empty($options[CURLOPT_POST]), 'Legacy HTTP verb');
     checkLegacy($options[CURLOPT_POSTFIELDS] === json_encode($payload), 'Caller JSON body changed');
     checkLegacy(in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)
@@ -149,7 +150,8 @@ Route4Me::setBaseUrl('https://api.route4me.com');
 $responseCode = 200;
 $responseBody = '{"member_id":73}';
 checkLegacy(Member::getUser(['member_id' => 73]) === ['member_id' => 73], 'Existing member read changed');
-checkLegacy($requestOptions[CURLOPT_URL] === 'https://api.route4me.com/api.v4/user.php?member_id=73&api_key=offline-account', 'Existing V4 path changed');
+checkLegacy($requestOptions[CURLOPT_URL] === 'https://api.route4me.com/api.v4/user.php?member_id=73'
+    && in_array('Authorization: Bearer offline-account', $requestOptions[CURLOPT_HTTPHEADER], true), 'Existing V4 request changed');
 checkLegacy($requestOptions[CURLOPT_FOLLOWLOCATION] === true, 'Default redirect behavior changed');
 Route4Me::setBaseUrl('https://example.invalid');
 

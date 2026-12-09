@@ -67,12 +67,12 @@ function checkUserRequest($path, $method, array $query, $body)
         throw new RuntimeException('Expected one OA user request');
     }
     $request = $GLOBALS['requests'][0];
-    $query['api_key'] = 'offline-key &+';
-    $expectedUrl = 'https://oa.route4me.com/api/v1/user/' . $path . '?' . http_build_query($query);
+    $expectedUrl = 'https://oa.route4me.com/api/v1/user/' . $path . ($query === [] ? '' : '?' . http_build_query($query));
     $actualMethod = isset($request[CURLOPT_POST]) ? 'POST' : ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET');
     if ($request[CURLOPT_URL] !== $expectedUrl || $actualMethod !== $method
         || ($request[CURLOPT_POSTFIELDS] ?? null) !== ($body === null ? null : json_encode((object)$body))
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
         || $request[CURLOPT_FOLLOWLOCATION] !== true
         || ($method === 'POST' && ($request[CURLOPT_POSTREDIR] ?? null) !== 7)
@@ -82,7 +82,7 @@ function checkUserRequest($path, $method, array $query, $body)
     if ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Missing OA user JSON content type');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key+abc') {
         throw new RuntimeException('OA user request changed shared configuration');
     }
 }
@@ -90,15 +90,15 @@ function checkUserRequest($path, $method, array $query, $body)
 set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key+abc');
 Route4Me::setBaseUrl('https://configured.invalid/custom');
 $devices = new Devices();
 $participants = new Participants();
 $vendors = new UserVendors();
-$id = 'offline/id ?#%';
-$segment = 'offline%2Fid%20%3F%23%25';
-$connectionId = 'connection/&+';
-$connectionSegment = 'connection%2F%26%2B';
+$id = 'offline-id ?#%';
+$segment = 'offline-id%20%3F%23%25';
+$connectionId = 'connection-&+';
+$connectionSegment = 'connection-%26%2B';
 $record = ['user_id' => 7, 'is_active' => false, 'unknown_future_field' => ['retained' => true]];
 $single = ['data' => $record, 'metadata' => ['future' => 0]];
 $list = ['data' => [$record], 'metadata' => ['total' => 1, 'future' => 0]];
@@ -174,7 +174,7 @@ foreach ($cases as [$receiver, $method, $arguments, $path, $verb, $query, $body,
         checkUserRequest($path, $verb, $query, $body);
     }
 }
-foreach (['', ' ', '.', '..', null, false, [], (object)[]] as $invalid) {
+foreach (['', ' ', '.', '..', 'segment/part', null, false, [], (object)[]] as $invalid) {
     $invalidCases = [
         [$devices, 'getMemberDevices', [$invalid]], [$devices, 'getDevice', [$invalid]],
         [$devices, 'getDeviceTrack', [$invalid]], [$devices, 'getDeviceStop', [$invalid, 0]],
@@ -213,7 +213,7 @@ try {
 // The example's commands use the same fake transport and only synthetic inputs.
 $inputFile = tempnam(sys_get_temp_dir(), 'oa-users-offline-');
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key+abc');
 $examples = [
     [['devices', 'list'], 'members/devices', 'GET', [], null],
     [['devices', 'member', $id], 'members/' . $segment . '/devices', 'GET', [], null],
@@ -266,7 +266,9 @@ $responseCode = 200;
 $responseBody = '{"ok":true}';
 $requests = [];
 if (Route4Me::makeRequst(['url' => '/legacy']) !== ['ok' => true]
-    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B') {
+    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-key+abc', $requests[0][CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('OA user operations changed a subsequent legacy request');
 }
 restore_error_handler();

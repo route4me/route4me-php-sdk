@@ -65,10 +65,11 @@ function checkAdminRequest($path, $method, $body)
         throw new RuntimeException('Expected exactly one administrator request');
     }
     $request = $GLOBALS['requests'][0];
-    $expectedUrl = 'https://oa.route4me.com/api/v1/user/admins' . $path . '?api_key=offline-key+%26%2B';
+    $expectedUrl = 'https://oa.route4me.com/api/v1/user/admins' . $path;
     if ($request[CURLOPT_URL] !== $expectedUrl || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== $method
         || isset($request[CURLOPT_POST]) || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
         || $request[CURLOPT_FOLLOWLOCATION] !== true
     ) {
@@ -77,7 +78,7 @@ function checkAdminRequest($path, $method, $body)
     if ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Missing administrator JSON content type');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key+abc') {
         throw new RuntimeException('Administrator request changed shared configuration');
     }
 }
@@ -87,10 +88,10 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
 Route4Me::setBaseUrl('https://configured.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key+abc');
 $admins = new Admins();
-$adminId = 'offline/admin ?#%';
-$adminPath = '/offline%2Fadmin%20%3F%23%25';
+$adminId = 'offline-admin ?#%';
+$adminPath = '/offline-admin%20%3F%23%25';
 $fields = [
     'website' => 'https://example.invalid',
     'last_name' => 'Administrator',
@@ -153,7 +154,7 @@ if ($admins->updateAdmin($adminId, $fields) !== true) {
     throw new RuntimeException('No-content administrator response changed');
 }
 checkAdminRequest($adminPath, 'PUT', json_encode($fields));
-foreach (['', ' ', '.', '..', null, false, [], (object)[]] as $invalidId) {
+foreach (['', ' ', '.', '..', 'segment/part', null, false, [], (object)[]] as $invalidId) {
     foreach ([['getAdmin', [$invalidId]], ['updateAdmin', [$invalidId, $fields]]] as [$method, $arguments]) {
         $requests = [];
 
@@ -171,7 +172,7 @@ foreach (['', ' ', '.', '..', null, false, [], (object)[]] as $invalidId) {
 // Every CLI operation uses the same fake transport and synthetic input.
 $inputFile = tempnam(sys_get_temp_dir(), 'admin-offline-');
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key+abc');
 $examples = [
     [['list'], '', 'GET', null],
     [['active'], '/active', 'GET', null],
@@ -208,7 +209,9 @@ try {
 $responseBody = '{"ok":true}';
 $requests = [];
 if (Route4Me::makeRequst(['url' => '/legacy']) !== ['ok' => true]
-    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B') {
+    || $requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-key+abc', $requests[0][CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('Administrator operations changed a later legacy request');
 }
 restore_error_handler();
