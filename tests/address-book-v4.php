@@ -52,11 +52,11 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 Route4Me::setApiKey('offline-key');
 Route4Me::setBaseUrl('https://configured.invalid');
 $listCases = [
-    'omitted parameters' => [[], 'api_key=offline-key'],
-    'empty array' => [[[]], 'api_key=offline-key'],
-    'null parameters' => [[null], 'api_key=offline-key'],
-    'array parameters' => [[['limit' => 5, 'offset' => 0, 'address_id' => 123]], 'limit=5&offset=0&address_id=123&api_key=offline-key'],
-    'object parameters' => [[(object)['limit' => 0, 'offset' => 10]], 'limit=0&offset=10&api_key=offline-key'],
+    'omitted parameters' => [[], ''],
+    'empty array' => [[[]], ''],
+    'null parameters' => [[null], ''],
+    'array parameters' => [[['limit' => 5, 'offset' => 0, 'address_id' => 123]], '?limit=5&offset=0&address_id=123'],
+    'object parameters' => [[(object)['limit' => 0, 'offset' => 10]], '?limit=0&offset=10'],
 ];
 $response = ['results' => [['address_id' => 123, 'address_1' => 'Offline address']], 'total' => 1];
 $responseCode = 200;
@@ -65,7 +65,8 @@ foreach ($listCases as $name => [$arguments, $query]) {
     $requestCount = 0;
     $result = call_user_func_array([AddressBookLocation::class, 'getAddressBookLocations'], $arguments);
     if ($result !== $response || $requestCount !== 1
-        || ($requestOptions[CURLOPT_URL] ?? null) !== 'https://configured.invalid' . Endpoint::ADDRESS_BOOK_V4 . '?' . $query
+        || ($requestOptions[CURLOPT_URL] ?? null) !== 'https://configured.invalid' . Endpoint::ADDRESS_BOOK_V4 . $query
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_POST]) || isset($requestOptions[CURLOPT_POSTFIELDS])
     ) {
         throw new RuntimeException('Contact listing changed for ' . $name);
@@ -83,7 +84,8 @@ foreach ($saveCases as $name => [$responseBody, $expected]) {
     $requestCount = 0;
     $result = AddressBookLocation::saveGeocodedAddressesToDatabase($optimizationId);
     if ($result !== $expected || $requestCount !== 1
-        || ($requestOptions[CURLOPT_URL] ?? null) !== 'https://configured.invalid' . Endpoint::SAVE_GEOCODED_ADDRESSES . '?api_key=offline-key'
+        || ($requestOptions[CURLOPT_URL] ?? null) !== 'https://configured.invalid' . Endpoint::SAVE_GEOCODED_ADDRESSES
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || ($requestOptions[CURLOPT_POST] ?? null) !== 1
         || json_decode($requestOptions[CURLOPT_POSTFIELDS] ?? '', true) !== ['optimization_problem_id' => $optimizationId]
         || !in_array('Content-Type: application/json', $requestOptions[CURLOPT_HTTPHEADER], true)

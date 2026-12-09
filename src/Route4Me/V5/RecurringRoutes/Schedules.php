@@ -62,7 +62,7 @@ class Schedules extends Common
     public function getSchedule(string $scheduleId) : Schedule
     {
         return $this->toSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . $scheduleId,
+            'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . Route4Me::pathSegment($scheduleId),
             'method' => 'GET',
         ]));
     }
@@ -162,7 +162,7 @@ class Schedules extends Common
             'advance_interval', 'advance_schedule_interval_days', 'schedule', 'timezone'];
 
         return $this->toSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . $scheduleId,
+            'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . Route4Me::pathSegment($scheduleId),
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -184,7 +184,7 @@ class Schedules extends Common
     public function deleteSchedule(string $scheduleId, bool $withRoutes = false) : Schedule
     {
         return $this->toSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . $scheduleId,
+            'url' => Endpoint::RECURRING_ROUTES_SCHEDULES . '/' . Route4Me::pathSegment($scheduleId),
             'method' => 'DELETE',
             'query' => ['with_routes' => $withRoutes],
         ]));
@@ -227,7 +227,7 @@ class Schedules extends Common
     public function getRouteSchedule(string $route_id) : RouteSchedule
     {
         return $this->toRouteSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id,
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . Route4Me::pathSegment($route_id),
             'method' => 'GET',
         ]));
     }
@@ -320,7 +320,7 @@ class Schedules extends Common
         $allBodyFields = ['schedule_uid', 'member_id', 'vehicle_id'];
 
         return $this->toRouteSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id,
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . Route4Me::pathSegment($route_id),
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -339,7 +339,7 @@ class Schedules extends Common
     public function deleteRouteSchedules(string $route_id) : bool
     {
         $result = Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id,
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . Route4Me::pathSegment($route_id),
             'method' => 'DELETE',
         ]);
 
@@ -358,7 +358,7 @@ class Schedules extends Common
     public function deleteRouteSchedule(string $route_id) : RouteSchedule
     {
         return $this->toRouteSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id . '/items',
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . Route4Me::pathSegment($route_id) . '/items',
             'method' => 'DELETE',
         ]));
     }
@@ -389,7 +389,7 @@ class Schedules extends Common
             'advance_interval', 'advance_schedule_interval_days', 'schedule', 'timezone'];
 
         return $this->toRouteSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES_REPLACE . '/' . $route_id,
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES_REPLACE . '/' . Route4Me::pathSegment($route_id),
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
@@ -410,7 +410,7 @@ class Schedules extends Common
     public function getRouteSchedulePreview(string $route_id, string $start, string $end) : array
     {
         return Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . $route_id . '/preview',
+            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . Route4Me::pathSegment($route_id) . '/preview',
             'method' => 'GET',
             'query' => ['start' => $start, 'end' => $end],
         ]);
@@ -428,7 +428,7 @@ class Schedules extends Common
     public function isScheduledRouteCopy(string $route_id) : bool
     {
         $result = Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_SCHEDULED_ROUTES_IS_COPY . '/' . $route_id,
+            'url' => Endpoint::RECURRING_ROUTES_SCHEDULED_ROUTES_IS_COPY . '/' . Route4Me::pathSegment($route_id),
             'method' => 'GET',
         ]);
 
