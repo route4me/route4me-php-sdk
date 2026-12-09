@@ -67,14 +67,14 @@ function checkReportSettingsRequest($method, $userId, $body)
     }
     $request = $GLOBALS['requests'][0];
     $url = parse_url($request[CURLOPT_URL]);
-    parse_str($url['query'], $query);
+    parse_str($url['query'] ?? '', $query);
     $expectedQuery = $method === 'POST' ? [] : ['user_id' => (string)$userId];
-    $expectedQuery['api_key'] = 'offline-key &+';
     $actualMethod = isset($request[CURLOPT_POST]) ? 'POST' : ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET');
     if ($url['scheme'] !== 'https' || $url['host'] !== 'oa.route4me.com'
         || $url['path'] !== '/api/v1/report/settings/' || $query !== $expectedQuery
         || $actualMethod !== $method || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
     ) {
         throw new RuntimeException('Incorrect OA report settings request');
@@ -82,7 +82,7 @@ function checkReportSettingsRequest($method, $userId, $body)
     if ($body !== null && !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Missing report settings JSON content type');
     }
-    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid' || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Report settings request changed shared configuration');
     }
 }
@@ -91,7 +91,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 Route4Me::setBaseUrl('https://configured.invalid');
 $reportSettings = new ReportSettings();
 $userId = '0007 /?&+';
@@ -209,7 +209,7 @@ try {
 // Run each example command against the same in-process transport.
 $inputFile = tempnam(sys_get_temp_dir(), 'report-settings-offline-');
 $previousApiKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key');
 $exampleCases = [
     [['get', $userId], 'GET', $userId, null],
     [['delete', $userId], 'DELETE', $userId, null],
@@ -247,7 +247,8 @@ $responseCode = 200;
 $responseBody = '[]';
 $requests = [];
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-key+%26%2B') {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requests[0][CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Report settings requests changed a later request');
 }
 restore_error_handler();
