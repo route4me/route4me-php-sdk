@@ -48,7 +48,8 @@ $ids = ['first', 'second'];
 $rule = ['type' => 'certain_number_of_locations', 'duration' => 900, 'params' => [7, 7]];
 $expected = ['route_id' => $ids, 'breaks' => [$rule], 'replace_existing_breaks' => false];
 if (json_decode($result, true) !== ['status' => true] || $calls !== 1
-    || $options[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/route-breaks?api_key=offline'
+    || $options[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/route-breaks'
+    || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
     || empty($options[CURLOPT_POST]) || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)
     || json_decode($options[CURLOPT_POSTFIELDS], true) !== $expected
     || Route4Me::getBaseUrl() !== 'https://example.invalid'
