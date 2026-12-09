@@ -38,6 +38,9 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check V5 address book group requests
+        run: php tests/address-book-groups.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
