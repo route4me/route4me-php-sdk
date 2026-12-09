@@ -36,28 +36,30 @@ class TelematicsVendor extends Common
         return $vendors;
     }
 
+    /**
+     * Select a vendor ID between the inclusive indexes in the returned vendor list.
+     * @param int $offset First index to select from.
+     * @param int $limit Last index to select from.
+     * @return mixed Vendor ID or null if no vendor is available in the interval.
+     */
     public static function GetRandomVendorID($offset, $limit)
     {
         $allVendors = self::GetTelematicsVendors(null);
-        $vendorsNumber = sizeof($allVendors['vendors']);
-
-        if ($vendorsNumber < $limit) {
-            if ($vendorsNumber > $offset) {
-                $limit = $vendorsNumber;
-            } else {
-                if ($vendorsNumber == $offset) {
-                    return $allVendors['vendors'][$offset]->{'vendor_id'};
-                } else {
-                    echo 'The vendors numbers are less than offset';
-
-                    return null;
-                }
-            }
+        if (!is_array($allVendors) || !isset($allVendors['vendors']) || !is_array($allVendors['vendors'])) {
+            return null;
         }
 
-        $randNumber = rand($offset, $limit);
+        $vendors = array_values($allVendors['vendors']);
+        $offset = (int)$offset;
+        $limit = min((int)$limit, count($vendors) - 1);
+        if ($offset < 0 || $offset > $limit) {
+            return null;
+        }
 
-        return $allVendors['vendors'][$randNumber]['id'];
+        $vendors = array_slice($vendors, $offset, $limit - $offset + 1);
+        $vendor = $vendors[array_rand($vendors)];
+
+        return is_array($vendor) ? ($vendor['id'] ?? null) : null;
     }
 
     /*

@@ -123,13 +123,13 @@ class Vehicle extends Common
 
         $vehicles = $this->getVehicles($params);
 
-        if (is_null($vehicles) || !isset($vehicles['data']) || sizeof($vehicles['data']) < 1) {
+        if (!is_array($vehicles) || !isset($vehicles['data']) || !is_array($vehicles['data']) || $vehicles['data'] === []) {
             return null;
         }
 
-        $randomIndex = rand(0, sizeof($vehicles['data']) - 1);
+        $vehicle = $vehicles['data'][array_rand($vehicles['data'])];
 
-        return $vehicles['data'][$randomIndex]['vehicle_id'];
+        return is_array($vehicle) ? ($vehicle['vehicle_id'] ?? null) : null;
     }
 
     /**
