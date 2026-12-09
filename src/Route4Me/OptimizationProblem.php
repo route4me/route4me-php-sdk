@@ -153,6 +153,26 @@ class OptimizationProblem extends Common
         return self::fromArray($optimize);
     }
 
+    /**
+     * Predict the processing time for an optimization without creating it.
+     *
+     * @param OptimizationProblemParams $params Addresses, depots and route parameters.
+     * @return array The decoded prediction response, including time-prediction entries.
+     */
+    public static function predictOptimizationTime(OptimizationProblemParams $params)
+    {
+        return Route4Me::makeRequst([
+            'url' => Endpoint::OPTIMIZATION_TIME_PREDICTION,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => [
+                'addresses' => $params->getAddressesArray(),
+                'depots' => $params->getDepotsArray(),
+                'parameters' => $params->getParametersArray(),
+            ],
+        ]);
+    }
+
     public static function get($params)
     {
         $allQueryFields = ['state', 'limit', 'format', 'offset',
