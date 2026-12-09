@@ -38,6 +38,12 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check V5 customer list requests
+        run: php tests/customer-list.php
+
+      - name: Check V5 customer CRUD requests
+        run: php tests/customer-crud.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
