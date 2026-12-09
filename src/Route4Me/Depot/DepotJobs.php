@@ -20,6 +20,7 @@ class DepotJobs
     {
         return Route4Me::makeRequst([
             'baseUrl' => Endpoint::DEPOT_API . '/job/view/' . self::encodeId($jobId),
+            'include_api_key' => false,
         ]);
     }
 
@@ -62,6 +63,7 @@ class DepotJobs
         $fields['api_key'] = Route4Me::getApiKey();
         Route4Me::makeRequst([
             'baseUrl' => Endpoint::DEPOT_API . $path,
+            'include_api_key' => false,
             'method' => 'PUT',
             'multipart_put' => true,
             'body' => $fields,
