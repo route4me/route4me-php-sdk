@@ -38,6 +38,9 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check OA analysis and report downloads
+        run: php tests/oa-analysis.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
