@@ -111,13 +111,14 @@ foreach ($cases as [$method, $arguments, $path, $verb, $body, $query]) {
         }
         $options = $requests[0];
         $url = parse_url($options[CURLOPT_URL]);
-        parse_str($url['query'], $actualQuery);
-        $expectedQuery = $query + ['api_key' => 'offline-key'];
+        parse_str($url['query'] ?? '', $actualQuery);
+        $expectedQuery = $query;
         ksort($actualQuery);
         ksort($expectedQuery);
         $actualVerb = $options[CURLOPT_CUSTOMREQUEST] ?? (!empty($options[CURLOPT_POST]) ? 'POST' : 'GET');
         if ($url['scheme'] !== 'https' || $url['host'] !== 'wh.route4me.com'
             || $url['path'] !== '/modules/api/v5.0/notes' . $path || $actualQuery !== $expectedQuery
+            || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)
             || $actualVerb !== $verb || ($options[CURLOPT_POSTFIELDS] ?? null) !== ($body === null ? null : json_encode((object)$body))) {
             throw new RuntimeException('Incorrect Notes request for ' . $method);
         }
