@@ -57,12 +57,13 @@ function inspectAuditRequest($path, array $filters)
         || explode('?', $url, 2)[0] !== 'https://oa.route4me.com/api/v1/audit/members/' . $path
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
         || !empty($options[CURLOPT_POST]) || isset($options[CURLOPT_POSTFIELDS]) || isset($options[CURLOPT_CUSTOMREQUEST])
+        || !in_array('Authorization: Bearer offline-test-key', $options[CURLOPT_HTTPHEADER], true)
         || !in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Wrong audit GET request or changed global base URL');
     }
     $query = [];
-    parse_str(parse_url($url, PHP_URL_QUERY), $query);
-    $expected = array_merge($filters, ['api_key' => 'offline-test-key']);
+    parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
+    $expected = $filters;
     foreach ($expected as $key => $value) {
         $expected[$key] = (string)$value;
     }
@@ -99,8 +100,8 @@ $cases = [
         return $audit->getDetectedRoute('00042', '9007199254740993', $inputFilters);
     }, '00042/detected-routes/9007199254740993', $filters],
     [static function () use ($audit) {
-        return $audit->getDetectedRoute('member /?&', 'route/# ?');
-    }, 'member%20%2F%3F%26/detected-routes/route%2F%23%20%3F', []],
+        return $audit->getDetectedRoute('member +?&', 'route+# ?');
+    }, 'member%20%2B%3F%26/detected-routes/route%2B%23%20%3F', []],
     [static function () use ($audit) {
         return $audit->getDetectedRoutes(42, ['timestamp_from' => null, 'timestamp_to' => 0]);
     }, '42/detected-routes', ['timestamp_to' => 0]],
@@ -120,7 +121,7 @@ foreach ($cases as $case) {
     }
 }
 
-foreach (['', '.', '..', null, false, 1.5, [], new \stdClass()] as $invalidId) {
+foreach (['', '.', '..', 'member/other', null, false, 1.5, [], new \stdClass()] as $invalidId) {
     foreach ([
         static function () use ($audit, $invalidId) {
             return $audit->getDetectedRoutes($invalidId);

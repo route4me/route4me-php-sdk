@@ -50,7 +50,7 @@ class Audit
             throw new BadParam('An audit identifier must be a nonempty string or integer, not a dot path segment.');
         }
 
-        return rawurlencode((string)$identifier);
+        return Route4Me::pathSegment($identifier);
     }
 
     private static function request($url, array $params)
