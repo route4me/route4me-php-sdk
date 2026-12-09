@@ -57,7 +57,8 @@ foreach ([
     $status = $export ? 202 : 200;
     $response = $export ? '{"status":true}' : '[]';
     $result = Locations::$method($payload);
-    if ($options[CURLOPT_URL] !== $host . $path . '?api_key=offline'
+    if ($options[CURLOPT_URL] !== $host . $path
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || empty($options[CURLOPT_POST])
         || $options[CURLOPT_POSTFIELDS] !== json_encode($payload)
         || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)
