@@ -10,6 +10,7 @@ use RuntimeException;
 function curl_setopt_array($handle, $options)
 {
     $GLOBALS['fixtureUrl'] = $options[CURLOPT_URL];
+    $GLOBALS['fixtureHeaders'] = $options[CURLOPT_HTTPHEADER];
 
     return true;
 }
@@ -36,8 +37,9 @@ function verifyCacheRequest(int $client, array $projection, array $expected) : v
     Route4Me::setApiKey($marker);
     $GLOBALS['fixtureUrl'] = null;
     $response = Route4Me::makeRequst(['baseUrl' => $host, 'url' => '/fixture', 'query' => $projection]);
-    $expectedUrl = $host . '/fixture?' . http_build_query($expected + ['api_key' => $marker]);
+    $expectedUrl = $host . '/fixture' . ($expected ? '?' . http_build_query($expected) : '');
     if ($projection !== $expected || $GLOBALS['fixtureUrl'] !== $expectedUrl || $response !== ['ok' => true]
+        || !in_array('Authorization: Bearer ' . $marker, $GLOBALS['fixtureHeaders'], true)
         || Route4Me::getBaseUrl() !== 'https://default.invalid') {
         throw new RuntimeException('Request fields, host or response changed between clients');
     }
