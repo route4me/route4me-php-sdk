@@ -65,7 +65,8 @@ foreach ($cases as $response) {
     if ($vendors->getVendors() !== $response || $requestCount !== 1) {
         throw new RuntimeException('Vendor response envelope changed');
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::OA_VENDORS . '?api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::OA_VENDORS
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_POST])
         || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
         || isset($requestOptions[CURLOPT_POSTFIELDS])
