@@ -53,8 +53,8 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 Route4Me::setApiKey('offline-key');
 Route4Me::setBaseUrl('https://configured.invalid');
 $reviews = new DriverReviews();
-$ratingId = 'offline/review ?#';
-$path = '/offline%2Freview%20%3F%23';
+$ratingId = 'offline+review ?#';
+$path = '/offline%2Breview%20%3F%23';
 $payload = ['tracking_number' => 'offline-tracking', 'review' => 'An "escaped" review', 'rating' => 3.8];
 $settings = ['question' => 'An "escaped" question', 'logo_background_color' => '#000000'];
 $reviewResponse = ['data' => $payload + ['rating_id' => $ratingId, 'added_at' => '2024-01-01']];
@@ -62,7 +62,7 @@ $filters = ['rating' => 3, 'member_id' => 17, 'start' => '2024-01-01', 'end' => 
 $cases = [
     'default list' => ['getDriverReviews', [], '', 'GET', '', null, ['data' => [], 'simple_pagination' => [], 'total' => []]],
     'filtered list' => [
-        'getDriverReviews', [$filters + ['unrelated' => 'excluded']], '', 'GET', http_build_query($filters) . '&', null,
+        'getDriverReviews', [$filters + ['unrelated' => 'excluded']], '', 'GET', http_build_query($filters), null,
         ['data' => [$reviewResponse['data']], 'simple_pagination' => ['current_page' => 1, 'per_page' => 20], 'total' => [['type' => 3, 'quantity' => 1]]],
     ],
     'review by ID' => ['getDriverReview', [$ratingId], $path, 'GET', '', null, $reviewResponse],
@@ -70,7 +70,7 @@ $cases = [
     'patch' => ['updateDriverReview', [$ratingId, $payload + ['unrelated' => 'excluded']], $path, 'PATCH', '', json_encode($payload), $reviewResponse],
     'put' => ['replaceDriverReview', [$ratingId, $payload], $path, 'PUT', '', json_encode($payload), $reviewResponse],
     'empty patch object' => ['updateDriverReview', [$ratingId, []], $path, 'PATCH', '', '{}', $reviewResponse],
-    'tracking settings' => ['getDriverReviewSettings', ['offline tracking&value'], '/settings/get', 'GET', 'tracking_number=offline+tracking%26value&', null, ['data' => ['question' => 'Offline question']]],
+    'tracking settings' => ['getDriverReviewSettings', ['offline tracking&value'], '/settings/get', 'GET', 'tracking_number=offline+tracking%26value', null, ['data' => ['question' => 'Offline question']]],
     'member settings' => ['getDriverReviewSettingsByMember', [], '/settings/get-by-member', 'GET', '', null, ['data' => $settings]],
     'upload settings' => ['uploadDriverReviewSettings', [$settings + ['unrelated' => 'excluded']], '/settings/upload', 'POST', '', json_encode($settings), ['data' => $settings]],
     'empty settings object' => ['uploadDriverReviewSettings', [[]], '/settings/upload', 'POST', '', '{}', ['data' => []]],
@@ -84,7 +84,8 @@ foreach ($cases as $name => [$method, $arguments, $suffix, $httpMethod, $query, 
     if (call_user_func_array([$reviews, $method], $arguments) !== $response || $requestCount !== 1) {
         throw new RuntimeException('Driver review response changed for ' . $name);
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::DriverReview . $suffix . '?' . $query . 'api_key=offline-key') {
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::DriverReview . $suffix . ($query !== '' ? '?' . $query : '')
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Incorrect driver review endpoint or query for ' . $name);
     }
     if ($httpMethod === 'GET') {
@@ -132,7 +133,8 @@ foreach ($cases as $name => [$method, $arguments, $suffix, $httpMethod, $query, 
 $responseCode = 200;
 $responseBody = '[]';
 Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent?api_key=offline-key') {
+if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/subsequent'
+    || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Driver review request changed a subsequent request host');
 }
 

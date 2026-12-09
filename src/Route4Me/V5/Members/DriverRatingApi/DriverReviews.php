@@ -26,7 +26,7 @@ class DriverReviews
      */
     public function getDriverReview(string $ratingId)
     {
-        return $this->request('/' . rawurlencode($ratingId), 'GET');
+        return $this->request('/' . Route4Me::pathSegment($ratingId), 'GET');
     }
 
     /**
@@ -50,7 +50,7 @@ class DriverReviews
     {
         $body = Route4Me::generateRequestParameters(['tracking_number', 'review', 'rating'], $params);
 
-        return $this->request('/' . rawurlencode($ratingId), 'PATCH', [], $body);
+        return $this->request('/' . Route4Me::pathSegment($ratingId), 'PATCH', [], $body);
     }
 
     /**
@@ -62,7 +62,7 @@ class DriverReviews
     {
         $body = Route4Me::generateRequestParameters(['tracking_number', 'review', 'rating'], $params);
 
-        return $this->request('/' . rawurlencode($ratingId), 'PUT', [], $body);
+        return $this->request('/' . Route4Me::pathSegment($ratingId), 'PUT', [], $body);
     }
 
     /**
