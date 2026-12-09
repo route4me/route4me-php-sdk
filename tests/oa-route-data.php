@@ -44,7 +44,8 @@ foreach ([
     require __DIR__ . '/../examples/OA/route-data.php';
     $actual = json_decode(ob_get_clean(), true, 512, JSON_THROW_ON_ERROR);
     if ($actual !== $expected || $transfers !== $before + 1
-        || $options[CURLOPT_URL] !== 'https://oa.route4me.com/api/v1/route-data-proxy/' . $path . 'route%20%2F1?api_key=offline'
+        || $options[CURLOPT_URL] !== 'https://oa.route4me.com/api/v1/route-data-proxy/' . $path . 'route%20%2F1'
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || !in_array('Accept: application/json', $options[CURLOPT_HTTPHEADER], true)
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
     ) {
