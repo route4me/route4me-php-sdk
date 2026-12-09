@@ -39,7 +39,8 @@ function curl_exec($handle)
     if (($body['address_1'] ?? null) !== $address
         || ($body['cached_lat'] ?? null) !== '40'
         || ($body['cached_lng'] ?? null) !== '-73'
-        || ($options[CURLOPT_URL] ?? null) !== Endpoint::BASE_URL . Endpoint::ADDRESS_BOOK_V4 . '?api_key=offline-key'
+        || ($options[CURLOPT_URL] ?? null) !== Endpoint::BASE_URL . Endpoint::ADDRESS_BOOK_V4
+        || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)
         || ($options[CURLOPT_POST] ?? null) !== 1
     ) {
         throw new RuntimeException('An invalid row was submitted or location fields changed');
