@@ -107,7 +107,8 @@ foreach ($distanceRequests as $request) {
     ksort($query);
     if ($url['scheme'] !== 'https' || $url['host'] !== 'distance.invalid'
         || $url['path'] !== '/configured/api/distance.php' || isset($url['fragment'])
-        || $query !== ['api_key' => $key, 'end' => $end, 'start' => $start]
+        || $query !== ['end' => $end, 'start' => $start]
+        || !in_array('Authorization: Bearer ' . $key, $request[CURLOPT_HTTPHEADER], true)
         || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== 'GET'
         || !empty($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
     ) {

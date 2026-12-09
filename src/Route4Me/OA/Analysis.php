@@ -107,7 +107,7 @@ class Analysis
             throw new BadParam('An analysis identifier must be a nonempty string or integer, not a dot path segment.');
         }
 
-        return rawurlencode((string)$identifier);
+        return Route4Me::pathSegment($identifier);
     }
 
     private static function request($path, $params, array $fields, $download = false)
