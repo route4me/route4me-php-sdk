@@ -32,6 +32,16 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check GeoPoint autoloading
+        run: |
+          php tests/geopoint-autoload.php direct-include
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/geopoint-autoload.php
+          php tests/geopoint-autoload.php legacy-first
+          composer dump-autoload --classmap-authoritative --no-dev --no-plugins --no-scripts
+          php tests/geopoint-autoload.php
+          php tests/geopoint-autoload.php legacy-first
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
