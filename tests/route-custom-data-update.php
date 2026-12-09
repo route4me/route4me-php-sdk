@@ -65,12 +65,13 @@ function checkCustomDataUpdate($routeId, $body)
         throw new RuntimeException('Expected one custom-data update');
     }
     $request = $GLOBALS['requests'][0];
-    $url = 'https://wh.route4me.com/modules/api/v5.0/routes/' . rawurlencode($routeId) . '/custom-data?api_key=offline-key+%26%2B';
+    $url = 'https://wh.route4me.com/modules/api/v5.0/routes/' . rawurlencode($routeId) . '/custom-data';
     if ($request[CURLOPT_URL] !== $url || ($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT'
         || isset($request[CURLOPT_POST]) || $request[CURLOPT_POSTFIELDS] !== json_encode((object)$body)
         || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)
+        || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
-        || Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key &+') {
+        || Route4Me::getBaseUrl() !== 'https://configured.invalid/custom' || Route4Me::getApiKey() !== 'offline-key+abc') {
         throw new RuntimeException('Incorrect custom-data update or changed caller configuration');
     }
 }
@@ -79,7 +80,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 Route4Me::setBaseUrl('https://configured.invalid/custom');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key+abc');
 $routeId = '0123456789abcdef0123456789ABCDEF';
 $dictionary = ['reference' => 'Offline "value" &+', 'empty' => '', '0' => 'zero', 'clear' => null];
 $cases = [$dictionary, (object)$dictionary, ['clear' => null], [], (object)[]];
@@ -111,9 +112,9 @@ foreach ($cases as $customData) {
 $responseCode = 200;
 $responseBody = '{}';
 $requests = [];
-Route::updateRouteCustomData('route/with ?#&', $dictionary);
-checkCustomDataUpdate('route/with ?#&', $dictionary);
-$invalidCases = [['', []], [' ', []], ['.', []], ['..', []], [$routeId, null],
+Route::updateRouteCustomData('route-with ?#&', $dictionary);
+checkCustomDataUpdate('route-with ?#&', $dictionary);
+$invalidCases = [['', []], [' ', []], ['.', []], ['..', []], ['route/with', []], [$routeId, null],
     [$routeId, false], [$routeId, 'invalid'], [$routeId, ['nested' => []]], [$routeId, ['number' => 0]], [$routeId, ['flag' => false]]];
 foreach ($invalidCases as [$invalidId, $invalidBody]) {
     $requests = [];
@@ -129,7 +130,7 @@ foreach ($invalidCases as [$invalidId, $invalidBody]) {
 }
 $inputFile = tempnam(sys_get_temp_dir(), 'custom-data-offline-');
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key+abc');
 
 try {
     file_put_contents($inputFile, json_encode((object)$dictionary));
@@ -157,7 +158,9 @@ try {
 }
 $requests = [];
 Route4Me::makeRequst(['url' => '/legacy']);
-if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy?api_key=offline-key+%26%2B') {
+if ($requests[0][CURLOPT_URL] !== 'https://configured.invalid/custom/legacy'
+    || !in_array('Authorization: Bearer offline-key+abc', $requests[0][CURLOPT_HTTPHEADER], true)
+) {
     throw new RuntimeException('Custom-data update changed a subsequent legacy request');
 }
 restore_error_handler();

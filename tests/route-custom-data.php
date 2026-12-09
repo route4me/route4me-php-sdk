@@ -4,6 +4,7 @@ namespace Route4Me;
 
 use ErrorException;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\V5\Routes\AddonRoutesApi\Route;
 use RuntimeException;
 
@@ -51,8 +52,9 @@ function curl_getinfo($handle, $option)
 function inspectCustomDataRequest($path, $body)
 {
     $options = $GLOBALS['requestOptions'];
-    $expectedUrl = 'https://wh.route4me.com/modules/api/v5.0/routes/' . $path . '?api_key=offline-test-key';
+    $expectedUrl = 'https://wh.route4me.com/modules/api/v5.0/routes/' . $path;
     if ($GLOBALS['requestCount'] !== 1 || ($options[CURLOPT_URL] ?? null) !== $expectedUrl
+        || !in_array('Authorization: Bearer offline-test-key', $options[CURLOPT_HTTPHEADER], true)
         || Route4Me::getBaseUrl() !== 'https://example.invalid') {
         throw new RuntimeException('Wrong request URL, count or shared base URL');
     }
@@ -123,8 +125,19 @@ $requestCount = 0;
 $requestOptions = [];
 $responseCode = 200;
 $responseBody = '{}';
-Route::getRouteCustomData('route/with ?#&');
-inspectCustomDataRequest('route%2Fwith%20%3F%23%26/custom-data', null);
+Route::getRouteCustomData('route-with ?#&');
+inspectCustomDataRequest('route-with%20%3F%23%26/custom-data', null);
+
+$requestCount = 0;
+
+try {
+    Route::getRouteCustomData('route/with');
+    throw new RuntimeException('Invalid route path was accepted');
+} catch (BadParam $error) {
+    if ($requestCount !== 0) {
+        throw new RuntimeException('Invalid route path reached the transport');
+    }
+}
 
 // An empty bulk list remains a JSON list for the API to validate.
 $requestCount = 0;

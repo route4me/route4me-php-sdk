@@ -201,12 +201,13 @@ class Route extends DataObjectBase
      * @param string $routeId Route identifier.
      * @return mixed Decoded custom data response.
      * @throws ApiError
+     * @throws BadParam
      */
     public static function getRouteCustomData(string $routeId)
     {
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => str_replace('{route_id}', rawurlencode($routeId), Endpoint::RouteCustomData),
+            'url' => str_replace('{route_id}', Route4Me::pathSegment($routeId), Endpoint::RouteCustomData),
             'method' => 'GET',
         ]);
     }
@@ -235,7 +236,7 @@ class Route extends DataObjectBase
 
         return Route4Me::makeRequst([
             'baseUrl' => '',
-            'url' => str_replace('{route_id}', rawurlencode($routeId), Endpoint::RouteCustomData),
+            'url' => str_replace('{route_id}', Route4Me::pathSegment($routeId), Endpoint::RouteCustomData),
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => (object)$customData,
