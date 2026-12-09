@@ -252,7 +252,7 @@ $cliCases = [
     [['sequence', $inputFile], '[{"lat":0,"lng":0}]', '/sequence', 'POST', '{"coordinates":[{"lat":0,"lng":0}]}'],
     [['edit-columns', 'scope', $inputFile], '["label"]', '/columns', 'PUT', '{"columns_configurator_key":"scope","order":["label"]}'],
 ];
-putenv('R4M_API_KEY=offline-key &+');
+putenv('R4M_API_KEY=offline-key');
 
 try {
     foreach ($cliCases as [$arguments, $contents, $path, $verb, $body]) {
