@@ -68,7 +68,8 @@ foreach ([[], $listing] as $response) {
     if ($noteTypes->getAllCustomNoteTypes() !== $response || $requestCount !== 1) {
         throw new RuntimeException('Custom note type listing changed');
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::CUSTOM_NOTE_TYPE . '?api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::CUSTOM_NOTE_TYPE
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_POST])
         || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
         || isset($requestOptions[CURLOPT_POSTFIELDS])
@@ -90,7 +91,8 @@ foreach ($cases as $params) {
     if ($noteTypes->createCustomNoteType($input) !== $params || $requestCount !== 1) {
         throw new RuntimeException('Custom note type creation response changed');
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::CUSTOM_NOTE_TYPE . '?api_key=offline-key'
+    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::CUSTOM_NOTE_TYPE
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || ($requestOptions[CURLOPT_POST] ?? null) !== 1
         || ($requestOptions[CURLOPT_POSTFIELDS] ?? null) !== json_encode($params)
         || !in_array('Content-Type: application/json', $requestOptions[CURLOPT_HTTPHEADER], true)
@@ -109,7 +111,8 @@ $responseCode = 200;
 $responseBody = json_encode($listing);
 foreach ([new AddressNote(), new V5AddressNote()] as $legacyNotes) {
     $legacyNotes->getAllCustomNoteTypes();
-    if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/api.v4/note_custom_types.php?api_key=offline-key') {
+    if ($requestOptions[CURLOPT_URL] !== 'https://configured.invalid/api.v4/note_custom_types.php'
+        || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)) {
         throw new RuntimeException('Existing note listing endpoint changed');
     }
 }
