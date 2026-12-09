@@ -2,11 +2,14 @@
 
 namespace Route4Me;
 
+use WeakReference;
+
 class CurlHttpClient
 {
     public $ch;
     public $debug = false;
     public $error_msg;
+    private $interfaceBindings = [];
 
     public function __construct($debug = false)
     {
@@ -91,19 +94,15 @@ class CurlHttpClient
      */
     public function sendPostData($url, $postdata, $ip = null, $timeout = 10)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         //set various curl options first
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
         // return into a variable rather than displaying it
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -140,6 +139,10 @@ class CurlHttpClient
      */
     public function fetchUrl($url, $ip = null, $timeout = 5)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
 
@@ -147,15 +150,6 @@ class CurlHttpClient
         curl_setopt($this->ch, CURLOPT_HTTPGET, true);
         // return into a variable rather than displaying it
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -188,20 +182,16 @@ class CurlHttpClient
      */
     public function fetchIntoFile($url, $fp, $ip = null, $timeout = 5)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
         //set method to get
         curl_setopt($this->ch, CURLOPT_HTTPGET, true);
         // store data into file rather than displaying it
         curl_setopt($this->ch, CURLOPT_FILE, $fp);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -236,20 +226,15 @@ class CurlHttpClient
      */
     public function sendMultipartPostData($url, $postdata, $file_field_array = [], $ip = null, $timeout = 30)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         //set various curl options first
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
         // return into a variable rather than displaying it
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -308,6 +293,54 @@ class CurlHttpClient
         } else {
             return $result;
         }
+    }
+
+    /**
+     * Change only bindings set by this client, without owning public handles.
+     */
+    private function setRequestInterface($ip)
+    {
+        $handleKey = is_object($this->ch) ? spl_object_id($this->ch) : (int)$this->ch;
+        $binding = $this->interfaceBindings[$handleKey] ?? null;
+        if ($binding instanceof WeakReference && $binding->get() !== $this->ch) {
+            unset($this->interfaceBindings[$handleKey]);
+        }
+        if (!$ip && !isset($this->interfaceBindings[$handleKey])) {
+            return true;
+        }
+        if ($ip && $this->debug) {
+            echo "Binding to ip $ip\n";
+        }
+        if (!curl_setopt($this->ch, CURLOPT_INTERFACE, $ip ?: '')) {
+            if ($this->debug) {
+                echo "Error Occured in Curl\n";
+                echo $this->getErrorMsg();
+            }
+
+            return false;
+        }
+        if ($ip) {
+            if (!isset($this->interfaceBindings[$handleKey])) {
+                // Prune only when recording another bound handle, never on the
+                // ordinary unbound path or repeated calls on the same handle.
+                if ($this->interfaceBindings !== []) {
+                    $resources = is_resource($this->ch) ? get_resources('curl') : [];
+                    foreach ($this->interfaceBindings as $key => $previousBinding) {
+                        if (($previousBinding instanceof WeakReference && $previousBinding->get() === null)
+                            || (is_int($previousBinding) && !isset($resources[$previousBinding]))) {
+                            unset($this->interfaceBindings[$key]);
+                        }
+                    }
+                }
+                $this->interfaceBindings[$handleKey] = is_object($this->ch)
+                    ? WeakReference::create($this->ch)
+                    : (int)$this->ch;
+            }
+        } else {
+            unset($this->interfaceBindings[$handleKey]);
+        }
+
+        return true;
     }
 
     /**
@@ -376,6 +409,7 @@ class CurlHttpClient
         //close curl session and free up resources
         if (PHP_VERSION_ID < 80000) {
             curl_close($this->ch);
+            unset($this->interfaceBindings[(int)$this->ch]);
         }
         $this->ch = null;
     }
