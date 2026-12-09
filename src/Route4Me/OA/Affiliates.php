@@ -9,6 +9,30 @@ use Route4Me\Route4Me;
 class Affiliates
 {
     /**
+     * @param array|object $params password, last_name, phone_number, email,
+     *     first_name, company_name and website.
+     */
+    public function createAffiliate($params)
+    {
+        $fields = ['password', 'last_name', 'phone_number', 'email', 'first_name', 'company_name', 'website'];
+        $body = (object)Route4Me::generateRequestParameters($fields, $params);
+
+        return $this->request('', 'POST', [], $body, false);
+    }
+
+    /**
+     * Set the explicit active state using the published PATCH operation.
+     */
+    public function setAffiliateActive($affiliateId, $active)
+    {
+        if (!is_bool($active)) {
+            throw new BadParam('The affiliate active state must be a boolean.');
+        }
+
+        return $this->request($this->affiliatePath($affiliateId), 'PATCH', [], ['is_active' => $active], false);
+    }
+
+    /**
      * List OA user affiliates with the optional published limit parameter.
      * @param array|object|null $params Optional limit query parameter.
      * @return mixed Complete decoded response, including data.
@@ -68,12 +92,13 @@ class Affiliates
         return '/' . Route4Me::pathSegment($affiliateId);
     }
 
-    private function request($path, $method, array $query = [], $body = null)
+    private function request($path, $method, array $query = [], $body = null, $followRedirects = true)
     {
         $options = [
             'baseUrl' => '',
             'url' => Endpoint::OA_AFFILIATES . $path,
             'method' => $method,
+            'follow_redirects' => $followRedirects,
             'query' => $query,
             'HTTPHEADERS' => ['Accept: application/json'],
         ];

@@ -11,6 +11,77 @@ use Route4Me\Route4Me;
  */
 class Participants
 {
+    /**
+     * @param array|object $params affiliate_user_id, phone_number,
+     *     origin_r4m_member_id, website, last_name, email, company_name,
+     *     first_name and password.
+     */
+    public function createParticipant($params)
+    {
+        $fields = ['affiliate_user_id', 'phone_number', 'origin_r4m_member_id', 'website', 'last_name', 'email', 'company_name', 'first_name', 'password'];
+        $body = (object)Route4Me::generateRequestParameters($fields, $params);
+
+        return $this->request(Endpoint::OA_PARTICIPANTS, 'POST', [], $body, false);
+    }
+
+    public function setParticipantActive($participantId, $active)
+    {
+        if (!is_bool($active)) {
+            throw new BadParam('The participant active state must be a boolean.');
+        }
+
+        return $this->request($this->participantUrl($participantId), 'PATCH', [], ['is_active' => $active], false);
+    }
+
+    /**
+     * @param array|object $params participant_user_id, name, vendor_id,
+     *     validate_remote_credentials, api_key and vehicle_position_refresh_rate.
+     *     The body api_key is the connection credential, not the account query key.
+     */
+    public function createTelematicsConnection($participantId, $params)
+    {
+        $fields = ['participant_user_id', 'name', 'vendor_id', 'validate_remote_credentials', 'api_key', 'vehicle_position_refresh_rate'];
+        $body = (object)Route4Me::generateRequestParameters($fields, $params);
+
+        return $this->request($this->participantUrl($participantId) . '/telematics-connection', 'POST', [], $body, false);
+    }
+
+    public function deleteTelematicsConnection($participantId, $connectionId)
+    {
+        return $this->request($this->connectionUrl($participantId, $connectionId), 'DELETE', [], null, false);
+    }
+
+    /**
+     * Read a participant table page; this does not import participants.
+     * @param array|object $params Multipart start, length and draw fields.
+     */
+    public function drawParticipants($params)
+    {
+        return $this->draw(Endpoint::OA_PARTICIPANTS . '/plain', $params);
+    }
+
+    /**
+     * Read a telematics connection table page.
+     * @param array|object $params Multipart start, length and draw fields.
+     */
+    public function drawTelematicsConnections($params)
+    {
+        return $this->draw(Endpoint::OA_USER_TELEMATICS_CONNECTIONS, $params);
+    }
+
+    private function draw($url, $params)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => $url,
+            'method' => 'POST',
+            'follow_redirects' => false,
+            'HTTPHEADERS' => ['Accept: application/json'],
+            'HTTPHEADER' => 'Content-Type: multipart/form-data',
+            'body' => Route4Me::generateRequestParameters(['start', 'length', 'draw'], $params),
+        ]);
+    }
+
     public function getParticipants()
     {
         return $this->request(Endpoint::OA_PARTICIPANTS . '/plain', 'GET');
@@ -93,17 +164,20 @@ class Participants
         return $this->participantUrl($participantId) . '/telematics-connection/' . $this->segment($connectionId);
     }
 
-    private function request($url, $method, array $query = [], $body = null)
+    private function request($url, $method, array $query = [], $body = null, $followRedirects = true)
     {
         $options = [
             'baseUrl' => '',
             'url' => $url,
             'method' => $method,
+            'follow_redirects' => $followRedirects,
             'query' => $query,
             'HTTPHEADERS' => ['Accept: application/json'],
         ];
-        if ($body !== null) {
+        if ($body !== null || $method === 'DELETE') {
             $options['HTTPHEADER'] = 'Content-Type: application/json';
+        }
+        if ($body !== null) {
             $options['body'] = $body;
         }
 

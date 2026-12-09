@@ -49,6 +49,7 @@ jobs:
           php tests/team-files.php
           php tests/account-geofence.php
           php tests/oa-login.php
+          php tests/oa-user-mutations.php
 
       - name: Check OA logout and cookie isolation offline
         run: |

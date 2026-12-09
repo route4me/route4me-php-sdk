@@ -27,6 +27,26 @@ JSON input files contain an object with the desired fields. Keep passwords in pr
 
 Use JSON booleans for `is_active`, numbers for `origin_r4m_member_id` and `vendor_id`, and strings for the other fields. Unknown and null fields are omitted by the SDK's parameter helper. Connection renaming sends only `name`. Affiliate listing supports `limit`; the connections list supports `limit` and `offset`.
 
+## Creation, active state and table pages
+
+`UserMutations.php` provides explicit commands for the complementary operations. Run `php examples/OA/UserMutations.php` with the resource and action shown in that file. Creating users or connections, setting an active state, deleting a connection and creating an API key change account data; supply the intended IDs and JSON files explicitly. No target is selected automatically.
+
+The new methods are `Affiliates::createAffiliate/setAffiliateActive`, `Admins::createAdmin/setAdminActive`, `Participants::createParticipant/setParticipantActive/createTelematicsConnection/deleteTelematicsConnection/drawParticipants/drawTelematicsConnections`, and `UserVendors::createVendor/setVendorActive`. Each state method takes a boolean; the CLI requires the literal `true` or `false`. The published files named "deactivate" contain `is_active: true`, so the SDK makes the chosen state explicit. Affiliate creation uses the corrected `/user/affiliates` endpoint; administrator creation uses `/user/admins`.
+
+| Create operation | JSON fields |
+| --- | --- |
+| Affiliate | `password`, `last_name`, `phone_number`, `email`, `first_name`, `company_name`, `website` |
+| Administrator | `company_name`, `first_name`, `password`, `last_name`, `website`, `email`, `phone_number` |
+| Participant | `affiliate_user_id`, `phone_number`, `origin_r4m_member_id`, `website`, `last_name`, `email`, `company_name`, `first_name`, `password` |
+| Participant connection | `participant_user_id`, `name`, `vendor_id`, `validate_remote_credentials`, `api_key`, `vehicle_position_refresh_rate` |
+| User vendor | `password`, `email`, `vendor_id`, `phone_number`, `last_name`, `website`, `company_name`, `first_name` |
+
+The connection's body `api_key` is a connection credential. The configured account API key remains in the query. `participant_user_id` in its JSON body is passed explicitly, independently of the path argument. Keep credentials in the input file and do not print returned account data.
+
+The draw methods read table pages using multipart `start`, `length` and `draw` fields; they do not import records. Returned `data`, `recordsTotal`, `recordsFiltered` and `draw` are preserved.
+
+`ApiKeys` requires an explicit OA authentication token in its constructor. `getApiKeys($params)` supports `offset` and `limit`; `createApiKey($userId)` requires an explicit user ID. These requests send only the documented `x-auth-token` authentication header, without appending the configured account key. The example reads `R4M_OA_AUTH_TOKEN` for its `keys` commands. New operations do not follow redirects, and existing method behavior remains unchanged. All examples print only completion, so consume `$result` in your application to use returned records or keys.
+
 ## Logout
 
 Run `php examples/OA/Logout.php`. To identify an existing OA session, set `R4M_OA_SESSION_COOKIE` to its Cookie header value in the environment. An absent or empty value omits the header. The example prints only request completion.

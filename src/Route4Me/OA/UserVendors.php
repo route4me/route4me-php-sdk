@@ -11,6 +11,27 @@ use Route4Me\Route4Me;
  */
 class UserVendors
 {
+    /**
+     * @param array|object $params password, email, vendor_id, phone_number,
+     *     last_name, website, company_name and first_name.
+     */
+    public function createVendor($params)
+    {
+        $fields = ['password', 'email', 'vendor_id', 'phone_number', 'last_name', 'website', 'company_name', 'first_name'];
+        $body = (object)Route4Me::generateRequestParameters($fields, $params);
+
+        return $this->request('', 'POST', $body, false);
+    }
+
+    public function setVendorActive($vendorUserId, $active)
+    {
+        if (!is_bool($active)) {
+            throw new BadParam('The vendor active state must be a boolean.');
+        }
+
+        return $this->request($this->vendorPath($vendorUserId), 'PATCH', ['is_active' => $active], false);
+    }
+
     public function getVendors()
     {
         return $this->request('', 'GET');
@@ -48,12 +69,13 @@ class UserVendors
         return '/' . Route4Me::pathSegment($id);
     }
 
-    private function request($path, $method, $body = null)
+    private function request($path, $method, $body = null, $followRedirects = true)
     {
         $options = [
             'baseUrl' => '',
             'url' => Endpoint::OA_USER_VENDORS . $path,
             'method' => $method,
+            'follow_redirects' => $followRedirects,
             'HTTPHEADERS' => ['Accept: application/json'],
         ];
         if ($body !== null) {
