@@ -52,7 +52,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 
 Route4Me::setApiKey('offline-key');
 $expectedUrl = 'https://offline.invalid' . Endpoint::ADDRESS_V4
-    . '?route_id=offline-route&route_destination_id=123&api_key=offline-key';
+    . '?route_id=offline-route&route_destination_id=123';
 $cases = [
     'true flag' => ['{"deleted":true}', true],
     'false flag' => ['{"deleted":false}', false],
@@ -89,6 +89,7 @@ foreach ([Address::class, AddressV5::class] as $addressClass) {
         if (($requestOptions[CURLOPT_URL] ?? null) !== $expectedUrl
             || ($requestOptions[CURLOPT_CUSTOMREQUEST] ?? null) !== 'DELETE'
             || isset($requestOptions[CURLOPT_POSTFIELDS])
+            || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER] ?? [], true)
         ) {
             throw new RuntimeException('Deletion request changed for ' . $addressClass . ': ' . $name);
         }
