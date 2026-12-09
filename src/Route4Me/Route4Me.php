@@ -67,6 +67,8 @@ class Route4Me
      *   string api_key                    - API key to access to route4me server.
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
+     *   bool   multipart_put              - Send PUT body fields as multipart form data.
+     *   bool   include_api_key            - Include the configured account key (default true).
      *   string HTTPHEADER                 - Content type of body e.g.
      *                                       'Content-Type: application/json'
      *                                       'Content-Type: multipart/form-data'
@@ -105,13 +107,14 @@ class Route4Me
         // setBaseUrl() callers are unaffected. Prevents one call's host from leaking
         // into a later unrelated request.
         $baseUrl = $options['baseUrl'] ?? self::getBaseUrl();
+        $includeApiKey = ($options['include_api_key'] ?? true) !== false;
 
         // The street data service keeps the API key in the query string, as before.
         $keyInQuery = parse_url((string)$baseUrl, PHP_URL_HOST) === parse_url(Endpoint::STREET_DATA, PHP_URL_HOST);
 
-        $apiKey = (string)self::getApiKey();
+        $apiKey = $includeApiKey ? (string)self::getApiKey() : '';
 
-        if ($keyInQuery) {
+        if ($keyInQuery && $includeApiKey) {
             $query = array_merge($query, ['api_key' => self::getApiKey()]);
         } else {
             // Everywhere else the API key travels only in the Authorization header,
@@ -222,7 +225,8 @@ class Route4Me
 
             if (is_numeric(array_search($method, ['DELETE', 'PUT']))) {
                 if (isset($body)) {
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+                    $multipart = $method === 'PUT' && ($options['multipart_put'] ?? false) === true;
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, $multipart ? $body : json_encode($body));
                 }
             }
         }
