@@ -18,6 +18,7 @@ function curl_exec($handle)
     $options = $GLOBALS['options'];
     $expected = array_shift($requests);
     if (!$expected || $options[CURLOPT_URL] !== Endpoint::POD_WORKFLOW . '?' . http_build_query($expected[0])
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || isset($options[CURLOPT_CUSTOMREQUEST]) || isset($options[CURLOPT_POST]) || isset($options[CURLOPT_POSTFIELDS])
     ) {
         throw new RuntimeException('Unexpected workflow listing request');
@@ -33,11 +34,11 @@ function curl_getinfo($handle, $option)
 
 putenv('ROUTE4ME_API_KEY=offline');
 $requests = [
-    [['per_page' => 50, 'api_key' => 'offline'], [
+    [['per_page' => 50], [
         'data' => [['workflow_guid' => 'w1', 'title' => 'First']],
         'next_page_cursor' => 'a+b/c',
     ]],
-    [['per_page' => 50, 'cursor' => 'a+b/c', 'api_key' => 'offline'], [
+    [['per_page' => 50, 'cursor' => 'a+b/c'], [
         'data' => [['workflow_guid' => 'w2', 'title' => 'Second']],
         'next_page_cursor' => null,
     ]],
