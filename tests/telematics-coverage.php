@@ -67,9 +67,10 @@ function checkTelematicsRequest($url, $method, array $query, $body, $expectedBas
         throw new RuntimeException('Expected exactly one telematics request');
     }
     $request = $GLOBALS['requests'][0];
-    $query['api_key'] = 'offline-key &+';
+    $expectedUrl = $url . ($query === [] ? '' : '?' . http_build_query($query));
     $actualMethod = isset($request[CURLOPT_POST]) ? 'POST' : ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET');
-    if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($query)
+    if ($request[CURLOPT_URL] !== $expectedUrl
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
         || $actualMethod !== $method || ($request[CURLOPT_POSTFIELDS] ?? null) !== $body
         || isset($request[CURLOPT_CUSTOMREQUEST])
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
@@ -80,7 +81,7 @@ function checkTelematicsRequest($url, $method, array $query, $body, $expectedBas
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true))) {
         throw new RuntimeException('Missing vehicle synchronization JSON headers');
     }
-    if (Route4Me::getBaseUrl() !== $expectedBaseUrl || Route4Me::getApiKey() !== 'offline-key &+') {
+    if (Route4Me::getBaseUrl() !== $expectedBaseUrl || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Telematics method changed caller configuration');
     }
 }
@@ -92,7 +93,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 $vehicle = new Vehicle();
 // The existing constructor's global host reset is handled separately by #160.
 Route4Me::setBaseUrl('https://configured.invalid');
-Route4Me::setApiKey('offline-key &+');
+Route4Me::setApiKey('offline-key');
 $apiToken = 'offline token &+?#';
 $vendorUrl = 'https://api.route4me.com/api.v4/telematics/vendors.php';
 $syncUrl = 'https://wh.route4me.com/modules/api/v5.0/vehicles/sync/pending';
@@ -174,7 +175,7 @@ checkTelematicsRequest('https://telematics.route4me.com/api/vendors.php', 'GET',
 // Exercise both CLI files with synthetic environment values and vehicle data.
 $previousKey = getenv('ROUTE4ME_API_KEY');
 $previousToken = getenv('ROUTE4ME_TELEMATICS_API_TOKEN');
-putenv('ROUTE4ME_API_KEY=offline-key &+');
+putenv('ROUTE4ME_API_KEY=offline-key');
 putenv('ROUTE4ME_TELEMATICS_API_TOKEN=' . $apiToken);
 $inputFile = tempnam(sys_get_temp_dir(), 'telematics-offline-');
 $examples = [
