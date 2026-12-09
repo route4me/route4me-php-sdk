@@ -42,17 +42,18 @@ $addresses = [['id' => 'example', 'lat' => 0, 'lng' => -1.5]];
 $calls = 0;
 $code = 200;
 foreach ([
-    ['getTerritories', [], '/territories?addresses=true&', null, '{"results":[]}'],
-    ['getTerritories', [false], '/territories?addresses=false&', null, '{"results":[]}'],
-    ['createJob', [$addresses], '/automatic-territories?', ['addresses' => $addresses, 'mode' => 0, 'params' => []], '{"job_id":"fixture"}'],
-    ['createJob', [$addresses, 1, ['example']], '/automatic-territories?', ['addresses' => $addresses, 'mode' => 1, 'params' => ['example']], '{"job_id":"fixture"}'],
-    ['getJobStatus', ['job /1'], '/automatic-territories/job-tracker/status/job%20%2F1?', null, '{"status":"pending"}'],
-    ['getJobResult', ['job /1'], '/automatic-territories/job-tracker/result/job%20%2F1?', null, '{"result":[]}'],
+    ['getTerritories', [], '/territories?addresses=true', null, '{"results":[]}'],
+    ['getTerritories', [false], '/territories?addresses=false', null, '{"results":[]}'],
+    ['createJob', [$addresses], '/automatic-territories', ['addresses' => $addresses, 'mode' => 0, 'params' => []], '{"job_id":"fixture"}'],
+    ['createJob', [$addresses, 1, ['example']], '/automatic-territories', ['addresses' => $addresses, 'mode' => 1, 'params' => ['example']], '{"job_id":"fixture"}'],
+    ['getJobStatus', ['job /1'], '/automatic-territories/job-tracker/status/job%20%2F1', null, '{"status":"pending"}'],
+    ['getJobResult', ['job /1'], '/automatic-territories/job-tracker/result/job%20%2F1', null, '{"result":[]}'],
 ] as [$method, $args, $path, $body, $response]) {
     $before = $calls;
     $result = Territories::$method(...$args);
     $actualBody = isset($options[CURLOPT_POSTFIELDS]) ? json_decode($options[CURLOPT_POSTFIELDS], true) : null;
-    if ($calls !== $before + 1 || $options[CURLOPT_URL] !== $base . $path . 'api_key=offline'
+    if ($calls !== $before + 1 || $options[CURLOPT_URL] !== $base . $path
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || $result !== json_decode($response, true) || $actualBody !== $body
         || ($body !== null && (empty($options[CURLOPT_POST]) || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)))
         || Route4Me::getBaseUrl() !== 'https://example.invalid'
