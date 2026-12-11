@@ -36,6 +36,8 @@ class Endpoint
 
     const GEOCODER = '/api/geocoder.php';
 
+    const AUTOCOMPLETE = '/autocomplete.php';
+
     const JSON_GEOCODE = '/actions/upload/json-geocode.php';
 
     const STREET_DATA = 'https://rapid.route4me.com/street_data/';

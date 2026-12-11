@@ -41,6 +41,9 @@ jobs:
       - name: Check existing geocoding and street-data requests
         run: php tests/geocoding-coverage.php
 
+      - name: Check address autocomplete requests offline
+        run: php tests/address-autocomplete.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest
