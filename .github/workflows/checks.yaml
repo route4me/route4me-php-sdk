@@ -35,6 +35,9 @@ jobs:
       - name: Check telematics vendor info and pending sync offline
         run: php tests/telematics-coverage.php
 
+      - name: Check V5 account connection listing offline
+        run: php tests/telematics-account-connections.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 

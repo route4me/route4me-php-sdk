@@ -90,6 +90,8 @@ class Endpoint
 
     // <editor-fold defaultstate="collapsed" desc="Telematicx Platform">
 
+    const TELEMATICS_ACCOUNT_CONNECTIONS = self::MAIN_HOST . '/telematics/connections';
+
     const STAGING_HOST = 'https://virtserver.swaggerhub.com/Route4Me/telematics-gateway/1.0.0';
 
     const TELEMATICS_CONNECTION = self::STAGING_HOST . '/connections';
