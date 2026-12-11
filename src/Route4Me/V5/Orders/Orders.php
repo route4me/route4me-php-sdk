@@ -2,6 +2,7 @@
 
 namespace Route4Me\V5\Orders;
 
+use InvalidArgumentException;
 use Route4Me\Common;
 use Route4Me\Exception\ApiError;
 use Route4Me\Route4Me;
@@ -572,6 +573,36 @@ class Orders extends Common
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => $body,
         ]);
+    }
+
+    /**
+     * Assign an optimization profile to an existing order group.
+     *
+     * @param string $optimizationProfileId Optimization profile identifier.
+     * @param string $groupId Order group identifier.
+     * @return mixed The decoded JSON response, or unchanged bytes for non-JSON responses.
+     */
+    public function assignOptimizationProfile($optimizationProfileId, $groupId)
+    {
+        if (!is_string($optimizationProfileId) || $optimizationProfileId === ''
+            || !is_string($groupId) || $groupId === '') {
+            throw new InvalidArgumentException('Optimization profile and order group IDs must be nonempty strings.');
+        }
+
+        $response = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_GROUP_ASSIGN_PROFILE,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => [
+                'group_id' => $groupId,
+                'optimization_profile_id' => $optimizationProfileId,
+            ],
+            'return_raw' => true,
+        ]);
+        $decoded = json_decode($response, true);
+
+        return json_last_error() === JSON_ERROR_NONE ? $decoded : $response;
     }
 
     private function toResponseOrder($result) : ResponseOrder

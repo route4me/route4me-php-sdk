@@ -3,11 +3,13 @@
 namespace Route4Me;
 
 use ErrorException;
+use InvalidArgumentException;
 use Route4Me\Exception\ApiError;
 use Route4Me\V5\Orders\CustomField;
 use Route4Me\V5\Orders\CustomFields;
 use Route4Me\V5\Orders\Orders;
 use RuntimeException;
+use stdClass;
 
 spl_autoload_register(static function ($class) {
     $path = __DIR__ . '/../src/' . str_replace('\\', '/', $class) . '.php';
@@ -39,8 +41,9 @@ function curl_setopt($handle, $option, $value)
 function curl_exec($handle)
 {
     $GLOBALS['capturedRequest'] = $handle->options;
+    ++$GLOBALS['requestCount'];
 
-    return json_encode($GLOBALS['response']);
+    return array_key_exists('responseBytes', $GLOBALS) ? $GLOBALS['responseBytes'] : json_encode($GLOBALS['response']);
 }
 
 function curl_getinfo($handle, $option)
@@ -54,7 +57,7 @@ function curl_getinfo($handle, $option)
 
 function curl_error($handle)
 {
-    return '';
+    return $GLOBALS['curlError'] ?? '';
 }
 
 function curl_close($handle)
@@ -112,6 +115,7 @@ $customFields = new CustomFields();
 Route4Me::setBaseUrl('https://offline.invalid/custom');
 Route4Me::setApiKey('offline-key');
 $GLOBALS['responseCode'] = 200;
+$GLOBALS['requestCount'] = 0;
 $filter = [
     'query' => '', 'display' => 'all', 'scheduled_for_YYMMDD' => ['2026-01-01', '2026-01-02'],
     'tracking_numbers' => ['offline-tracking'], 'created_timestamp_start' => 0, 'created_timestamp_end' => 60,
@@ -162,6 +166,62 @@ foreach ($cases as [$call, $params, $url, $method, $query, $body, $emptyBody, $r
     }
 }
 
+// Assignment uses string IDs without imposing an undocumented identifier format.
+$assignmentUrl = 'https://wh.route4me.com/modules/api/v5.0/orders/aggregation/assign-optimization-profile';
+foreach ([['profile /車?&+', '9007199254740993'], ['0', 'group-next']] as [$profileId, $groupId]) {
+    foreach ([['data' => ['assigned' => true], 'extra' => 0], [], null, false, 0, 'accepted'] as $response) {
+        $GLOBALS['response'] = $response;
+        $before = $GLOBALS['requestCount'];
+        if ($orders->assignOptimizationProfile($profileId, $groupId) !== $response
+            || $GLOBALS['requestCount'] !== $before + 1) {
+            throw new RuntimeException('Group assignment lost a JSON value or changed the request count');
+        }
+        checkOrderQueryRequest($assignmentUrl, 'POST', [], [
+            'group_id' => $groupId, 'optimization_profile_id' => $profileId,
+        ]);
+        if (Route4Me::getBaseUrl() !== 'https://offline.invalid/custom' || Route4Me::getApiKey() !== 'offline-key') {
+            throw new RuntimeException('Group assignment changed shared configuration');
+        }
+    }
+}
+
+foreach (["accepted\n", '', "\x00\xff\x00", '<?xml version="1.0"?><result>accepted</result>'] as $bytes) {
+    $GLOBALS['responseBytes'] = $bytes;
+    if ($orders->assignOptimizationProfile('profile-raw', 'group-raw') !== $bytes) {
+        throw new RuntimeException('Group assignment changed a non-JSON response');
+    }
+}
+$GLOBALS['responseCode'] = 204;
+$GLOBALS['responseBytes'] = '';
+if ($orders->assignOptimizationProfile('profile-empty', 'group-empty') !== '') {
+    throw new RuntimeException('Group assignment changed an empty response');
+}
+// The new opt-in must not change the default decoded/204 behavior of existing methods.
+if ($orders->getOrderGroups() !== true) {
+    throw new RuntimeException('Default empty response handling changed');
+}
+$GLOBALS['responseCode'] = 200;
+$GLOBALS['responseBytes'] = 'accepted';
+if ($orders->getOrderGroups() !== null) {
+    throw new RuntimeException('Default non-JSON response handling changed');
+}
+unset($GLOBALS['responseBytes']);
+
+foreach (['', null, false, 0, [], new stdClass()] as $invalidId) {
+    foreach ([[$invalidId, 'group'], ['profile', $invalidId]] as $ids) {
+        $before = $GLOBALS['requestCount'];
+
+        try {
+            $orders->assignOptimizationProfile($ids[0], $ids[1]);
+            throw new RuntimeException('Missing assignment ID validation');
+        } catch (InvalidArgumentException $error) {
+            if ($GLOBALS['requestCount'] !== $before) {
+                throw new RuntimeException('Invalid assignment reached transport');
+            }
+        }
+    }
+}
+
 $standaloneField = ['order_custom_field_id' => 1, 'order_custom_field_name' => 'offline', 'root_owner_member_id' => 2];
 foreach ([[], ['data' => []], ['data' => [$standaloneField]]] as $response) {
     $GLOBALS['response'] = $response;
@@ -178,6 +238,9 @@ $errorCases = [
 ];
 $calls = array_column($cases, 0);
 $calls[] = [$customFields, 'get'];
+$calls[] = static function () use ($orders) {
+    return $orders->assignOptimizationProfile('profile-error', 'group-error');
+};
 foreach ($calls as $call) {
     foreach ($errorCases as [$code, $response, $message]) {
         $GLOBALS['responseCode'] = $code;
@@ -192,6 +255,63 @@ foreach ($calls as $call) {
             }
         }
     }
+}
+
+foreach ([[503, 'Offline unavailable', ''], [0, false, 'Offline transport failure']] as [$code, $bytes, $transportError]) {
+    $GLOBALS['responseCode'] = $code;
+    $GLOBALS['responseBytes'] = $bytes;
+    $GLOBALS['curlError'] = $transportError;
+
+    try {
+        $orders->assignOptimizationProfile('profile-error', 'group-error');
+        throw new RuntimeException('Missing assignment transport or text API error');
+    } catch (ApiError $error) {
+        if ($error->getCode() !== $code || $error->getMessage() !== ($bytes === false ? $transportError : $bytes)
+            || $error->getSource() !== ($bytes === false ? '' : $bytes)) {
+            throw new RuntimeException('Assignment error details changed', 0, $error);
+        }
+    }
+}
+unset($GLOBALS['responseBytes'], $GLOBALS['curlError']);
+
+// Exercise the shipped CLI through the same in-process transport, with synthetic credentials.
+$savedApiKeyEnv = getenv('R4M_API_KEY');
+$savedArgv = $argv;
+$savedArgc = $argc;
+$GLOBALS['responseCode'] = 200;
+putenv('R4M_API_KEY=offline-key');
+
+try {
+    foreach ([['data' => ['assigned' => true]], 'accepted'] as $response) {
+        $GLOBALS['response'] = $response;
+        if (is_string($response)) {
+            $GLOBALS['responseBytes'] = $response;
+        } else {
+            unset($GLOBALS['responseBytes']);
+        }
+        $argv = ['AssignOptimizationProfile.php', 'profile-cli', 'group-cli'];
+        $argc = count($argv);
+        $before = $GLOBALS['requestCount'];
+        ob_start();
+
+        try {
+            require __DIR__ . '/../examples/OrderQueries/AssignOptimizationProfile.php';
+            $output = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        if (json_decode($output, true) !== $response || $GLOBALS['requestCount'] !== $before + 1) {
+            throw new RuntimeException('Assignment example lost its response or did not make one request');
+        }
+        checkOrderQueryRequest($assignmentUrl, 'POST', [], [
+            'group_id' => 'group-cli', 'optimization_profile_id' => 'profile-cli',
+        ]);
+    }
+} finally {
+    unset($GLOBALS['responseBytes']);
+    putenv($savedApiKeyEnv === false ? 'R4M_API_KEY' : 'R4M_API_KEY=' . $savedApiKeyEnv);
+    $argv = $savedArgv;
+    $argc = $savedArgc;
 }
 
 // Existing platform custom fields keep their endpoint and UUID-based model.
