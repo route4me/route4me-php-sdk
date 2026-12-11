@@ -10,6 +10,7 @@ function locationTypeUsage()
 {
     fwrite(STDERR, "Set ROUTE4ME_API_KEY and run php LocationTypes.php with one of:\n"
         . "  list\n  get LOCATION_TYPE_ID\n  delete LOCATION_TYPE_ID\n"
+        . "  create INPUT.json\n"
         . "  update LOCATION_TYPE_ID NAME IS_PARENT_0_OR_1 IS_CHILD_0_OR_1 [DESCRIPTION]\n");
     exit(1);
 }
@@ -25,6 +26,17 @@ $types = new LocationTypes();
 
 try {
     switch ($operation) {
+        case 'create':
+            if (count($arguments) !== 1 || !is_file($arguments[0]) || !is_readable($arguments[0])) {
+                locationTypeUsage();
+            }
+            $contents = file_get_contents($arguments[0]);
+            $params = json_decode($contents === false ? '' : $contents);
+            if (!($params instanceof stdClass)) {
+                throw new InvalidArgumentException('The input file must contain a JSON object.');
+            }
+            $result = $types->createLocationType((array)$params);
+            break;
         case 'list':
             if ($arguments !== []) {
                 locationTypeUsage();
