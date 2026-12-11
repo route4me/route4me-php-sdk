@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check file upload and geocoding requests
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/file-upload.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
