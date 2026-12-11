@@ -65,6 +65,8 @@ class Route4Me
      *   string url                        - HTTP URL.
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
+     *   bool   include_api_key            - Send the configured account key (default true).
+     *   bool   follow_redirects           - Follow HTTP redirects (default true).
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
      *   string HTTPHEADER                 - Content type of body e.g.
@@ -101,6 +103,9 @@ class Route4Me
             }
         }
 
+        $includeApiKey = ($options['include_api_key'] ?? true) !== false;
+        $followRedirects = ($options['follow_redirects'] ?? true) !== false;
+
         // Per-request host override; falls back to the global default so existing
         // setBaseUrl() callers are unaffected. Prevents one call's host from leaking
         // into a later unrelated request.
@@ -111,17 +116,14 @@ class Route4Me
 
         $apiKey = (string)self::getApiKey();
 
-        if ($keyInQuery) {
+        if ($includeApiKey && $keyInQuery) {
             $query = array_merge($query, ['api_key' => self::getApiKey()]);
         } else {
-            // Everywhere else the API key travels only in the Authorization header,
-            // never in the URL, so it does not end up in access logs, proxies or
-            // browser history. A caller-supplied api_key query value was always
-            // replaced by the global key before, so it is dropped rather than sent.
+            // Drop any query key when account authentication is disabled or uses a header.
             unset($query['api_key']);
         }
 
-        if (!$keyInQuery && $apiKey !== '') {
+        if ($includeApiKey && !$keyInQuery && $apiKey !== '') {
             // A header value is not encoded the way a query value was, so a
             // key with whitespace or control characters could add headers.
             if (preg_match('/[\x00-\x20\x7F]/', $apiKey)) {
@@ -150,7 +152,7 @@ class Route4Me
             CURLOPT_URL => $baseUrl . $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 120,
-            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_FOLLOWLOCATION => $followRedirects,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_HTTPHEADER => $headers,
@@ -175,7 +177,7 @@ class Route4Me
         if ($file != null) {
             $cfile = new \CURLFile($file, '', '');
             $body['strFilename'] = $cfile;
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $followRedirects);
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         } else {
@@ -199,7 +201,9 @@ class Route4Me
                             $bodyData = json_encode($body);
                         }
                         curl_setopt($ch, CURLOPT_POST, 1);
-                        curl_setopt($ch, CURLOPT_POSTREDIR, 7);
+                        if ($followRedirects) {
+                            curl_setopt($ch, CURLOPT_POSTREDIR, 7);
+                        }
                         curl_setopt($ch, CURLOPT_POSTFIELDS, $bodyData);
                     }
                     break;

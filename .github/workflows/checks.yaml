@@ -35,6 +35,11 @@ jobs:
       - name: Check V4 activity feed requests
         run: php tests/activity-feed.php
 
+      - name: Check OA activity feed reads offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/oa-activity-feed.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
