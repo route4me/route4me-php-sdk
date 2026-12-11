@@ -49,6 +49,9 @@ jobs:
       - name: Check driver skill updates offline
         run: php tests/driver-skills.php
 
+      - name: Check repeated facility filters for team users offline
+        run: php tests/team-facility-filters.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

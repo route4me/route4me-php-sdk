@@ -119,6 +119,34 @@ class TeamManagement extends Common
         return $this->toResponseTeams($result);
     }
 
+    /**
+     * Filter team members by facilities, optionally combining the existing filters.
+     *
+     * @param string[] $facilityIds Hexadecimal 32-character IDs; an empty array omits the filter.
+     * @return ResponseTeam[]|null The same typed collection returned by getUsers().
+     * @throws BadParam
+     * @throws ApiError
+     */
+    public function getUsersByFacilities(array $facilityIds, ?string $query = null, ?bool $driversOnly = null, ?string $optimizationProblemId = null) : ?array
+    {
+        $filters = ['query' => $query, 'drivers_only' => $driversOnly, 'optimization_problem_id' => $optimizationProblemId];
+        $queryString = http_build_query($filters, '', '&');
+        foreach ($facilityIds as $facilityId) {
+            if (!is_string($facilityId) || !preg_match('/^[0-9a-fA-F]{32}$/D', $facilityId)) {
+                throw new BadParam('Facility IDs must be 32-character hexadecimal strings.');
+            }
+            // OpenAPI form/explode sends repeated names without array indexes or brackets.
+            $queryString .= ($queryString === '' ? '' : '&') . 'facility_ids=' . rawurlencode($facilityId);
+        }
+        $result = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS . ($queryString === '' ? '' : '?' . $queryString),
+            'method' => 'GET',
+        ]);
+
+        return $this->toResponseTeams($result);
+    }
+
     private function toResponseTeams($result) : ?array
     {
         if (!is_array($result)) {
