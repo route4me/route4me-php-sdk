@@ -12,17 +12,19 @@ if (!class_exists(Route4Me::class)) {
 // this example never selects an account's existing profile automatically.
 // php OptimizationProfiles.php list
 // php OptimizationProfiles.php get PROFILE_ID
+// php OptimizationProfiles.php create PROFILE_JSON_FILE
 // php OptimizationProfiles.php update PROFILE_ID PROFILE_JSON_FILE
 // php OptimizationProfiles.php delete PROFILE_ID
 // php OptimizationProfiles.php save-entities ENTITIES_JSON_FILE
 // php OptimizationProfiles.php delete-entities ENTITIES_JSON_FILE
-// An update file is a JSON object of profile fields (profile_name, is_default,
-// etc.). An entity file is {"items":[...]}; deletion items contain an id, while
-// save items can contain guid, id and parts with guid, data and config objects.
+// A profile file is a JSON object such as {"profile_name":"Weekday","is_default":false}.
+// Creation requires profile_name. An entity file is {"items":[...]}.
+// Deletion items contain an id. Save items can contain guid, id and parts
+// with guid, data and config objects.
 $apiKey = getenv('ROUTE4ME_API_KEY');
 $operation = $argv[1] ?? '';
 $arguments = array_slice($argv, 2);
-$argumentCounts = ['list' => 0, 'get' => 1, 'update' => 2, 'delete' => 1, 'save-entities' => 1, 'delete-entities' => 1];
+$argumentCounts = ['list' => 0, 'get' => 1, 'create' => 1, 'update' => 2, 'delete' => 1, 'save-entities' => 1, 'delete-entities' => 1];
 if ($apiKey === false || trim($apiKey) === '' || !isset($argumentCounts[$operation])
     || count($arguments) !== $argumentCounts[$operation]
 ) {
@@ -34,7 +36,7 @@ $profiles = new OptimizationProfiles();
 
 try {
     $params = [];
-    if (in_array($operation, ['update', 'save-entities', 'delete-entities'], true)) {
+    if (in_array($operation, ['create', 'update', 'save-entities', 'delete-entities'], true)) {
         $filename = $arguments[$operation === 'update' ? 1 : 0];
         if (!is_file($filename) || !is_readable($filename)) {
             throw new InvalidArgumentException('The JSON input file must be readable.');
@@ -52,6 +54,9 @@ try {
             break;
         case 'get':
             $result = $profiles->getOptimizationProfileById($arguments[0]);
+            break;
+        case 'create':
+            $result = $profiles->createOptimizationProfile($params);
             break;
         case 'update':
             $result = $profiles->updateOptimizationProfile($arguments[0], $params);

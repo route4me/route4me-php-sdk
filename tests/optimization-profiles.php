@@ -104,6 +104,14 @@ $update = [
     'mixed_fleet_vehicles_ids' => ['offline-vehicle'],
     'speed_cap' => 12.5,
 ];
+$create = [
+    'profile_name' => 'Weekday routes',
+    'is_default' => false,
+    'driver_id' => null,
+    'max_stops_count' => 0,
+    'depots' => [['id' => null, 'title' => 'Depot A', 'extra' => ['lat' => 0, 'lng' => -0.5]]],
+];
+$created = ['optimization_profile_id' => 'offline-created', 'profile_name' => 'Weekday routes', 'is_default' => false];
 $savedItems = [
     [
         'guid' => 'offline-profile-guid',
@@ -121,6 +129,8 @@ $savedItems = [
 $saveBody = ['items' => $savedItems];
 $deleteBody = ['items' => [['id' => 'offline-first'], ['id' => 'offline-second']]];
 $cases = [
+    ['createOptimizationProfile', [$create + ['unrelated' => 'excluded']], '', 'POST', json_encode($create), $created],
+    ['createOptimizationProfile', [['profile_name' => '0']], '', 'POST', '{"profile_name":"0"}', ['profile_name' => '0']],
     ['getOptimizationProfiles', [], '/data-list', 'GET', null, ['items' => []]],
     ['getOptimizationProfiles', [], '/data-list', 'GET', null, ['items' => [$update + ['optimization_profile_id' => 'offline-id']]]],
     ['getOptimizationProfileById', [$profileId], $encodedId, 'GET', null, ['data' => $update]],
@@ -130,6 +140,7 @@ $cases = [
     ['deleteEntities', [$deleteBody + ['unrelated' => 'excluded']], '/delete-entities', 'POST', json_encode($deleteBody), ['items' => []]],
     ['updateOptimizationProfile', [$profileId, $update + ['unrelated' => 'excluded']], $encodedId, 'PUT', json_encode($update), ['data' => $update]],
     ['updateOptimizationProfile', [$profileId, []], $encodedId, 'PUT', '{}', ['data' => []]],
+    ['updateOptimizationProfile', [$profileId, ['driver_id' => null]], $encodedId, 'PUT', '{}', ['data' => []]],
     ['deleteOptimizationProfile', [$profileId], $encodedId, 'DELETE', null, ['status' => true]],
     ['deleteOptimizationProfile', [$profileId], $encodedId, 'DELETE', null, ['status' => false]],
 ];
@@ -173,6 +184,22 @@ foreach ($cases as [$method, $arguments, $path, $verb, $body, $response]) {
     }
     checkProfileRequest($path, $verb, $body);
 }
+$responseCode = 406;
+$responseBody = '{"messages":{"profile_name":["Name already used"]}}';
+$requests = [];
+
+try {
+    $profiles->createOptimizationProfile($create);
+    throw new RuntimeException('Profile creation validation error was suppressed');
+} catch (ApiError $error) {
+    if ($error->getCode() !== 406 || $error->getMessage() !== 'profile_name: Name already used'
+        || $error->getSource() !== $responseBody
+    ) {
+        throw new RuntimeException('Profile creation lost the validation error details', 0, $error);
+    }
+}
+checkProfileRequest('', 'POST', json_encode($create));
+
 $responseCode = 204;
 $responseBody = '';
 $requests = [];
@@ -181,6 +208,10 @@ if ($profiles->deleteOptimizationProfile($profileId) !== true) {
 }
 checkProfileRequest($encodedId, 'DELETE', null);
 $invalidCalls = [
+    ['createOptimizationProfile', [[]]],
+    ['createOptimizationProfile', [['profile_name' => null]]],
+    ['createOptimizationProfile', [['profile_name' => ' ']]],
+    ['createOptimizationProfile', [['profile_name' => false]]],
     ['getOptimizationProfileById', ['']],
     ['deleteOptimizationProfile', [' ']],
     ['updateOptimizationProfile', ['', $update]],
@@ -210,6 +241,7 @@ $inputFile = tempnam(sys_get_temp_dir(), 'profile-offline-');
 $previousApiKey = getenv('ROUTE4ME_API_KEY');
 putenv('ROUTE4ME_API_KEY=offline-key&+');
 $exampleCases = [
+    [['create', $inputFile], $create, '', 'POST', json_encode($create)],
     [['list'], null, '/data-list', 'GET', null],
     [['get', $profileId], null, $encodedId, 'GET', null],
     [['update', $profileId, $inputFile], $update, $encodedId, 'PUT', json_encode($update)],

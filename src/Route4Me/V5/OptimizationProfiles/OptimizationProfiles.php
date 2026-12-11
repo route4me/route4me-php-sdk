@@ -11,6 +11,26 @@ use Route4Me\V5\Enum\Endpoint;
  */
 class OptimizationProfiles
 {
+    private const PROFILE_FIELDS = [
+        'profile_name', 'is_default', 'append_date_to_route_name', 'driver_id', 'vehicle_id',
+        'avoid_highways', 'avoid_tolls', 'avoidance_zones_enabled', 'avoidance_zones_ids',
+        'breaks_enabled', 'breaks_mode', 'breaks_mode_params', 'breaks_repeats_number', 'breaks_duration',
+        'bundling_settings_is_enabled', 'bundling_settings_mode', 'bundling_settings_mode_params',
+        'bundling_settings_items_mode', 'bundling_settings_items_mode_params',
+        'bundling_settings_first_item_mode', 'bundling_settings_first_item_mode_params',
+        'bundling_settings_merge_mode', 'multidepot_enabled', 'depot_id', 'depot_title',
+        'depot_latitude', 'depot_longitude', 'facility_id', 'ignore_time_windows',
+        'max_distance', 'max_distance_between_destinations', 'max_pieces', 'max_revenue',
+        'max_stops_count', 'max_volume', 'max_weight', 'mixed_fleet_is_enabled', 'mixed_fleet_vehicles_ids',
+        'optimization_mode', 'balance_mode', 'balance_routes_number', 'routes_max_number',
+        'prioritize_distance', 'prioritize_travel_time', 'prioritize_waiting_time', 'optimization_type',
+        'route_duration', 'route_end_mode', 'route_name', 'enable_flexible_start_time', 'depot_local_time',
+        'flexible_start_time_earliest_start', 'flexible_start_time_latest_start',
+        'service_time_override_is_enabled', 'service_time_override_duration', 'service_time_slowdown',
+        'travel_time_slowdown', 'turn_avoidance', 'use_depot_as_advanced_constraint',
+        'resolve_drivers_by_skills', 'speed_cap', 'speed_cap_unit',
+    ];
+
     /**
      * List the authenticated account's optimization profiles.
      * @return array|null
@@ -19,6 +39,24 @@ class OptimizationProfiles
     public function getOptimizationProfiles()
     {
         return $this->request(Endpoint::OPTIMIZATION_PROFILES_LIST, 'GET');
+    }
+
+    /**
+     * Create a profile with a required name and optional profile settings.
+     * @return array|null Decoded optimization profile resource.
+     * @throws InvalidArgumentException
+     * @throws \Route4Me\Exception\ApiError
+     */
+    public function createOptimizationProfile(array $params)
+    {
+        if (!is_string($params['profile_name'] ?? null) || trim($params['profile_name']) === '') {
+            throw new InvalidArgumentException('A profile name is required.');
+        }
+
+        $fields = array_merge(self::PROFILE_FIELDS, ['depots']);
+        $body = array_intersect_key($params, array_flip($fields));
+
+        return $this->request(Endpoint::OPTIMIZATION_PROFILES, 'POST', (object)$body);
     }
 
     /**
@@ -60,30 +98,10 @@ class OptimizationProfiles
      */
     public function updateOptimizationProfile(string $optimizationProfileId, array $params)
     {
-        $fields = [
-            'profile_name', 'is_default', 'append_date_to_route_name', 'driver_id', 'vehicle_id',
-            'avoid_highways', 'avoid_tolls', 'avoidance_zones_enabled', 'avoidance_zones_ids',
-            'breaks_enabled', 'breaks_mode', 'breaks_mode_params', 'breaks_repeats_number', 'breaks_duration',
-            'bundling_settings_is_enabled', 'bundling_settings_mode', 'bundling_settings_mode_params',
-            'bundling_settings_items_mode', 'bundling_settings_items_mode_params',
-            'bundling_settings_first_item_mode', 'bundling_settings_first_item_mode_params',
-            'bundling_settings_merge_mode', 'multidepot_enabled', 'depot_id', 'depot_title',
-            'depot_latitude', 'depot_longitude', 'facility_id', 'ignore_time_windows',
-            'max_distance', 'max_distance_between_destinations', 'max_pieces', 'max_revenue',
-            'max_stops_count', 'max_volume', 'max_weight', 'mixed_fleet_is_enabled', 'mixed_fleet_vehicles_ids',
-            'optimization_mode', 'balance_mode', 'balance_routes_number', 'routes_max_number',
-            'prioritize_distance', 'prioritize_travel_time', 'prioritize_waiting_time', 'optimization_type',
-            'route_duration', 'route_end_mode', 'route_name', 'enable_flexible_start_time', 'depot_local_time',
-            'flexible_start_time_earliest_start', 'flexible_start_time_latest_start',
-            'service_time_override_is_enabled', 'service_time_override_duration', 'service_time_slowdown',
-            'travel_time_slowdown', 'turn_avoidance', 'use_depot_as_advanced_constraint',
-            'resolve_drivers_by_skills', 'speed_cap', 'speed_cap_unit',
-        ];
-
         return $this->request(
             $this->profileUrl($optimizationProfileId),
             'PUT',
-            (object)Route4Me::generateRequestParameters($fields, $params)
+            (object)Route4Me::generateRequestParameters(self::PROFILE_FIELDS, $params)
         );
     }
 
