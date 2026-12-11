@@ -4,6 +4,7 @@ namespace Route4Me\V5\TeamManagement;
 
 use Route4Me\Common;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\Route4Me;
 use Route4Me\V5\Enum\Endpoint;
 
@@ -223,6 +224,35 @@ class TeamManagement extends Common
             'method' => 'PATCH',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
+        ]));
+    }
+
+    /**
+     * Send the supplied skills as the driver's comma-separated custom_data value.
+     * This sends one PATCH; it does not read or merge the driver's existing data.
+     * @param int $userId
+     * @param string[] $skills A nonempty array, joined in its supplied order.
+     * @return ResponseTeam
+     * @throws BadParam
+     * @throws ApiError
+     */
+    public function addSkillsToDriver(int $userId, array $skills) : ResponseTeam
+    {
+        if ($skills === []) {
+            throw new BadParam('At least one driver skill must be supplied.');
+        }
+        foreach ($skills as $skill) {
+            if (!is_string($skill)) {
+                throw new BadParam('Driver skills must be strings.');
+            }
+        }
+
+        return $this->toResponseTeam(Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
+            'method' => 'PATCH',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => ['custom_data' => ['driver_skills' => implode(',', $skills)]],
         ]));
     }
 
