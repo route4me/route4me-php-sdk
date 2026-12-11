@@ -32,6 +32,17 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check offline Depot API readers
+        run: php tests/depot-readers.php
+
+      - name: Check offline Depot job deletion and downloads
+        run: php tests/depot-jobs-extra.php
+
+      - name: Check offline Depot simulation uploads
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/depot-simulation.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
