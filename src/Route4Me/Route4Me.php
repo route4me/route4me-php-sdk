@@ -66,6 +66,7 @@ class Route4Me
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
      *   bool   include_api_key            - Apply automatic account authentication (default true).
+     *   bool   follow_redirects           - Follow HTTP redirects (default true).
      *   array  query                      - Array of query parameters.
      *   array  body                       - Array of body parameters.
      *   string HTTPHEADER                 - Content type of body e.g.
@@ -92,6 +93,7 @@ class Route4Me
         ];
 
         $return_headers = ($options['return_headers'] ?? null);
+        $followRedirects = ($options['follow_redirects'] ?? true) !== false;
 
         if (isset($options['HTTPHEADER'])) {
             $headers[] = $options['HTTPHEADER'];
@@ -153,7 +155,7 @@ class Route4Me
             CURLOPT_URL => $baseUrl . $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 120,
-            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_FOLLOWLOCATION => $followRedirects,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_HTTPHEADER => $headers,
@@ -178,7 +180,7 @@ class Route4Me
         if ($file != null) {
             $cfile = new \CURLFile($file, '', '');
             $body['strFilename'] = $cfile;
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $followRedirects);
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         } else {
@@ -202,7 +204,9 @@ class Route4Me
                             $bodyData = json_encode($body);
                         }
                         curl_setopt($ch, CURLOPT_POST, 1);
-                        curl_setopt($ch, CURLOPT_POSTREDIR, 7);
+                        if ($followRedirects) {
+                            curl_setopt($ch, CURLOPT_POSTREDIR, 7);
+                        }
                         curl_setopt($ch, CURLOPT_POSTFIELDS, $bodyData);
                     }
                     break;
