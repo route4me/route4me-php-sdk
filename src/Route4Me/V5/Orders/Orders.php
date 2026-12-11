@@ -2,6 +2,7 @@
 
 namespace Route4Me\V5\Orders;
 
+use InvalidArgumentException;
 use Route4Me\Common;
 use Route4Me\Exception\ApiError;
 use Route4Me\Route4Me;
@@ -511,6 +512,97 @@ class Orders extends Common
             'url' => Endpoint::ORDER_CUSTOM_FIELDS . '/' . Route4Me::pathSegment($uuid),
             'method' => 'DELETE',
         ]));
+    }
+
+    /**
+     * Read archived orders; this operation does not archive or change orders.
+     *
+     * @param array|object|null $params cursor, per_page and optional filters.day_added.
+     * @return mixed The complete decoded archive response.
+     */
+    public function getArchivedOrders($params = null)
+    {
+        $body = Route4Me::generateRequestParameters(['cursor', 'per_page', 'filters'], $params);
+        if (isset($body['filters'])) {
+            $body['filters'] = (object)Route4Me::generateRequestParameters(['day_added'], $body['filters']);
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_ARCHIVE,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => (object)$body,
+        ]);
+    }
+
+    /**
+     * Get V5 order history by order ID or tracking number.
+     *
+     * @param array|object|null $params order_id and/or tracking_number.
+     * @return mixed The complete decoded history response.
+     */
+    public function getOrderHistory($params = null)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_HISTORY,
+            'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters(['order_id', 'tracking_number'], $params),
+        ]);
+    }
+
+    /**
+     * Retrieve combined order groups using scheduled-date and status filters.
+     *
+     * @param array|object|null $params filters.scheduled_for_range and filters.statuses.
+     * @return mixed The complete decoded aggregation response, including data.items.
+     */
+    public function getOrderGroups($params = null)
+    {
+        $body = Route4Me::generateRequestParameters(['filters'], $params);
+        $body['filters'] = (object)Route4Me::generateRequestParameters(
+            ['scheduled_for_range', 'statuses'],
+            $body['filters'] ?? null
+        );
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_GROUPS,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => $body,
+        ]);
+    }
+
+    /**
+     * Assign an optimization profile to an existing order group.
+     *
+     * @param string $optimizationProfileId Optimization profile identifier.
+     * @param string $groupId Order group identifier.
+     * @return mixed The decoded JSON response, or unchanged bytes for non-JSON responses.
+     */
+    public function assignOptimizationProfile($optimizationProfileId, $groupId)
+    {
+        if (!is_string($optimizationProfileId) || $optimizationProfileId === ''
+            || !is_string($groupId) || $groupId === '') {
+            throw new InvalidArgumentException('Optimization profile and order group IDs must be nonempty strings.');
+        }
+
+        $response = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::ORDERS_GROUP_ASSIGN_PROFILE,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => [
+                'group_id' => $groupId,
+                'optimization_profile_id' => $optimizationProfileId,
+            ],
+            'return_raw' => true,
+        ]);
+        $decoded = json_decode($response, true);
+
+        return json_last_error() === JSON_ERROR_NONE ? $decoded : $response;
     }
 
     private function toResponseOrder($result) : ResponseOrder

@@ -186,6 +186,16 @@ class Endpoint
 
     const ORDER = self::MAIN_HOST . '/orders-platform';
 
+    const ORDERS_ARCHIVE = self::MAIN_HOST . '/orders/archive';
+
+    const ORDERS_HISTORY = self::MAIN_HOST . '/orders/history';
+
+    const ORDERS_GROUPS = self::MAIN_HOST . '/orders/aggregation/combined';
+
+    const ORDERS_GROUP_ASSIGN_PROFILE = self::MAIN_HOST . '/orders/aggregation/assign-optimization-profile';
+
+    const ORDER_CUSTOM_FIELDS_STANDALONE = self::MAIN_HOST . '/order-custom-user-fields';
+
     const ORDER_CREATE = self::ORDER . '/create';
 
     const ORDER_BATCH_CREATE = self::ORDER . '/batch-create';
