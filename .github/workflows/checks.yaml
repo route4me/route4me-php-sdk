@@ -38,6 +38,20 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check account and member reader requests
+        run: php tests/account-readers.php
+
+      - name: Check filtered team reads and existing team operations offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/team-member-requests.php
+
+      - name: Check driver skill updates offline
+        run: php tests/driver-skills.php
+
+      - name: Check repeated facility filters for team users offline
+        run: php tests/team-facility-filters.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

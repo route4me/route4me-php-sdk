@@ -4,6 +4,7 @@ namespace Route4Me\V5\TeamManagement;
 
 use Route4Me\Common;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\Route4Me;
 use Route4Me\V5\Enum\Endpoint;
 
@@ -94,16 +95,69 @@ class TeamManagement extends Common
             'method' => 'GET',
         ]);
 
-        if (is_array($result)) {
-            $arr = [];
-            foreach ($result as $key => $value) {
-                array_push($arr, $this->toResponseTeam($value));
-            }
+        return $this->toResponseTeams($result);
+    }
 
-            return $arr;
+    /**
+     * Search team members by text, driver status or optimization problem ID.
+     *
+     * @return ResponseTeam[]|null
+     */
+    public function getFilteredUsers(?string $query = null, ?bool $driversOnly = null, ?string $optimizationProblemId = null) : ?array
+    {
+        $result = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS,
+            'method' => 'GET',
+            'query' => [
+                'query' => $query,
+                'drivers_only' => $driversOnly,
+                'optimization_problem_id' => $optimizationProblemId,
+            ],
+        ]);
+
+        return $this->toResponseTeams($result);
+    }
+
+    /**
+     * Filter team members by facilities, optionally combining the existing filters.
+     *
+     * @param string[] $facilityIds Hexadecimal 32-character IDs; an empty array omits the filter.
+     * @return ResponseTeam[]|null The same typed collection returned by getUsers().
+     * @throws BadParam
+     * @throws ApiError
+     */
+    public function getUsersByFacilities(array $facilityIds, ?string $query = null, ?bool $driversOnly = null, ?string $optimizationProblemId = null) : ?array
+    {
+        $filters = ['query' => $query, 'drivers_only' => $driversOnly, 'optimization_problem_id' => $optimizationProblemId];
+        $queryString = http_build_query($filters, '', '&');
+        foreach ($facilityIds as $facilityId) {
+            if (!is_string($facilityId) || !preg_match('/^[0-9a-fA-F]{32}$/D', $facilityId)) {
+                throw new BadParam('Facility IDs must be 32-character hexadecimal strings.');
+            }
+            // OpenAPI form/explode sends repeated names without array indexes or brackets.
+            $queryString .= ($queryString === '' ? '' : '&') . 'facility_ids=' . rawurlencode($facilityId);
+        }
+        $result = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS . ($queryString === '' ? '' : '?' . $queryString),
+            'method' => 'GET',
+        ]);
+
+        return $this->toResponseTeams($result);
+    }
+
+    private function toResponseTeams($result) : ?array
+    {
+        if (!is_array($result)) {
+            return null;
+        }
+        $members = [];
+        foreach ($result as $value) {
+            $members[] = $this->toResponseTeam($value);
         }
 
-        return null;
+        return $members;
     }
 
     /**
@@ -202,6 +256,35 @@ class TeamManagement extends Common
     }
 
     /**
+     * Send the supplied skills as the driver's comma-separated custom_data value.
+     * This sends one PATCH; it does not read or merge the driver's existing data.
+     * @param int $userId
+     * @param string[] $skills A nonempty array, joined in its supplied order.
+     * @return ResponseTeam
+     * @throws BadParam
+     * @throws ApiError
+     */
+    public function addSkillsToDriver(int $userId, array $skills) : ResponseTeam
+    {
+        if ($skills === []) {
+            throw new BadParam('At least one driver skill must be supplied.');
+        }
+        foreach ($skills as $skill) {
+            if (!is_string($skill)) {
+                throw new BadParam('Driver skills must be strings.');
+            }
+        }
+
+        return $this->toResponseTeam(Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
+            'method' => 'PATCH',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => ['custom_data' => ['driver_skills' => implode(',', $skills)]],
+        ]));
+    }
+
+    /**
      * Add multiple sub-users to the User account by sending the corresponding
      * body payload with the array of the sub-users' parameters.
      *
@@ -272,16 +355,7 @@ class TeamManagement extends Common
             'query' => Route4Me::generateRequestParameters($allQueryFields, $options),
         ]);
 
-        if (is_array($result)) {
-            $arr = [];
-            foreach ($result as $key => $value) {
-                array_push($arr, $this->toResponseTeam($value));
-            }
-
-            return $arr;
-        }
-
-        return null;
+        return $this->toResponseTeams($result);
     }
 
     private function toResponseTeam($result) : ResponseTeam
