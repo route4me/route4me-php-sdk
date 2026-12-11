@@ -183,6 +183,45 @@ class Address extends Common
     }
 
     /**
+     * Set visited status through the legacy GET action using a numeric flag.
+     *
+     * @return mixed Decoded visited-count response.
+     */
+    public static function setVisitedViaGet(string $routeId, $addressId, bool $visited, ?int $memberId = null)
+    {
+        return self::sendStatusViaGet(Endpoint::UPDATE_ADDRESS_VISITED, $routeId, $addressId, 'is_visited', $visited, $memberId);
+    }
+
+    /**
+     * Set departed status through the legacy GET action using a numeric flag.
+     *
+     * @return mixed Complete decoded status/error response.
+     */
+    public static function setDepartedViaGet(string $routeId, $addressId, bool $departed, ?int $memberId = null)
+    {
+        return self::sendStatusViaGet(Endpoint::MARK_ADDRESS_DEPARTED, $routeId, $addressId, 'is_departed', $departed, $memberId);
+    }
+
+    private static function sendStatusViaGet(string $path, string $routeId, $addressId, string $field, bool $value, ?int $memberId)
+    {
+        if (trim($routeId) === '' || (!is_int($addressId) && !is_string($addressId)) || trim((string)$addressId) === '') {
+            throw new \InvalidArgumentException('A route ID and an address ID are required.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => $path,
+            'method' => 'GET',
+            'query' => [
+                'route_id' => $routeId,
+                'address_id' => $addressId,
+                $field => (int)$value,
+                'member_id' => $memberId,
+            ],
+        ]);
+    }
+
+    /**
      * Set visited status through the route action using a textual boolean.
      */
     public static function setVisitedViaRouteAction(string $routeId, $addressId, int $memberId, bool $visited)
