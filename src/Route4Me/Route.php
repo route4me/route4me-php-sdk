@@ -462,6 +462,30 @@ class Route extends Common
         return $result;
     }
 
+    /**
+     * Move existing destinations to the given positions on the destination route.
+     * The JSON object can contain addresses with route_destination_id and sequence_no.
+     * @return mixed Complete decoded route response.
+     * @throws BadParam
+     * @throws Exception\ApiError
+     */
+    public function moveAddressesToRoute(string $routeId, string $routeJson)
+    {
+        if (trim($routeId) === '' || !is_object(json_decode($routeJson))) {
+            throw new BadParam('Supply a destination route ID and a route update JSON object.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::ROUTE_V4,
+            'method' => 'PUT',
+            'query' => ['route_id' => $routeId],
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body_raw' => true,
+            'body' => $routeJson,
+        ]);
+    }
+
     public function resequenceRoute($params)
     {
         $allQueryFields = ['route_id', 'route_destination_id'];
