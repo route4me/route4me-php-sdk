@@ -8,6 +8,27 @@ php examples/FileUpload/files.php preview YOUR_UPLOAD_ID
 php examples/FileUpload/files.php geocode-file YOUR_UPLOAD_ID stops.csv
 ```
 
+To geocode an already-uploaded file using a JSON column mapping, supply the
+upload ID and a file containing a JSON object:
+
+```sh
+php examples/FileUpload/files.php geocode-uploaded YOUR_UPLOAD_ID mapping.json
+```
+
+`FileUpload::geocodeUploadedFile($uploadId, $columnMapping)` posts that object
+to `/actions/upload/csv-xls-geocode.php` with `strUploadID` in the query. It
+sends no multipart file and leaves the existing `geocodeFile()` method intact.
+The API key comes from `ROUTE4ME_API_KEY` and travels in the normal Bearer header.
+The upload ID must not be empty. The method preserves the normal decoded
+response and API exceptions; this example prints only a completion message.
+
+The [published cURL mapping sample](https://github.com/route4me/route4me-curl/blob/643121fcc1fec191296281da8d972f9c5e432346/Linux/File%20uploading/upload_file_geocoding_data.json)
+contains `arrValidCSVColumns ` (including its trailing space) and
+`arrIgnoreCSVColumns`. The SDK forwards the caller's keys and values without
+renaming them, adding defaults or interpreting columns. The service validates
+the mapping. This separate JSON request is also implemented by
+[Go's GeocodeUploaded](https://github.com/route4me/route4me-go-sdk/blob/5553ae45c96181ceebb3a3429b078983cea6fc69/fileuploads/uploads.go).
+
 To send addresses directly as JSON, run:
 
 ```sh

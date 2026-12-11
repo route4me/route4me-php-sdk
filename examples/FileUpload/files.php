@@ -31,6 +31,20 @@ switch ($argv[1] ?? '') {
             break;
         }
         exit("Usage: geocode-file UPLOAD_ID FILE\n");
+    case 'geocode-uploaded':
+        if ($argc !== 4 || trim($argv[2]) === '' || !is_file($argv[3]) || !is_readable($argv[3])) {
+            fwrite(STDERR, "Usage: geocode-uploaded UPLOAD_ID READABLE_MAPPING_JSON_FILE\n");
+            exit(1);
+        }
+        $mapping = json_decode(file_get_contents($argv[3]), false, 512, JSON_THROW_ON_ERROR);
+        if (!($mapping instanceof stdClass)) {
+            fwrite(STDERR, "Expected a JSON column-mapping object.\n");
+            exit(1);
+        }
+        $result = FileUpload::geocodeUploadedFile($argv[2], (array)$mapping);
+        // Use the decoded result in your application without printing account data.
+        echo 'Uploaded-file geocoding response received.' . PHP_EOL;
+        break;
     case 'geocode-addresses':
         $addresses = [['address' => '350 Fifth Avenue, New York, NY']];
         if ($argc > 3 || ($argc === 3 && (!is_file($argv[2]) || !is_readable($argv[2])))) {
@@ -53,6 +67,6 @@ switch ($argv[1] ?? '') {
         print_r(FileUpload::geocodeAddresses($addresses));
         break;
     default:
-        fwrite(STDERR, "Choose upload, preview, geocode-file, or geocode-addresses.\n");
+        fwrite(STDERR, "Choose upload, preview, geocode-file, geocode-uploaded, or geocode-addresses.\n");
         exit(1);
 }

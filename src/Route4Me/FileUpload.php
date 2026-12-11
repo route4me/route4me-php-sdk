@@ -46,6 +46,30 @@ class FileUpload
         ]);
     }
 
+    /**
+     * Geocode an existing upload using a JSON column-mapping object.
+     *
+     * Mapping keys and values are forwarded unchanged for server validation.
+     * This request does not upload another file.
+     *
+     * @return mixed The normal decoded API response.
+     * @throws InvalidArgumentException If the upload ID is empty.
+     */
+    public static function geocodeUploadedFile(string $uploadId, array $columnMapping)
+    {
+        if (trim($uploadId) === '') {
+            throw new InvalidArgumentException('An upload ID is required for file geocoding.');
+        }
+
+        return Route4Me::makeRequst([
+            'url' => Endpoint::FILE_UPLOAD_GEOCODE,
+            'method' => 'POST',
+            'query' => ['strUploadID' => $uploadId],
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => (object)$columnMapping,
+        ]);
+    }
+
     private static function readableFile(string $path) : string
     {
         $resolved = realpath($path);
