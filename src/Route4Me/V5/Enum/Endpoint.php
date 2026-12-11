@@ -48,6 +48,14 @@ class Endpoint
 
     const ACCOUNT_PROFILE = self::MAIN_HOST . '/profile-api';
 
+    const OPTIMIZATION_PROFILES = self::MAIN_HOST . '/optimization-profiles';
+
+    const OPTIMIZATION_PROFILES_LIST = self::OPTIMIZATION_PROFILES . '/data-list';
+
+    const OPTIMIZATION_PROFILES_SAVE_ENTITIES = self::OPTIMIZATION_PROFILES . '/save-entities';
+
+    const OPTIMIZATION_PROFILES_DELETE_ENTITIES = self::OPTIMIZATION_PROFILES . '/delete-entities';
+
     // <editor-fold defaultstate="collapsed" desc="Vehicles">
 
     const Vehicles = self::MAIN_HOST . '/vehicles';
