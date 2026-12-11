@@ -5,7 +5,6 @@ namespace Route4Me;
 use ErrorException;
 use Route4Me\Exception\ApiError;
 use Route4Me\V5\Activities\ActivityFeed;
-use Route4Me\V5\Enum\Endpoint;
 use RuntimeException;
 
 spl_autoload_register(static function ($class) {
@@ -53,6 +52,7 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 Route4Me::setApiKey('offline-key');
 Route4Me::setBaseUrl('https://configured.invalid');
 $activities = new ActivityFeed();
+$feedUrl = 'https://wh.route4me.com/modules/api/v5.0/activity/feed';
 $responseCode = 200;
 $cases = [
     'default' => [[], '', ['results' => [], 'total' => 0]],
@@ -63,6 +63,26 @@ $cases = [
         ['results' => [['activity_id' => 'offline-id', 'activity_type' => 'test']], 'total' => 1],
     ],
     'later page' => [[['offset' => 40, 'limit' => 20]], '?offset=40&limit=20', ['results' => [], 'total' => 40]],
+    'filter team activities' => [
+        [[
+            'query' => 'A&B #1+',
+            'route_id' => 'route/one',
+            'activity_type' => 'route-optimized',
+            'member_id' => 42,
+            'team' => true,
+            'start' => 0,
+            'end' => 1700000000,
+            'unrelated' => 'excluded',
+        ]],
+        '?query=A%26B+%231%2B&route_id=route%2Fone&activity_type=route-optimized'
+            . '&member_id=42&team=true&start=0&end=1700000000',
+        ['results' => [['activity_message' => 'A&B #1+', 'member_id' => 42]], 'total' => 1],
+    ],
+    'filter individual activities' => [
+        [['offset' => 0, 'limit' => 5, 'query' => null, 'team' => false]],
+        '?offset=0&limit=5&team=false',
+        ['results' => [], 'total' => 0],
+    ],
 ];
 
 foreach ($cases as $name => [$arguments, $expectedQuery, $response]) {
@@ -72,7 +92,7 @@ foreach ($cases as $name => [$arguments, $expectedQuery, $response]) {
     if (call_user_func_array([$activities, 'getActivityFeed'], $arguments) !== $response || $requestCount !== 1) {
         throw new RuntimeException('Activity response envelope changed for ' . $name);
     }
-    if (($requestOptions[CURLOPT_URL] ?? null) !== Endpoint::ACTIVITY_FEED . $expectedQuery
+    if (($requestOptions[CURLOPT_URL] ?? null) !== $feedUrl . $expectedQuery
         || !in_array('Authorization: Bearer offline-key', $requestOptions[CURLOPT_HTTPHEADER], true)
         || isset($requestOptions[CURLOPT_POST])
         || isset($requestOptions[CURLOPT_CUSTOMREQUEST])
