@@ -35,19 +35,23 @@ try {
         case 'delete':
             $result = Facilities::deleteFacility($argv[2] ?? '');
             break;
+        case 'create':
         case 'update':
-            $file = $argv[3] ?? '';
+            $create = $argv[1] === 'create';
+            $file = $argv[$create ? 2 : 3] ?? '';
             if (!is_file($file) || !is_readable($file)) {
-                throw new BadParam('Supply a facility ID and readable JSON update file.');
+                throw new BadParam('Supply a readable facility JSON file.');
             }
             $data = json_decode(file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
             if (!($data instanceof stdClass)) {
-                throw new BadParam('The update file must contain a JSON object.');
+                throw new BadParam('The facility file must contain a JSON object.');
             }
-            $result = Facilities::updateFacility($argv[2] ?? '', get_object_vars($data));
+            $result = $create
+                ? Facilities::createFacility(get_object_vars($data))
+                : Facilities::updateFacility($argv[2] ?? '', get_object_vars($data));
             break;
         default:
-            throw new BadParam('Choose list, get, types, type, update, or delete.');
+            throw new BadParam('Choose list, get, types, type, create, update, or delete.');
     }
     echo json_encode($result, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . PHP_EOL;
 } catch (BadParam | JsonException $error) {

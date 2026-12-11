@@ -24,6 +24,30 @@ class Facilities
     }
 
     /**
+     * Create a facility with its address, coordinates and facility type assignments.
+     * @see https://integrate.route4me.com/reference/create-facility
+     */
+    public static function createFacility(array $params)
+    {
+        $required = ['facility_alias', 'address', 'coordinates', 'facility_types'];
+        foreach ($required as $field) {
+            if (!isset($params[$field])) {
+                throw new BadParam('Supply the required facility field ' . $field . '.');
+            }
+        }
+        $body = array_intersect_key($params, array_flip(array_merge($required, ['status', 'custom_data'])));
+        if (isset($body['custom_data']) && is_array($body['custom_data'])) {
+            $body['custom_data'] = (object)$body['custom_data'];
+        }
+
+        return self::request('', [
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => $body,
+        ]);
+    }
+
+    /**
      * Update the facility identified in the path using its writable API fields.
      */
     public static function updateFacility(string $facilityId, array $params)

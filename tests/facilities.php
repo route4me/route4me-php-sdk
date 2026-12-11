@@ -48,11 +48,18 @@ $payload = [
 $updateFileHandle = tmpfile();
 fwrite($updateFileHandle, json_encode($payload + ['facility_id' => 'ignored']));
 fflush($updateFileHandle);
+$createPayload = $payload;
+$createPayload['status'] = 1;
+$createPayload['custom_data'] = ['region' => 'north', 'obsolete' => null];
+$createFileHandle = tmpfile();
+fwrite($createFileHandle, json_encode($createPayload + ['facility_id' => 'ignored']));
+fflush($createFileHandle);
 $cases = [
     [['list'], 'GET', '', ['page' => '1', 'per_page' => '20'], null, 200, '{"data":[]}'],
     [['get', $id], 'GET', $pathId, [], null, 200, '{"facility_alias":"Example"}'],
     [['types'], 'GET', '/types', [], null, 200, '{"data":[{"facility_type_id":2}]}'],
     [['type', '2'], 'GET', '/types/2', [], null, 200, '{"facility_type_id":2}'],
+    [['create', stream_get_meta_data($createFileHandle)['uri']], 'POST', '', [], $createPayload, 200, '{"facility_id":"new-site","status":1}'],
     [['update', $id, stream_get_meta_data($updateFileHandle)['uri']], 'PUT', $pathId, [], $payload, 200, '{"facility_alias":"Example"}'],
     [['delete', $id], 'DELETE', $pathId, [], null, 204, ''],
 ];
@@ -77,6 +84,38 @@ foreach ($cases as [$args, $method, $path, $query, $body, $status, $response]) {
     }
 }
 fclose($updateFileHandle);
+fclose($createFileHandle);
+
+$requiredFields = $createPayload;
+unset($requiredFields['status'], $requiredFields['custom_data']);
+$response = '{"facility_id":"new-site"}';
+$status = 200;
+foreach ([[], ['custom_data' => null], ['custom_data' => []]] as $optional) {
+    $input = $requiredFields + $optional;
+    $original = $input;
+    $expectedBody = $input;
+    if (isset($expectedBody['custom_data'])) {
+        $expectedBody['custom_data'] = (object)[];
+    }
+    if (Facilities::createFacility($input) !== ['facility_id' => 'new-site']
+        || $request[CURLOPT_POSTFIELDS] !== json_encode($expectedBody)
+        || $input !== $original) {
+        throw new RuntimeException('Facility creation changed optional fields or input');
+    }
+}
+$status = 406;
+$response = '{"error":"Invalid facility type"}';
+$creationError = false;
+
+try {
+    Facilities::createFacility($requiredFields);
+} catch (ApiError $error) {
+    $creationError = $error->getCode() === 406 && $error->getMessage() === 'Invalid facility type'
+        && $error->getSource() === $response;
+}
+if (!$creationError) {
+    throw new RuntimeException('Facility creation lost the API error details');
+}
 
 $status = 200;
 $response = '{"data":[]}';
@@ -87,6 +126,19 @@ if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($filters)
     throw new RuntimeException('Incorrect facility list filters');
 }
 $before = $transfers;
+foreach (array_keys($requiredFields) as $missing) {
+    $incomplete = $requiredFields;
+    unset($incomplete[$missing]);
+
+    try {
+        Facilities::createFacility($incomplete);
+    } catch (BadParam $error) {
+        if ($before === $transfers) {
+            continue;
+        }
+    }
+    throw new RuntimeException('Incomplete facility creation started a transfer');
+}
 foreach ([['getFacility', ['.']], ['deleteFacility', ['..']], ['updateFacility', ['', $payload]], ['updateFacility', [$id, []]]] as [$method, $args]) {
     try {
         Facilities::$method(...$args);
