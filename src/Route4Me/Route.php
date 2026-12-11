@@ -3,6 +3,7 @@
 namespace Route4Me;
 
 use Route4Me\Enum\Endpoint;
+use Route4Me\Exception\BadParam;
 use Route4Me\Vehicles\Vehicle;
 
 /**
@@ -461,6 +462,30 @@ class Route extends Common
         return $result;
     }
 
+    /**
+     * Move existing destinations to the given positions on the destination route.
+     * The JSON object can contain addresses with route_destination_id and sequence_no.
+     * @return mixed Complete decoded route response.
+     * @throws BadParam
+     * @throws Exception\ApiError
+     */
+    public function moveAddressesToRoute(string $routeId, string $routeJson)
+    {
+        if (trim($routeId) === '' || !is_object(json_decode($routeJson))) {
+            throw new BadParam('Supply a destination route ID and a route update JSON object.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::ROUTE_V4,
+            'method' => 'PUT',
+            'query' => ['route_id' => $routeId],
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body_raw' => true,
+            'body' => $routeJson,
+        ]);
+    }
+
     public function resequenceRoute($params)
     {
         $allQueryFields = ['route_id', 'route_destination_id'];
@@ -605,16 +630,18 @@ class Route extends Common
      */
     public function updateRoute($params)
     {
-        $allQueryFields = ['route_id', 'reoptimize', 'route_destination_id'];
+        $allQueryFields = ['route_id', 'reoptimize', 'route_destination_id', 'recompute_directions'];
         $allBodyFields = ['addresses', 'parameters', 'unlink_from_master_optimization'];
+        $body = (isset($params['addresses']) || isset($params['parameters']) || isset($params['unlink_from_master_optimization']))
+            ? Route4Me::generateRequestParameters($allBodyFields, $params)
+            : null;
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ROUTE_V4,
             'method' => 'PUT',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
-            'body' => (isset($params['addresses']) || isset($params['parameters']) || isset($params['unlink_from_master_optimization']))
-                            ? Route4Me::generateRequestParameters($allBodyFields, $params)
-                            : null,
+            'body' => $body,
+            'HTTPHEADER' => isset($params['recompute_directions']) && $body !== null ? 'Content-Type: application/json' : null,
         ]);
 
         return $result;
@@ -726,6 +753,46 @@ class Route extends Common
         ]);
 
         return $result;
+    }
+
+    /**
+     * Rename one explicit route using the published form action.
+     * @return mixed Complete decoded response, including success and error fields.
+     */
+    public function renameRoute($routeId, $routeName)
+    {
+        if (!is_string($routeId) || trim($routeId) === '' || !is_string($routeName)) {
+            throw new BadParam('Supply an explicit route ID and a route name string.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::ROUTE_RENAME,
+            'method' => 'POST',
+            'query' => ['format' => 'json'],
+            'HTTPHEADER' => 'Content-Type: application/x-www-form-urlencoded',
+            'body_raw' => true,
+            'body' => http_build_query(['route_name' => $routeName, 'route_id' => $routeId], '', '&', PHP_QUERY_RFC1738),
+        ]);
+    }
+
+    /**
+     * Remove one destination using the V4 route endpoint.
+     * @return mixed Complete decoded response, including the deleted field.
+     */
+    public function removeRouteDestination($routeId, $routeDestinationId)
+    {
+        if (!is_string($routeId) || trim($routeId) === ''
+            || (!is_string($routeDestinationId) && !is_int($routeDestinationId)) || trim((string)$routeDestinationId) === '') {
+            throw new BadParam('Supply an explicit route ID and route destination ID.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => Endpoint::ROUTE_V4,
+            'method' => 'DELETE',
+            'query' => ['route_id' => $routeId, 'route_destination_id' => $routeDestinationId, 'format' => 'json'],
+        ]);
     }
 
     public function deleteRoutes($route_id)

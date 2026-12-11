@@ -182,6 +182,41 @@ class Address extends Common
         return $address;
     }
 
+    /**
+     * Set visited status through the route action using a textual boolean.
+     */
+    public static function setVisitedViaRouteAction(string $routeId, $addressId, int $memberId, bool $visited)
+    {
+        return self::sendVisitedAction(Endpoint::ROUTE_VISITED_ACTION, $routeId, $addressId, $memberId, [
+            'is_visited' => $visited ? 'true' : 'false',
+            'format' => 'json',
+        ]);
+    }
+
+    /**
+     * Set visited status through the address action using a numeric flag.
+     */
+    public static function setVisitedViaAddressAction(string $routeId, $addressId, int $memberId, bool $visited)
+    {
+        return self::sendVisitedAction(Endpoint::ADDRESS_VISITED_ACTION, $routeId, $addressId, $memberId, [
+            'is_visited' => (int)$visited,
+        ]);
+    }
+
+    private static function sendVisitedAction(string $path, string $routeId, $addressId, int $memberId, array $flags)
+    {
+        if (trim($routeId) === '' || (!is_int($addressId) && !is_string($addressId)) || trim((string)$addressId) === '') {
+            throw new \InvalidArgumentException('A route ID and an address ID are required.');
+        }
+
+        return Route4Me::makeRequst([
+            'baseUrl' => Endpoint::BASE_URL,
+            'url' => $path,
+            'method' => 'PUT',
+            'query' => ['route_id' => $routeId, 'address_id' => $addressId, 'member_id' => $memberId] + $flags,
+        ]);
+    }
+
     public function deleteAddress()
     {
         $address = Route4Me::makeRequst([

@@ -26,6 +26,10 @@ class Endpoint
 
     const UPDATE_ADDRESS_VISITED = '/actions/address/update_address_visited.php';
 
+    const ROUTE_VISITED_ACTION = '/api/route/mark_address_visited.php';
+
+    const ADDRESS_VISITED_ACTION = '/api/address/update_address_visited.php';
+
     const ADDRESS_BOOK_V4 = '/api.v4/address_book.php';
 
     const ADDRESS_BOOK_GROUP = '/api.v4/address_book_group.php';
@@ -77,6 +81,8 @@ class Endpoint
     const ROUTE_V4 = '/api.v4/route.php';
 
     const ROUTE_DUPLICATE = '/actions/duplicate_route.php';
+
+    const ROUTE_RENAME = '/actions/route/rename_route.php';
 
     const ROUTES_DELETE = '/actions/delete_routes.php';
 

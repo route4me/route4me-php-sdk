@@ -32,6 +32,23 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check filtered route requests offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/filtered-route-requests.php
+
+      - name: Check V5 destination updates and deletion
+        run: php tests/route-destinations.php
+
+      - name: Check destination lookup offline
+        run: php tests/destination-lookup.php
+
+      - name: Check route recomputation and existing path reads offline
+        run: php tests/route-recompute.php
+
+      - name: Check route rename, destination removal and address moves offline
+        run: php tests/route-actions.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 

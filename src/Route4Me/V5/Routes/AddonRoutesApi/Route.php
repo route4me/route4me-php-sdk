@@ -192,6 +192,49 @@ class Route extends DataObjectBase
         }
     }
 
+    /**
+     * List routes matching the supplied filters, preserving the data, links and meta envelope.
+     */
+    public static function getRoutesList(array $filters, array $pagination = [])
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::RoutesList,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'query' => Route4Me::generateRequestParameters(['page', 'per_page'], $pagination),
+            'body' => ['filters' => (object)$filters],
+        ]);
+    }
+
+    /**
+     * Search the V5.1 route collection using a JSON criteria object.
+     */
+    public static function getRoutesByFilter(array $criteria)
+    {
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::RoutesSearch,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => (object)$criteria,
+        ]);
+    }
+
+    /**
+     * Read routes scheduled in the supplied date range and time zone, newest creation first.
+     */
+    public static function getRoutesByDateTimeZone(string $start, string $end, string $timezone, int $page = 1, int $perPage = 30)
+    {
+        return self::getRoutesByFilter([
+            'filters' => ['query' => '', 'schedule_date' => [$start, $end]],
+            'order_by' => [['route_created_unix', 'desc']],
+            'timezone' => $timezone,
+            'page' => $page,
+            'per_page' => $perPage,
+        ]);
+    }
+
     public function getAllRoutesWithPagination($params)
     {
         $allQueryFields = RouteParametersQuery::getAllProperties();
@@ -446,17 +489,19 @@ class Route extends DataObjectBase
 
     public function updateRoute($params)
     {
-        $allQueryFields = ['route_id', 'reoptimize', 'route_destination_id'];
+        $allQueryFields = ['route_id', 'reoptimize', 'route_destination_id', 'recompute_directions'];
         $allBodyFields = ['addresses', 'parameters', 'unlink_from_master_optimization'];
+        $body = (isset($params['addresses']) || isset($params['parameters']) || isset($params['unlink_from_master_optimization']))
+            ? Route4Me::generateRequestParameters($allBodyFields, $params)
+            : null;
 
         $result = Route4Me::makeRequst([
             'url' => EndpointV4::ROUTE_V4,
             'baseUrl' => EndpointV4::BASE_URL,
             'method' => 'PUT',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
-            'body' => (isset($params['addresses']) || isset($params['parameters']) || isset($params['unlink_from_master_optimization']))
-                            ? Route4Me::generateRequestParameters($allBodyFields, $params)
-                            : null,
+            'body' => $body,
+            'HTTPHEADER' => isset($params['recompute_directions']) && $body !== null ? 'Content-Type: application/json' : null,
         ]);
 
         return $result;
