@@ -185,6 +185,7 @@ foreach ($directionsCases as $name => [$params, $flag, $expectedFlags, $expected
 }
 
 $GLOBALS['capturedRequest'] = null;
+
 try {
     OptimizationProblem::updateWithDirections([], false);
     throw new RuntimeException('Expected a missing optimization ID to be rejected');
