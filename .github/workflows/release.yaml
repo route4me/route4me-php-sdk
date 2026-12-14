@@ -5,7 +5,14 @@ on:
     branches: [master]
 
 jobs:
+  security:
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/sdk-security.yml
+
   release:
+    needs: security
     name: release
     runs-on: ubuntu-latest
     permissions:
