@@ -3,6 +3,7 @@
 namespace Route4Me;
 
 use Countable;
+use InvalidArgumentException;
 use Route4Me\Enum\Endpoint;
 
 class OptimizationProblem extends Common
@@ -200,6 +201,18 @@ class OptimizationProblem extends Common
      */
     public static function update($params)
     {
+        return self::updateWithDirections($params, null);
+    }
+
+    /**
+     * Update an optimization and choose whether the API returns directions.
+     *
+     * @param array|object $params The same query and body fields accepted by update().
+     * @param bool|null $showDirections True requests directions, false disables them, and null omits the flag.
+     * @throws InvalidArgumentException When setting the flag without an optimization problem ID.
+     */
+    public static function updateWithDirections($params, ?bool $showDirections)
+    {
         $allQueryFields = ['optimization_problem_id', 'reoptimize'];
         $allBodyFields = ['addresses', 'parameters'];
         $query = null;
@@ -225,6 +238,14 @@ class OptimizationProblem extends Common
             ) {
                 $body = Route4Me::generateRequestParameters($allBodyFields, $params);
             }
+        }
+
+        if ($showDirections !== null) {
+            $optimizationId = $query['optimization_problem_id'] ?? null;
+            if (!is_string($optimizationId) || $optimizationId === '') {
+                throw new InvalidArgumentException('An optimization problem ID is required when setting show_directions.');
+            }
+            $query['show_directions'] = $showDirections;
         }
 
         $optimize = Route4Me::makeRequst([

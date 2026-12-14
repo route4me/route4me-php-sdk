@@ -144,6 +144,56 @@ class CountableUpdateParameters implements Countable
     }
 }
 
+// Existing callers can pass extra fields without opting into directions.
+$legacyUpdate = $arrayParams + ['show_directions' => true];
+OptimizationProblem::update($legacyUpdate);
+parse_str(parse_url($GLOBALS['capturedRequest'][CURLOPT_URL], PHP_URL_QUERY), $legacyQuery);
+if ($legacyQuery !== ['optimization_problem_id' => 'offline-optimization']) {
+    throw new RuntimeException('Direct update unexpectedly sent the directions flag');
+}
+
+$directionsModel = clone $configuredModel;
+$directionsModel->optimization_problem_id = 'id &/1';
+$directionsModel->reoptimize = false;
+$options = ['optimization_problem_id' => 'id &/1', 'reoptimize' => true] + $body;
+$directionsCases = [
+    'enable directions on an array' => [$options, true, ['reoptimize' => '1', 'show_directions' => '1'], $body],
+    'disable directions on a model' => [$directionsModel, false, ['reoptimize' => '0', 'show_directions' => '0'],
+        ['addresses' => [], 'parameters' => $directionsModel->parameters]],
+    'omit directions on an object' => [(object)['optimization_problem_id' => 'id &/1'], null, [], null],
+];
+foreach ($directionsCases as $name => [$params, $flag, $expectedFlags, $expectedBody]) {
+    $before = serialize($params);
+    $GLOBALS['capturedRequest'] = null;
+    $result = OptimizationProblem::updateWithDirections($params, $flag);
+    $request = $GLOBALS['capturedRequest'];
+    $url = parse_url($request[CURLOPT_URL]);
+    parse_str($url['query'] ?? '', $query);
+    if ($request[CURLOPT_CUSTOMREQUEST] !== 'PUT' || $url['host'] !== 'offline.invalid'
+        || $url['path'] !== Endpoint::OPTIMIZATION_PROBLEM
+        || $query !== ['optimization_problem_id' => 'id &/1'] + $expectedFlags
+        || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
+    ) {
+        throw new RuntimeException('Unexpected directions request for ' . $name);
+    }
+    if (($request[CURLOPT_POSTFIELDS] ?? null) !== ($expectedBody === null ? null : json_encode($expectedBody))
+        || $result !== ['optimization_problem_id' => 'offline-optimization', 'state' => 4]
+        || serialize($params) !== $before
+    ) {
+        throw new RuntimeException('Directions update changed the body, response or input for ' . $name);
+    }
+}
+
+$GLOBALS['capturedRequest'] = null;
+try {
+    OptimizationProblem::updateWithDirections([], false);
+    throw new RuntimeException('Expected a missing optimization ID to be rejected');
+} catch (\InvalidArgumentException $expected) {
+    if ($GLOBALS['capturedRequest'] !== null) {
+        throw new RuntimeException('Directions update sent a request without an optimization ID');
+    }
+}
+
 // Direct update keeps its supplied flag and body representation for both input shapes.
 $directCases = [
     'route parameter model' => [$configuredModel->parameters, true],
