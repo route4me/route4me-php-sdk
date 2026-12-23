@@ -3,9 +3,12 @@
 namespace Route4Me\V5\Routes;
 
 use Route4Me\Common as Common;
+use Route4Me\OptimizationCustomData;
 
-class RouteParameters extends Common
+class RouteParameters extends Common implements \JsonSerializable
 {
+    use OptimizationCustomData;
+
     public $is_upload;
     public $rt;
     public $route_name;
@@ -87,8 +90,9 @@ class RouteParameters extends Common
     {
         $routeParams = new self();
 
-        $fields = array_keys(get_object_vars($routeParams));
+        // Custom data is set through an optimization or the route custom-data endpoint.
+        unset($routeParams->custom_data);
 
-        return $fields;
+        return array_keys(get_object_vars($routeParams));
     }
 }

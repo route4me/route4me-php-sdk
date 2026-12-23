@@ -35,6 +35,9 @@ jobs:
       - name: Check optimization reoptimization requests
         run: php tests/reoptimize.php
 
+      - name: Check typed optimization custom data
+        run: php tests/optimization-custom-data.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
