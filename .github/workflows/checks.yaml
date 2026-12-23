@@ -36,6 +36,11 @@ jobs:
         run: php tests/base-url-isolation.php
       - name: Check multipart header detection
         run: php tests/multipart-headers.php
+      - name: Check reused connection interfaces
+        run: php tests/curl-interface.php
+
+      - name: Check native interface options without transfers
+        run: php tests/curl-interface-native.php
 
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
