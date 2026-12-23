@@ -199,7 +199,6 @@ class Vehicle extends Common
 
     public function __construct()
     {
-        Route4Me::setBaseUrl('');
     }
 
     /** Creates a vehicle.
@@ -213,6 +212,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::Vehicles,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $vehicleParams),
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
@@ -232,6 +232,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleId),
+            'baseUrl' => '',
             'method' => 'DELETE',
         ]);
 
@@ -249,6 +250,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::Vehicles,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
         ]);
@@ -268,6 +270,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::VehicleTemporary,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $vehicleParams),
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
@@ -288,6 +291,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::VehicleExecuteOrder,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $vehicleParams),
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
@@ -307,6 +311,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::VehicleLocation,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $vehicleParams),
         ]);
@@ -325,6 +330,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']),
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => null,
         ]);
@@ -341,6 +347,7 @@ class Vehicle extends Common
     {
         $response = Route4Me::makeRequst([
             'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']) . '/track',
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => null,
         ]);
@@ -359,6 +366,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::VehicleLicense,
+            'baseUrl' => '',
             'method' => 'GET',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $vehicleParams),
         ]);
@@ -378,6 +386,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::VehicleSearch,
+            'baseUrl' => '',
             'method' => 'POST',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $searchParams),
             'HTTPHEADERS' => ['Content-Type: application/json', 'Accept: application/json'],
@@ -398,6 +407,7 @@ class Vehicle extends Common
 
         $response = Route4Me::makeRequst([
             'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']),
+            'baseUrl' => '',
             'method' => 'PATCH',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $vehicleParams),
             'HTTPHEADER' => 'Content-Type: application/json',

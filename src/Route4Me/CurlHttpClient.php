@@ -2,11 +2,14 @@
 
 namespace Route4Me;
 
+use WeakReference;
+
 class CurlHttpClient
 {
     public $ch;
     public $debug = false;
     public $error_msg;
+    private $interfaceBindings = [];
 
     public function __construct($debug = false)
     {
@@ -91,19 +94,15 @@ class CurlHttpClient
      */
     public function sendPostData($url, $postdata, $ip = null, $timeout = 10)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         //set various curl options first
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
         // return into a variable rather than displaying it
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -140,6 +139,10 @@ class CurlHttpClient
      */
     public function fetchUrl($url, $ip = null, $timeout = 5)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
 
@@ -147,15 +150,6 @@ class CurlHttpClient
         curl_setopt($this->ch, CURLOPT_HTTPGET, true);
         // return into a variable rather than displaying it
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -188,20 +182,16 @@ class CurlHttpClient
      */
     public function fetchIntoFile($url, $fp, $ip = null, $timeout = 5)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
         //set method to get
         curl_setopt($this->ch, CURLOPT_HTTPGET, true);
         // store data into file rather than displaying it
         curl_setopt($this->ch, CURLOPT_FILE, $fp);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -236,20 +226,15 @@ class CurlHttpClient
      */
     public function sendMultipartPostData($url, $postdata, $file_field_array = [], $ip = null, $timeout = 30)
     {
+        if (!$this->setRequestInterface($ip)) {
+            return false;
+        }
+
         //set various curl options first
         // set url to post to
         curl_setopt($this->ch, CURLOPT_URL, $url);
         // return into a variable rather than displaying it
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-
-        //bind to specific ip address if it is sent trough arguments
-        if ($ip) {
-            if ($this->debug) {
-                echo "Binding to ip $ip\n";
-            }
-
-            curl_setopt($this->ch, CURLOPT_INTERFACE, $ip);
-        }
 
         //set curl function timeout to $timeout
         curl_setopt($this->ch, CURLOPT_TIMEOUT, $timeout);
@@ -287,7 +272,7 @@ class CurlHttpClient
                 if (strpos(PHP_OS, 'WIN') !== false) {
                     $var_value = str_replace('/', '\\', $var_value);
                 } // win hack
-                $file_field_array[$var_name] = '@' . $var_value;
+                $file_field_array[$var_name] = new \CURLFile($var_value);
             }
         }
 
@@ -308,6 +293,54 @@ class CurlHttpClient
         } else {
             return $result;
         }
+    }
+
+    /**
+     * Change only bindings set by this client, without owning public handles.
+     */
+    private function setRequestInterface($ip)
+    {
+        $handleKey = is_object($this->ch) ? spl_object_id($this->ch) : (int)$this->ch;
+        $binding = $this->interfaceBindings[$handleKey] ?? null;
+        if ($binding instanceof WeakReference && $binding->get() !== $this->ch) {
+            unset($this->interfaceBindings[$handleKey]);
+        }
+        if (!$ip && !isset($this->interfaceBindings[$handleKey])) {
+            return true;
+        }
+        if ($ip && $this->debug) {
+            echo "Binding to ip $ip\n";
+        }
+        if (!curl_setopt($this->ch, CURLOPT_INTERFACE, $ip ?: '')) {
+            if ($this->debug) {
+                echo "Error Occured in Curl\n";
+                echo $this->getErrorMsg();
+            }
+
+            return false;
+        }
+        if ($ip) {
+            if (!isset($this->interfaceBindings[$handleKey])) {
+                // Prune only when recording another bound handle, never on the
+                // ordinary unbound path or repeated calls on the same handle.
+                if ($this->interfaceBindings !== []) {
+                    $resources = is_resource($this->ch) ? get_resources('curl') : [];
+                    foreach ($this->interfaceBindings as $key => $previousBinding) {
+                        if (($previousBinding instanceof WeakReference && $previousBinding->get() === null)
+                            || (is_int($previousBinding) && !isset($resources[$previousBinding]))) {
+                            unset($this->interfaceBindings[$key]);
+                        }
+                    }
+                }
+                $this->interfaceBindings[$handleKey] = is_object($this->ch)
+                    ? WeakReference::create($this->ch)
+                    : (int)$this->ch;
+            }
+        } else {
+            unset($this->interfaceBindings[$handleKey]);
+        }
+
+        return true;
     }
 
     /**
@@ -376,6 +409,7 @@ class CurlHttpClient
         //close curl session and free up resources
         if (PHP_VERSION_ID < 80000) {
             curl_close($this->ch);
+            unset($this->interfaceBindings[(int)$this->ch]);
         }
         $this->ch = null;
     }
@@ -401,6 +435,12 @@ function curlExecRedir($ch)
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_VERBOSE, false);
     $data = curl_exec($ch);
+    if ($data === false) {
+        $curl_loops = 0;
+
+        return false;
+    }
+
     $data = str_replace("\r", "\n", str_replace("\r\n", "\n", $data));
     list($header, $data) = explode("\n\n", $data, 2);
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -409,35 +449,25 @@ function curlExecRedir($ch)
     //echo "**  Got headers: \n$header\n\n";
 
     if ($http_code == 301 || $http_code == 302) {
-        // If we're redirected, we should revert to GET
-        curl_setopt($ch, CURLOPT_HTTPGET, true);
-
         $matches = [];
-        preg_match('/Location:\s*(.*?)(\n|$)/i', $header, $matches);
-        $url = @parse_url(trim($matches[1]));
-
-        if (!$url) {
-            //couldn't process the url to redirect to
+        if (!preg_match('/^Location:[ \t]*([^\n]*)$/im', $header, $matches)) {
             $curl_loops = 0;
 
             return $data;
         }
 
-        $last_url = parse_url(curl_getinfo($ch, CURLINFO_EFFECTIVE_URL));
-        if (empty($url['scheme'])) {
-            $url['scheme'] = $last_url['scheme'];
+        $new_url = curlResolveRedirectUrl(
+            curl_getinfo($ch, CURLINFO_EFFECTIVE_URL),
+            trim($matches[1], " \t")
+        );
+        if ($new_url === null) {
+            $curl_loops = 0;
+
+            return $data;
         }
 
-        if (empty($url['host'])) {
-            $url['host'] = $last_url['host'];
-        }
-
-        if (empty($url['path'])) {
-            $url['path'] = $last_url['path'];
-        }
-
-        $new_url = $url['scheme'] . '://' . $url['host'] . $url['path'] . (!empty($url['query']) ? '?' . $url['query'] : '');
-        //echo "Being redirected to $new_url\n";
+        // If we're redirected, we should revert to GET.
+        curl_setopt($ch, CURLOPT_HTTPGET, true);
         curl_setopt($ch, CURLOPT_URL, $new_url);
 
         return curlExecRedir($ch);
@@ -446,4 +476,111 @@ function curlExecRedir($ch)
 
         return $data;
     }
+}
+
+/**
+ * Resolve a Location reference using RFC 3986 section 5.2.
+ * @internal
+ */
+function curlResolveRedirectUrl($baseUrl, $reference)
+{
+    if ($reference === '') {
+        return null;
+    }
+
+    // Keep absent and empty query components distinct, including on PHP 7.4.
+    $parse = static function ($value) {
+        if (preg_match('/[\x00-\x20\x7f]|%(?![0-9a-f]{2})/i', $value) || strpos($value, '\\') !== false) {
+            return null;
+        }
+
+        $pattern = '~^(?:([a-z][a-z0-9+.-]*):)?(?://([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#([^#]*))?$~iD';
+        if (!preg_match($pattern, $value, $parts, PREG_UNMATCHED_AS_NULL)) {
+            return null;
+        }
+
+        if ($parts[2] !== null && ($parts[2] === '' || parse_url('http://' . $parts[2]) === false)) {
+            return null;
+        }
+
+        if ($parts[1] === null && $parts[2] === null && strpos(explode('/', $parts[3], 2)[0], ':') !== false) {
+            return null;
+        }
+
+        return ['scheme' => $parts[1], 'authority' => $parts[2], 'path' => $parts[3], 'query' => $parts[4], 'fragment' => $parts[5]];
+    };
+
+    $target = $parse($reference);
+    if ($target === null) {
+        return null;
+    }
+
+    if ($target['scheme'] !== null && $target['authority'] === null) {
+        return null;
+    }
+
+    if ($target['scheme'] === null) {
+        $base = $parse($baseUrl);
+        if ($base === null || $base['scheme'] === null || $base['authority'] === null) {
+            return null;
+        }
+        $target['scheme'] = $base['scheme'];
+        if ($target['authority'] === null) {
+            $target['authority'] = $base['authority'];
+            if ($target['path'] === '') {
+                $target['path'] = $base['path'];
+                $target['query'] = $target['query'] ?? $base['query'];
+            } else {
+                if ($target['path'][0] !== '/') {
+                    $lastSlash = strrpos($base['path'], '/');
+                    $directory = $lastSlash === false ? '' : substr($base['path'], 0, $lastSlash + 1);
+                    if ($base['authority'] !== null && $base['path'] === '') {
+                        $directory = '/';
+                    }
+                    $target['path'] = $directory . $target['path'];
+                }
+                $target['path'] = curlRemoveRedirectDotSegments($target['path']);
+            }
+        } else {
+            $target['path'] = curlRemoveRedirectDotSegments($target['path']);
+        }
+    } else {
+        $target['path'] = curlRemoveRedirectDotSegments($target['path']);
+    }
+
+    return $target['scheme'] . ':'
+        . ($target['authority'] === null ? '' : '//' . $target['authority'])
+        . $target['path']
+        . ($target['query'] === null ? '' : '?' . $target['query'])
+        . ($target['fragment'] === null ? '' : '#' . $target['fragment']);
+}
+
+/**
+ * @internal
+ */
+function curlRemoveRedirectDotSegments($path)
+{
+    $result = '';
+    while ($path !== '') {
+        if (strpos($path, '../') === 0) {
+            $path = substr($path, 3);
+        } elseif (strpos($path, './') === 0) {
+            $path = substr($path, 2);
+        } elseif (strpos($path, '/./') === 0 || $path === '/.') {
+            $path = '/' . substr($path, 3);
+        } elseif (strpos($path, '/../') === 0 || $path === '/..') {
+            $path = '/' . substr($path, 4);
+            $lastSlash = strrpos($result, '/');
+            $result = $lastSlash === false ? '' : substr($result, 0, $lastSlash);
+        } elseif ($path === '.' || $path === '..') {
+            $path = '';
+        } else {
+            $nextSlash = strpos($path, '/', $path[0] === '/' ? 1 : 0);
+            $length = $nextSlash === false ? strlen($path) : $nextSlash;
+            $result .= substr($path, 0, $length);
+            $path = substr($path, $length);
+        }
+    }
+
+    return $result;
 }
