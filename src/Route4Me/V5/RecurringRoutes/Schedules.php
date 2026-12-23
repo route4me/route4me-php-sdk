@@ -96,7 +96,7 @@ class Schedules extends Common
             }
         }
 
-        return null;
+        return [];
     }
 
     /**
@@ -133,11 +133,11 @@ class Schedules extends Common
 
             return [
                 'schedules' => $schedules,
-                'page_info' => new PageInfo($result['links'], $result['meta']),
+                'page_info' => new PageInfo($result['links'] ?? null, $result['meta'] ?? null),
             ];
         }
 
-        return null;
+        return [];
     }
 
     /**
@@ -267,7 +267,7 @@ class Schedules extends Common
             }
         }
 
-        return null;
+        return [];
     }
 
     /**
@@ -304,11 +304,11 @@ class Schedules extends Common
 
             return [
                 'route_schedules' => $route_schedules,
-                'page_info' => new PageInfo($result['links'], $result['meta']),
+                'page_info' => new PageInfo($result['links'] ?? null, $result['meta'] ?? null),
             ];
         }
 
-        return null;
+        return [];
     }
 
     /**

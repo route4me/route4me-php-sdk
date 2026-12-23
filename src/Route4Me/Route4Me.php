@@ -234,6 +234,10 @@ class Route4Me
             curl_close($ch);
         }
 
+        if ($result === false) {
+            throw new ApiError($curlError, (int)$code);
+        }
+
         $json = null;
         if (strpos($result, '<?xml') > -1) {
             $xml = simplexml_load_string($result);
