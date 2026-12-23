@@ -179,6 +179,17 @@ $problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
 var_dump($problem);
 ```
 
+To attach custom data to the routes an optimization creates, set a string map on its route parameters before calling `optimize()`. Both the V4 and V5 optimization models support this field.
+
+```php
+$parameters->custom_data = ['customer_ref' => 'A-1024', 'shift' => 'night'];
+$optimizationParams->setParameters($parameters);
+$problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
+$savedCustomData = $problem->parameters->custom_data;
+```
+
+For a V4 optimization update, leave `custom_data` unset or set it to `null` to omit it. Set it to `[]` on the route parameter model to send an empty JSON object and clear the map.
+
 ### Multiple Depot Multiple driver route optimization
 
 ```php
