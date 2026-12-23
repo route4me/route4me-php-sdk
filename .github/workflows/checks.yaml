@@ -34,6 +34,8 @@ jobs:
 
       - name: Check V5 and telematics host isolation
         run: php tests/base-url-isolation.php
+      - name: Check multipart header detection
+        run: php tests/multipart-headers.php
 
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
