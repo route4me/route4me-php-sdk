@@ -56,6 +56,8 @@ jobs:
           composer dump-autoload --classmap-authoritative --no-dev --no-plugins --no-scripts
           php tests/geopoint-autoload.php
           php tests/geopoint-autoload.php legacy-first
+      - name: Check vehicle array and object parameters
+        run: php tests/vehicle-array-params.php
 
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php

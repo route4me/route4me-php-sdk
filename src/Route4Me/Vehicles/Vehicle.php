@@ -153,7 +153,7 @@ class Vehicle extends Common
      */
     public function updateVehicle($params)
     {
-        $vehicleID = $params->vehicle_id ?? null;
+        $vehicleID = is_array($params) ? ($params['vehicle_id'] ?? null) : ($params->vehicle_id ?? null);
 
         $allBodyFields = Route4Me::getObjectProperties(new self(), ['vehicle_id']);
 
@@ -194,7 +194,7 @@ class Vehicle extends Common
      */
     public function removeVehicle($params)
     {
-        $vehicleID = $params->vehicle_id ?? null;
+        $vehicleID = is_array($params) ? ($params['vehicle_id'] ?? null) : ($params->vehicle_id ?? null);
 
         $response = Route4Me::makeRequst([
             'baseUrl' => Endpoint::WH_BASE_URL,
