@@ -41,7 +41,7 @@ The new methods are `Affiliates::createAffiliate/setAffiliateActive`, `Admins::c
 | Participant connection | `participant_user_id`, `name`, `vendor_id`, `validate_remote_credentials`, `api_key`, `vehicle_position_refresh_rate` |
 | User vendor | `password`, `email`, `vendor_id`, `phone_number`, `last_name`, `website`, `company_name`, `first_name` |
 
-The connection's body `api_key` is a connection credential. The configured account API key remains in the query. `participant_user_id` in its JSON body is passed explicitly, independently of the path argument. Keep credentials in the input file and do not print returned account data.
+For `participants connection-create`, the SDK sends the account key from `R4M_API_KEY` as a Bearer token in the `Authorization` header. Put the telematics connection credential in the JSON file's `api_key` field. Supply `participant_user_id` in the file independently of the participant ID in the request path. Keep the file private and avoid logging returned account data.
 
 The draw methods read table pages using multipart `start`, `length` and `draw` fields; they do not import records. Returned `data`, `recordsTotal`, `recordsFiltered` and `draw` are preserved.
 

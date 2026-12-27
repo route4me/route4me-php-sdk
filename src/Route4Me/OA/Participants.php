@@ -36,7 +36,8 @@ class Participants
     /**
      * @param array|object $params participant_user_id, name, vendor_id,
      *     validate_remote_credentials, api_key and vehicle_position_refresh_rate.
-     *     The body api_key is the connection credential, not the account query key.
+     *     The body api_key authenticates the connection. The SDK sends the
+     *     configured account key as a Bearer token in the Authorization header.
      */
     public function createTelematicsConnection($participantId, $params)
     {

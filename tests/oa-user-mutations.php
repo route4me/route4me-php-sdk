@@ -19,28 +19,31 @@ spl_autoload_register(static function ($class) {
     }
 });
 
-function curl_init()
-{
-    return (object)['options' => []];
-}
-
+// Let the native extension validate the options. Intercept the transfer before any network I/O.
 function curl_setopt_array($handle, $options)
 {
-    $handle->options = $options;
+    if (!\curl_setopt_array($handle, $options)) {
+        throw new RuntimeException('cURL rejected the request options');
+    }
+    $GLOBALS['requestOptions'] = $options;
 
     return true;
 }
 
 function curl_setopt($handle, $option, $value)
 {
-    $handle->options[$option] = $value;
+    if (!\curl_setopt($handle, $option, $value)) {
+        throw new RuntimeException('cURL rejected request option ' . $option);
+    }
+    $GLOBALS['requestOptions'][$option] = $value;
 
     return true;
 }
 
 function curl_exec($handle)
 {
-    $GLOBALS['requests'][] = $handle->options;
+    $GLOBALS['requests'][] = $GLOBALS['requestOptions'];
+    unset($GLOBALS['requestOptions']);
 
     return $GLOBALS['responseBody'];
 }
@@ -52,15 +55,6 @@ function curl_getinfo($handle, $option)
     }
 
     return $GLOBALS['responseCode'];
-}
-
-function curl_error($handle)
-{
-    return '';
-}
-
-function curl_close($handle)
-{
 }
 
 function checkUserMutation($path, $method, array $query, $body, $encoding, $tokenAuth)
