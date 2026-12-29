@@ -193,6 +193,7 @@ class Route4Me
                 case 'POST':
                     if (isset($body)) {
                         if (isset($options['HTTPHEADER'])
+                            && is_string($options['HTTPHEADER'])
                             && strpos($options['HTTPHEADER'], 'multipart/form-data') !== false) {
                             $bodyData = $body;
                         } else {
@@ -209,7 +210,7 @@ class Route4Me
                 case 'PATCH':
                     if (isset($body)) {
                         $bodyData = json_encode($body);
-                        if (isset($options['HTTPHEADER'])) {
+                        if (isset($options['HTTPHEADER']) && is_string($options['HTTPHEADER'])) {
                             if (strpos($options['HTTPHEADER'], 'multipart/form-data') !== false) {
                                 $bodyData = $body;
                             }

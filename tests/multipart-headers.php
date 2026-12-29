@@ -50,6 +50,9 @@ $cases = [
     'multipart at offset zero' => ['multipart/form-data', true],
     'multipart after prefix' => ['Content-Type: multipart/form-data', true],
     'JSON header' => ['Content-Type: application/json', false],
+    'array JSON header' => [['Content-Type: application/json'], false],
+    'array multipart header' => [['Content-Type: multipart/form-data'], false],
+    'empty array header' => [[], false],
     'missing header' => [null, false],
 ];
 
@@ -58,6 +61,11 @@ foreach (['POST', 'PATCH'] as $method) {
         $body = ['description' => 'An upload & note', 'count' => 0, 'enabled' => false];
         if ($multipart) {
             $body['upload'] = new CURLFile('fixtures/offline-upload.txt', 'text/plain', 'upload.txt');
+        }
+        if (is_array($header)) {
+            $body['addresses'] = [
+                ['address' => '123 Example Street', 'lat' => 40.5, 'lng' => -73.5],
+            ];
         }
         $options = [
             'baseUrl' => 'https://offline.invalid',
