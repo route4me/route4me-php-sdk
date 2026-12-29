@@ -490,7 +490,7 @@ function curlResolveRedirectUrl($baseUrl, $reference)
 
     // Keep absent and empty query components distinct, including on PHP 7.4.
     $parse = static function ($value) {
-        if (preg_match('/[\x00-\x20\x7f]|%(?![0-9a-f]{2})/i', $value) || strpos($value, '\\') !== false) {
+        if (preg_match('/[\x00-\x1f\x7f]/', $value)) {
             return null;
         }
 
@@ -499,7 +499,14 @@ function curlResolveRedirectUrl($baseUrl, $reference)
             return null;
         }
 
-        if ($parts[2] !== null && ($parts[2] === '' || parse_url('http://' . $parts[2]) === false)) {
+        // Some servers send literal percent signs and backslashes in paths and queries.
+        // Keep the stricter checks on the authority and fragment.
+        foreach ([$parts[2], $parts[5]] as $component) {
+            if ($component !== null && (strpos($component, '\\') !== false || preg_match('/%(?![0-9a-f]{2})/i', $component))) {
+                return null;
+            }
+        }
+        if ($parts[2] !== null && ($parts[2] === '' || strpos($parts[2], ' ') !== false || parse_url('http://' . $parts[2]) === false)) {
             return null;
         }
 
@@ -548,11 +555,13 @@ function curlResolveRedirectUrl($baseUrl, $reference)
         $target['path'] = curlRemoveRedirectDotSegments($target['path']);
     }
 
-    return $target['scheme'] . ':'
+    $url = $target['scheme'] . ':'
         . ($target['authority'] === null ? '' : '//' . $target['authority'])
         . $target['path']
         . ($target['query'] === null ? '' : '?' . $target['query'])
         . ($target['fragment'] === null ? '' : '#' . $target['fragment']);
+
+    return str_replace(' ', '%20', $url);
 }
 
 /**
