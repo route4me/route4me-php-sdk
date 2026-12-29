@@ -269,6 +269,11 @@ class CurlHttpClient
         // set multipart form data - file array field-value pairs
         if (!empty($file_field_array)) {
             foreach ($file_field_array as $var_name => $var_value) {
+                if ($var_value === '' || $var_value === null) {
+                    unset($file_field_array[$var_name]);
+                    continue;
+                }
+
                 if (strpos(PHP_OS, 'WIN') !== false) {
                     $var_value = str_replace('/', '\\', $var_value);
                 } // win hack
@@ -278,7 +283,9 @@ class CurlHttpClient
 
         // set post data
         $result_post = array_merge($post_array, $file_field_array);
-        curl_setopt($this->ch, CURLOPT_POSTFIELDS, $result_post);
+        if (!curl_setopt($this->ch, CURLOPT_POSTFIELDS, $result_post)) {
+            return false;
+        }
 
         //and finally send curl request
         $result = curlExecRedir($this->ch);
