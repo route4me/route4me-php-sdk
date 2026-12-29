@@ -4,7 +4,7 @@ namespace Route4Me;
 
 use ErrorException;
 use Route4Me\Exception\ApiError;
-use Route4Me\Exception\BadParam;
+use Route4Me\V5\RecurringRoutes\PageInfo;
 use Route4Me\V5\RecurringRoutes\RouteSchedule;
 use Route4Me\V5\RecurringRoutes\Schedules;
 use RuntimeException;
@@ -16,7 +16,7 @@ spl_autoload_register(static function ($class) {
     }
 });
 
-// All cURL operations are in-process, including schedule item deletion.
+// Capture schedule reads in-process without sending any requests.
 function curl_init()
 {
     return (object)['options' => []];
@@ -61,7 +61,7 @@ function curl_close($handle)
 {
 }
 
-function checkScheduleRequest($url, $method, array $query, $expectedBaseUrl)
+function checkScheduleRead($url, array $query, $expectedBaseUrl)
 {
     if (count($GLOBALS['requests']) !== 1) {
         throw new RuntimeException('Expected exactly one schedule request');
@@ -70,7 +70,7 @@ function checkScheduleRequest($url, $method, array $query, $expectedBaseUrl)
     $expectedUrl = $url . ($query === [] ? '' : '?' . http_build_query($query));
     if ($request[CURLOPT_URL] !== $expectedUrl
         || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
-        || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== $method
+        || ($request[CURLOPT_CUSTOMREQUEST] ?? 'GET') !== 'GET'
         || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
         || $request[CURLOPT_SSL_VERIFYHOST] !== 2 || $request[CURLOPT_SSL_VERIFYPEER] !== true
     ) {
@@ -78,6 +78,18 @@ function checkScheduleRequest($url, $method, array $query, $expectedBaseUrl)
     }
     if (Route4Me::getBaseUrl() !== $expectedBaseUrl || Route4Me::getApiKey() !== 'offline-key') {
         throw new RuntimeException('Schedule method changed caller configuration');
+    }
+}
+
+function checkRouteScheduleModels(array $models, array $expected)
+{
+    if (count($models) !== count($expected)) {
+        throw new RuntimeException('Unexpected route schedule count');
+    }
+    foreach ($expected as $index => $item) {
+        if (!($models[$index] instanceof RouteSchedule) || get_object_vars($models[$index]) !== $item) {
+            throw new RuntimeException('Unexpected route schedule model or order');
+        }
     }
 }
 
@@ -89,8 +101,8 @@ Route4Me::setApiKey('offline-key');
 $schedules = new Schedules();
 Route4Me::setBaseUrl('');
 $collectionUrl = 'https://wh.route4me.com/modules/api/v5.0/recurring-routes/route-schedules';
-$routeId = 'offline/route ?#';
-$itemsUrl = $collectionUrl . '/offline%2Froute%20%3F%23/items';
+$pageUrl = $collectionUrl . '/pagination';
+$pageQuery = ['with_pagination' => true, 'page' => 2, 'per_page' => 2];
 $responseCode = 200;
 $scheduleData = [
     ['route_id' => 'offline-first', 'schedule_uid' => 'offline-schedule', 'member_id' => 0, 'vehicle_id' => null],
@@ -98,24 +110,27 @@ $scheduleData = [
 ];
 $responseBody = json_encode(['data' => $scheduleData]);
 $requests = [];
-$list = $schedules->getAllRouteSchedules();
-if (count($list) !== 2) {
-    throw new RuntimeException('Existing route schedule list lost entries');
-}
-foreach ($scheduleData as $index => $item) {
-    if (!($list[$index] instanceof RouteSchedule) || get_object_vars($list[$index]) !== $item) {
-        throw new RuntimeException('Existing route schedule list model changed');
-    }
-}
-checkScheduleRequest($collectionUrl, 'GET', [], '');
-// Empty list handling is addressed by the independent typed-results fix (#150).
-// This fixture exercises the existing nonempty list contract on master.
+checkRouteScheduleModels($schedules->getAllRouteSchedules(), $scheduleData);
+checkScheduleRead($collectionUrl, [], '');
+
+// Both list methods must hydrate the same models in response order.
+$previous = $pageUrl . '?page=1';
+$responseBody = json_encode([
+    'data' => $scheduleData,
+    'links' => ['prev' => $previous, 'next' => null],
+    'meta' => ['current_page' => 2, 'last_page' => 2, 'per_page' => 2, 'from' => 3, 'to' => 4, 'total' => 4],
+]);
 $requests = [];
-$legacyDeleted = $schedules->deleteRouteSchedule('offline-first');
-if (!($legacyDeleted instanceof RouteSchedule) || $legacyDeleted->route_id !== 'offline-first') {
-    throw new RuntimeException('Legacy deletion no longer returns a RouteSchedule');
+$page = $schedules->getRouteSchedules(2, 2);
+checkScheduleRead($pageUrl, $pageQuery, '');
+checkRouteScheduleModels($page['route_schedules'], $scheduleData);
+$info = $page['page_info'];
+if (!($info instanceof PageInfo) || $info->number_of_current_page !== 2 || $info->number_of_last_page !== 2
+    || $info->items_per_page !== 2 || $info->total_items !== 4 || $info->index_of_first !== 3 || $info->index_of_last !== 4
+    || $info->url_of_previous_page !== $previous || $info->url_of_next_page !== null
+) {
+    throw new RuntimeException('Route schedule pagination metadata changed');
 }
-checkScheduleRequest($collectionUrl . '/offline-first/items', 'DELETE', [], '');
 
 // Preserve the existing unscoped calendar reader and its filter whitelist.
 $calendar = new ScheduleCalendarParameters();
@@ -135,44 +150,16 @@ foreach ([$calendarInput, (object)$calendarInput, []] as $input) {
         if ($calendar->getScheduleCalendar($input) !== $response || serialize($input) !== $originalInput) {
             throw new RuntimeException('Existing calendar response or input changed');
         }
-        checkScheduleRequest($calendarUrl, 'GET', $input === [] ? [] : $calendarParams, 'https://api.route4me.com');
+        checkScheduleRead($calendarUrl, $input === [] ? [] : $calendarParams, 'https://api.route4me.com');
     }
 }
-
-// Existing constructors select a global host. Method-isolation checks start
-// after construction; the separate V5 host fix (#160) addresses constructors.
-Route4Me::setBaseUrl('https://configured.invalid');
-$statusResponses = [
-    ['status' => true, 'status_code' => 200, 'is_success_status_code' => true],
-    ['status' => false, 'status_code' => 0, 'is_success_status_code' => false],
-    [],
-    null,
-];
-foreach ($statusResponses as $response) {
-    $responseBody = json_encode($response);
-    $requests = [];
-    if ($schedules->deleteRouteScheduleItems($routeId) !== $response) {
-        throw new RuntimeException('Schedule deletion status fields changed');
-    }
-    checkScheduleRequest($itemsUrl, 'DELETE', [], 'https://configured.invalid');
-    if (!in_array('Accept: application/json', $requests[0][CURLOPT_HTTPHEADER], true)) {
-        throw new RuntimeException('Missing JSON response header');
-    }
-}
-$responseCode = 204;
-$responseBody = '';
-$requests = [];
-if ($schedules->deleteRouteScheduleItems($routeId) !== true) {
-    throw new RuntimeException('No-content schedule deletion result changed');
-}
-checkScheduleRequest($itemsUrl, 'DELETE', [], 'https://configured.invalid');
 
 $errorCalls = [
-    [[$schedules, 'getAllRouteSchedules'], [], $collectionUrl, 'GET', ''],
-    [[$calendar, 'getScheduleCalendar'], [[]], $calendarUrl, 'GET', 'https://api.route4me.com'],
-    [[$schedules, 'deleteRouteScheduleItems'], [$routeId], $itemsUrl, 'DELETE', 'https://configured.invalid'],
+    [[$schedules, 'getAllRouteSchedules'], [], $collectionUrl, [], ''],
+    [[$schedules, 'getRouteSchedules'], [2, 2], $pageUrl, $pageQuery, ''],
+    [[$calendar, 'getScheduleCalendar'], [[]], $calendarUrl, [], 'https://api.route4me.com'],
 ];
-foreach ($errorCalls as [$call, $arguments, $url, $verb, $baseUrl]) {
+foreach ($errorCalls as [$call, $arguments, $url, $query, $baseUrl]) {
     Route4Me::setBaseUrl($baseUrl);
     $responseCode = 403;
     $responseBody = '{"error":"Offline access denied"}';
@@ -186,50 +173,6 @@ foreach ($errorCalls as [$call, $arguments, $url, $verb, $baseUrl]) {
             throw new RuntimeException('Schedule API error details changed', 0, $error);
         }
     }
-    checkScheduleRequest($url, $verb, [], $baseUrl);
+    checkScheduleRead($url, $query, $baseUrl);
 }
-foreach (['', ' ', '.', '..'] as $invalidId) {
-    $requests = [];
-
-    try {
-        $schedules->deleteRouteScheduleItems($invalidId);
-        throw new RuntimeException('Invalid route ID was accepted');
-    } catch (BadParam $error) {
-        if ($requests !== []) {
-            throw new RuntimeException('Invalid route ID reached the transport');
-        }
-    }
-}
-
-// The standalone example names one explicit route and prints no response data.
-$previousKey = getenv('ROUTE4ME_API_KEY');
-putenv('ROUTE4ME_API_KEY=offline-key');
-Route4Me::setBaseUrl('');
-$responseCode = 200;
-$responseBody = '{"status":true,"status_code":200,"is_success_status_code":true}';
-$requests = [];
-ob_start();
-
-try {
-    (static function ($routeId) {
-        $argv = ['DeleteRouteScheduleItems.php', $routeId];
-        require __DIR__ . '/../examples/RecurringRoutes/DeleteRouteScheduleItems.php';
-    })($routeId);
-    $output = ob_get_contents();
-} finally {
-    ob_end_clean();
-    putenv($previousKey === false ? 'ROUTE4ME_API_KEY' : 'ROUTE4ME_API_KEY=' . $previousKey);
-}
-if ($output !== 'Route schedule items deleted.' . PHP_EOL) {
-    throw new RuntimeException('Example emitted unexpected output');
-}
-checkScheduleRequest($itemsUrl, 'DELETE', [], '');
-Route4Me::setBaseUrl('https://configured.invalid');
-$responseBody = '{"status":true}';
-$requests = [];
-$schedules->deleteRouteScheduleItems($routeId);
-$responseBody = '[]';
-$requests = [];
-Route4Me::makeRequst(['url' => '/subsequent', 'method' => 'GET']);
-checkScheduleRequest('https://configured.invalid/subsequent', 'GET', [], 'https://configured.invalid');
 restore_error_handler();

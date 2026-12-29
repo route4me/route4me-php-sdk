@@ -32,7 +32,7 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
-      - name: Check route schedule requests offline
+      - name: Check route schedule lists and calendar offline
         run: php tests/route-schedules.php
 
       - name: Check URL path encoding of IDs
