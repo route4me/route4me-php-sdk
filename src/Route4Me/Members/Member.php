@@ -195,9 +195,9 @@ class Member extends \Route4Me\Common
         } catch (\Exception $ex) {
             $errorText = $ex->getMessage();
             $response = null;
-        } finally {
-            return $response;
         }
+
+        return $response;
     }
 
     public static function newAccountRegistration($params, &$errorText)
@@ -220,9 +220,9 @@ class Member extends \Route4Me\Common
         } catch (\Exception $ex) {
             $response = null;
             $errorText = 'Cannot registrate new account <br> ' . $ex->getMessage();
-        } finally {
-            return $response;
         }
+
+        return $response;
     }
 
     public static function validateSession($params)
@@ -267,9 +267,9 @@ class Member extends \Route4Me\Common
             ]);
         } catch (\Exception $ex) {
             $response = null;
-        } finally {
-            return $response;
         }
+
+        return $response;
     }
 
     public static function purchaseUserLicense($params)
