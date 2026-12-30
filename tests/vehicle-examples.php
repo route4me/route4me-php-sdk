@@ -2,6 +2,8 @@
 
 namespace Route4Me;
 
+use Route4Me\Exception\ApiError;
+use Route4Me\V5\Vehicles\DataTypes\Vehicle;
 use RuntimeException;
 
 function curl_setopt_array($handle, $options)
@@ -22,12 +24,12 @@ function curl_exec($handle)
 {
     ++$GLOBALS['transfers'];
 
-    return '{"ok":true}';
+    return $GLOBALS['response'] ?? '{"ok":true}';
 }
 
 function curl_getinfo($handle, $option)
 {
-    return 200;
+    return $GLOBALS['status'] ?? 200;
 }
 
 putenv('ROUTE4ME_API_KEY=offline');
@@ -35,8 +37,8 @@ $transfers = 0;
 $ids = ['vehicle-a', 'vehicle-b'];
 $cases = [
     ['GetVehicleLocations', $ids, 'GET', '/vehicles/location', ['ids' => $ids], null],
-    ['GetVehicleTrack', [$ids[0]], 'GET', '/vehicles/vehicle-a/track', [], null],
-    ['SearchVehicles', $ids, 'POST', '/vehicles/search', [], ['vehicle_ids' => $ids]],
+    ['GetVehicleTrack', [$ids[0]], 'GET', '/tracking-history/vehicle/vehicle-a', [], null],
+    ['SearchVehicles', array_merge(['38.25', '-85.75'], $ids), 'POST', '/vehicles/search', [], ['vehicle_ids' => $ids, 'lat' => 38.25, 'lng' => -85.75]],
     ['GetVehicleByLicensePlate', ['A B+1'], 'GET', '/vehicles/license', ['vehicle_license_plate' => 'A B+1'], null],
     ['CreateTemporaryVehicle', [$ids[0], 'PLATE', '123'], 'POST', '/vehicles/assign', [], [
         'vehicle_id' => $ids[0], 'vehicle_license_plate' => 'PLATE', 'assigned_member_id' => '123', 'force_assignment' => false,
@@ -51,6 +53,7 @@ $cases = [
     ['CreateVehicleProfile', ['Freight'], 'POST', '/vehicle-profiles', [], [
         'name' => 'Freight', 'height' => 3.5, 'width' => 2.5, 'length' => 16, 'height_units' => 'm',
         'width_units' => 'm', 'length_units' => 'm', 'is_predefined' => false, 'is_default' => false,
+        'weight' => 12000, 'weight_units' => 'kg', 'max_weight_per_axle' => 6000, 'max_weight_per_axle_units' => 'kg',
     ]],
 ];
 foreach ($cases as [$name, $arguments, $method, $path, $query, $expectedBody]) {
@@ -89,5 +92,28 @@ foreach ($cases as [$name, $arguments, $method, $path, $query, $expectedBody]) {
     }
     if ($body !== $expectedBody) {
         throw new RuntimeException('Incorrect request body for ' . $name);
+    }
+}
+
+// The public track reader retains the full response and normal API error details.
+$response = '{"data":[],"metadata":{"count":0}}';
+$vehicle = new Vehicle();
+$before = $transfers;
+if ($vehicle->getVehicleTrack(['vehicle_id' => 'vehicle +2']) !== json_decode($response, true)
+    || $transfers !== $before + 1
+    || $options[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/tracking-history/vehicle/vehicle%20%2B2'
+    || isset($options[CURLOPT_POSTFIELDS]) || !empty($options[CURLOPT_POST])
+) {
+    throw new RuntimeException('Vehicle tracking history response or encoded path changed');
+}
+$status = 404;
+$response = '{"error":"Vehicle not found"}';
+
+try {
+    $vehicle->getVehicleTrack(['vehicle_id' => 'missing']);
+    throw new RuntimeException('Vehicle tracking error was suppressed');
+} catch (ApiError $error) {
+    if ($error->getCode() !== 404 || $error->getMessage() !== 'Vehicle not found' || $error->getSource() !== $response) {
+        throw new RuntimeException('Vehicle tracking error details changed', 0, $error);
     }
 }

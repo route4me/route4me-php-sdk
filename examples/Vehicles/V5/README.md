@@ -5,13 +5,13 @@ Install the SDK dependencies with Composer and set `ROUTE4ME_API_KEY` in your en
 | Script | Arguments | Operation |
 | --- | --- | --- |
 | GetVehicleLocations.php | `VEHICLE_ID [VEHICLE_ID ...]` | Read the latest locations for the listed vehicles. |
-| GetVehicleTrack.php | `VEHICLE_ID` | Read a vehicle’s track. |
-| SearchVehicles.php | `VEHICLE_ID [VEHICLE_ID ...]` | Search by vehicle IDs. |
+| GetVehicleTrack.php | `VEHICLE_ID` | Read `/tracking-history/vehicle/{vehicle_id}`. |
+| SearchVehicles.php | `LATITUDE LONGITUDE VEHICLE_ID [VEHICLE_ID ...]` | Search by vehicle IDs and coordinates. |
 | GetVehicleByLicensePlate.php | `LICENSE_PLATE` | Look up a vehicle by plate. |
 | GetVehicleProfiles.php | none | Read the first page of profiles. |
 | GetVehicleProfileById.php | `PROFILE_ID` | Read one vehicle profile. |
 | CreateTemporaryVehicle.php | `VEHICLE_ID LICENSE_PLATE MEMBER_ID` | Assign the vehicle to the member for one hour. |
 | ExecuteVehicleOrder.php | `VEHICLE_ID LATITUDE LONGITUDE` | Submit a vehicle order at the given coordinates. |
-| CreateVehicleProfile.php | `PROFILE_NAME` | Create a profile using the dimensions shown in the example. |
+| CreateVehicleProfile.php | `PROFILE_NAME` | Create a profile using the dimensions, weight and maximum axle weight shown in the example. |
 | UpdateVehicleProfile.php | `PROFILE_ID NEW_NAME` | Rename a profile. |
 | DeleteVehicleProfile.php | `PROFILE_ID` | Delete the specified profile. |
