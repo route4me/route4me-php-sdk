@@ -58,6 +58,8 @@ class Endpoint
 
     const VehicleLocation = self::MAIN_HOST . '/vehicles/location';
 
+    const VehicleSyncTelematics = self::MAIN_HOST . '/vehicles/sync/pending';
+
     const VehicleProfiles = self::MAIN_HOST . '/vehicle-profiles';
 
     const VehicleLicense = self::MAIN_HOST . '/vehicles/license';
@@ -87,6 +89,8 @@ class Endpoint
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Telematicx Platform">
+
+    const TELEMATICS_ACCOUNT_CONNECTIONS = self::MAIN_HOST . '/telematics/connections';
 
     const STAGING_HOST = 'https://virtserver.swaggerhub.com/Route4Me/telematics-gateway/1.0.0';
 
