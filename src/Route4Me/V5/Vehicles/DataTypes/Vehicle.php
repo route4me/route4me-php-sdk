@@ -340,7 +340,7 @@ class Vehicle extends Common
     public function getVehicleTrack($vehicleParams)
     {
         $response = Route4Me::makeRequst([
-            'url' => Endpoint::Vehicles . '/' . Route4Me::pathSegment($vehicleParams['vehicle_id']) . '/track',
+            'url' => Endpoint::MAIN_HOST . '/tracking-history/vehicle/' . Route4Me::pathSegment($vehicleParams['vehicle_id']),
             'method' => 'GET',
             'query' => null,
         ]);
