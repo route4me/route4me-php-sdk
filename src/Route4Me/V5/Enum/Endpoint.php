@@ -150,6 +150,8 @@ class Endpoint
 
     const ADDRESSES = self::MAIN_HOST . '/address-book/addresses';
 
+    const LOCATIONS = self::MAIN_HOST . '/address-book/locations';
+
     const ADDRESSES_BATCH_CREATE = self::MAIN_HOST . '/address-book/addresses/batch-create';
 
     const ADDRESSES_INDEX_ALL = self::MAIN_HOST . '/address-book/addresses/index/all';
