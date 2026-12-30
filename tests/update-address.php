@@ -82,6 +82,12 @@ $v5Address = new AddressV5();
 $v5Address->alias = 'V5 model';
 $v5NonDepot = clone $v5Address;
 $v5NonDepot->is_depot = false;
+class ExtendedAddress extends Address
+{
+    public $customer_field = 'keep';
+    protected $internal_state = 'omit';
+    private $private_state = 'omit';
+}
 
 $cases = [
     'default properties' => [[], null, []],
@@ -102,6 +108,7 @@ $cases = [
     'explicit empty address takes precedence' => [['addresses' => [$storedAddress], 'parameters' => $parameters], [], []],
     'explicit model address' => [[], $modelAddress, $modelPayload],
     'explicit depot model' => [[], $depotAddress, $depotPayload],
+    'extended model' => [[], new ExtendedAddress(), ['customer_field' => 'keep']],
     'explicit false and null' => [[], $explicitValues, $explicitValues],
     'explicit empty model' => [[], new Address(), []],
     'explicit V5 model' => [[], $v5Address, ['alias' => 'V5 model']],

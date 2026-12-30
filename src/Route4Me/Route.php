@@ -650,10 +650,14 @@ class Route extends Common
                 : (is_array($this->parameters) ? $this->parameters : []);
         }
 
-        if ($body instanceof Address || $body instanceof \Route4Me\V5\Addresses\Address) {
-            $omitDefaultDepot = $body instanceof Address && ($body->is_depot ?? null) === false;
-            $body = $body->toArray();
-            if ($omitDefaultDepot) {
+        if ($body instanceof Address || $body instanceof V5\Addresses\Address) {
+            $model = $body;
+            $body = $model->toArray();
+            if (get_class($model) !== Address::class && get_class($model) !== V5\Addresses\Address::class) {
+                // Restrict subclass fields to public properties.
+                $body = array_intersect_key($body, (array)$model);
+            }
+            if ($model instanceof Address && ($body['is_depot'] ?? null) === false) {
                 unset($body['is_depot']);
             }
         }

@@ -494,9 +494,13 @@ class Route extends DataObjectBase
         }
 
         if ($body instanceof \Route4Me\Address || $body instanceof Address) {
-            $omitDefaultDepot = $body instanceof \Route4Me\Address && ($body->is_depot ?? null) === false;
-            $body = $body->toArray();
-            if ($omitDefaultDepot) {
+            $model = $body;
+            $body = $model->toArray();
+            if (get_class($model) !== \Route4Me\Address::class && get_class($model) !== Address::class) {
+                // Restrict subclass fields to public properties.
+                $body = array_intersect_key($body, (array)$model);
+            }
+            if ($model instanceof \Route4Me\Address && ($body['is_depot'] ?? null) === false) {
                 unset($body['is_depot']);
             }
         }
