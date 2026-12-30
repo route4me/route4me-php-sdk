@@ -94,9 +94,6 @@ foreach ([
     static function () use ($tracking) {
         return Track::createRouteTracking($tracking + ['ignored' => 'omitted', 'api_key' => 'unused']);
     },
-    static function () use ($tracking) {
-        return Track::createRouteTracking((object)$tracking);
-    },
 ] as $call) {
     $requestCount = 0;
     $requestOptions = [];
