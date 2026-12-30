@@ -85,6 +85,11 @@ $cases = [
         '/route%3F%231?limit=5',
         ['results' => [], 'total' => 0],
     ],
+    'route with omitted filters' => [
+        [['route_id' => 'example', 'start_cursor' => 'next', 'member_id' => null, 'start' => null, 'end' => null]],
+        '/example?start_cursor=next',
+        ['results' => []],
+    ],
 ];
 
 foreach ($cases as $name => [$arguments, $expectedQuery, $response]) {
@@ -116,6 +121,19 @@ foreach (['', ' ', '..', 'route/other', []] as $invalid) {
     } catch (BadParam $error) {
         if ($requestCount !== 0) {
             throw new RuntimeException('Invalid route ID reached the transport');
+        }
+    }
+}
+
+foreach ([['member_id' => 42], ['start' => 0], ['end' => 0], ['start' => 0, 'end' => 1700000000]] as $filters) {
+    $requestCount = 0;
+
+    try {
+        $activities->getActivityFeed(['route_id' => 'example'] + $filters);
+        throw new RuntimeException('Route feed accepted an unsupported member or date filter');
+    } catch (BadParam $error) {
+        if ($requestCount !== 0) {
+            throw new RuntimeException('Unsupported route filters reached the transport');
         }
     }
 }
