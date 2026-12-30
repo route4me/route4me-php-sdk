@@ -194,7 +194,7 @@ class Endpoint
 
     const ORDERS_GROUP_ASSIGN_PROFILE = self::MAIN_HOST . '/orders/aggregation/assign-optimization-profile';
 
-    const ORDER_CUSTOM_FIELDS_STANDALONE = self::MAIN_HOST . '/order-custom-user-fields';
+    const ORDER_CUSTOM_FIELDS_STANDALONE = self::MAIN_HOST . '/orders/custom-fields';
 
     const ORDER_CREATE = self::ORDER . '/create';
 

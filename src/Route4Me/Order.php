@@ -184,7 +184,7 @@ class Order extends Common
      */
     public static function filterOrders($params = null)
     {
-        $body = Route4Me::generateRequestParameters(['filter'], $params);
+        $body = Route4Me::generateRequestParameters(['filter', 'limit', 'offset'], $params);
         $filterFields = [
             'query', 'display', 'scheduled_for_YYMMDD', 'tracking_numbers',
             'created_timestamp_start', 'created_timestamp_end', 'terms', 'statuses',
@@ -195,7 +195,6 @@ class Order extends Common
             'url' => Endpoint::ORDER_V4,
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
-            'query' => Route4Me::generateRequestParameters(['limit', 'offset'], $params),
             'body' => $body,
         ]);
     }
@@ -203,7 +202,7 @@ class Order extends Common
     /**
      * Retrieve order changes since a previously known timestamp.
      *
-     * @param array|object|null $params Optional last_known_ts query parameter.
+     * @param array|object|null $params Required last_known_ts, with optional cursor and limit query parameters.
      * @return mixed The complete decoded changes response.
      */
     public static function getOrdersUpdates($params = null)
@@ -211,7 +210,7 @@ class Order extends Common
         return Route4Me::makeRequst([
             'url' => Endpoint::ORDER_CHANGES,
             'method' => 'GET',
-            'query' => Route4Me::generateRequestParameters(['last_known_ts'], $params),
+            'query' => Route4Me::generateRequestParameters(['last_known_ts', 'cursor', 'limit'], $params),
         ]);
     }
 

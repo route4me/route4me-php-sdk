@@ -123,10 +123,10 @@ $filter = [
 ];
 $cases = [
     [[Order::class, 'filterOrders'], ['limit' => 0, 'offset' => 0, 'filter' => $filter + ['unsupported' => 'ignored']],
-        'https://offline.invalid/custom/api.v4/order.php', 'POST', ['limit' => '0', 'offset' => '0'],
-        ['filter' => $filter], ['filter' => []], ['results' => [['order_id' => 1]], 'total' => 1]],
-    [[Order::class, 'getOrdersUpdates'], ['last_known_ts' => 0],
-        'https://offline.invalid/custom/api.v4/orders/changes.php', 'GET', ['last_known_ts' => '0'],
+        'https://offline.invalid/custom/api.v4/order.php', 'POST', [],
+        ['filter' => $filter, 'limit' => 0, 'offset' => 0], ['filter' => []], ['results' => [['order_id' => 1]], 'total' => 1]],
+    [[Order::class, 'getOrdersUpdates'], ['last_known_ts' => 0, 'cursor' => 'next /+?', 'limit' => 10],
+        'https://offline.invalid/custom/api.v4/orders/changes.php', 'GET', ['last_known_ts' => '0', 'cursor' => 'next /+?', 'limit' => '10'],
         null, null, ['data' => [['order_id' => 1, 'updated_timestamp' => '0']]]],
     [[$orders, 'getArchivedOrders'], ['cursor' => '', 'per_page' => 0, 'filters' => ['day_added' => ['2026-01-01'], 'unsupported' => 'ignored']],
         'https://wh.route4me.com/modules/api/v5.0/orders/archive', 'POST', [],
@@ -135,9 +135,9 @@ $cases = [
     [[$orders, 'getOrderHistory'], ['order_id' => 0, 'tracking_number' => '0007 /?&+'],
         'https://wh.route4me.com/modules/api/v5.0/orders/history', 'GET', ['order_id' => '0', 'tracking_number' => '0007 /?&+'],
         null, null, ['next_page_cursor' => 'offline-next', 'results' => []]],
-    [[$orders, 'getOrderGroups'], ['filters' => ['scheduled_for_range' => ['2026-01-01', '2026-01-02'], 'statuses' => [0, 1], 'unsupported' => 'ignored']],
+    [[$orders, 'getOrderGroups'], ['filters' => ['scheduled_for_range' => ['2026-01-01', '2026-01-02'], 'statuses' => [2, 15, 19], 'unsupported' => 'ignored'], 'page' => 2, 'per_page' => 10],
         'https://wh.route4me.com/modules/api/v5.0/orders/aggregation/combined', 'POST', [],
-        ['filters' => ['scheduled_for_range' => ['2026-01-01', '2026-01-02'], 'statuses' => [0, 1]]], ['filters' => []],
+        ['filters' => ['scheduled_for_range' => ['2026-01-01', '2026-01-02'], 'statuses' => [2, 15, 19]], 'page' => 2, 'per_page' => 10], ['filters' => []],
         ['data' => ['items' => [['id' => 'offline-group']]]]],
 ];
 
@@ -228,7 +228,7 @@ foreach ([[], ['data' => []], ['data' => [$standaloneField]]] as $response) {
     if ($customFields->get() !== $response) {
         throw new RuntimeException('Standalone custom-field IDs or envelope were lost');
     }
-    checkOrderQueryRequest('https://wh.route4me.com/modules/api/v5.0/order-custom-user-fields', 'GET', []);
+    checkOrderQueryRequest('https://wh.route4me.com/modules/api/v5.0/orders/custom-fields', 'GET', []);
 }
 
 $errorCases = [

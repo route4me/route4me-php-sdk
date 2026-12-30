@@ -555,12 +555,12 @@ class Orders extends Common
     /**
      * Retrieve combined order groups using scheduled-date and status filters.
      *
-     * @param array|object|null $params filters.scheduled_for_range and filters.statuses.
+     * @param array|object|null $params filters.scheduled_for_range, filters.statuses, page and per_page.
      * @return mixed The complete decoded aggregation response, including data.items.
      */
     public function getOrderGroups($params = null)
     {
-        $body = Route4Me::generateRequestParameters(['filters'], $params);
+        $body = Route4Me::generateRequestParameters(['filters', 'page', 'per_page'], $params);
         $body['filters'] = (object)Route4Me::generateRequestParameters(
             ['scheduled_for_range', 'statuses'],
             $body['filters'] ?? null

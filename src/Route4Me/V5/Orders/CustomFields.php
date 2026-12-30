@@ -6,12 +6,12 @@ use Route4Me\Route4Me;
 use Route4Me\V5\Enum\Endpoint;
 
 /**
- * Standalone V5 custom fields, distinct from orders-platform custom fields.
+ * V5 order custom fields with the complete response envelope.
  */
 class CustomFields
 {
     /**
-     * Retrieve standalone custom fields while retaining numeric field IDs.
+     * Retrieve order custom fields from the orders/custom-fields resource.
      *
      * @return mixed The complete decoded response, including its data envelope.
      */
