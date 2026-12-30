@@ -69,7 +69,10 @@ $filter = [
         'valid' => true,
     ],
     'fields' => ['address_id', 'address_alias', 'first_name'],
-    'order_by' => [['address_1', 'desc'], ['first_name', 'asc']],
+    'limit' => 100,
+    'offset' => 10000,
+    'display' => 'all',
+    'bounding_box' => ['top' => 39, 'left' => -86, 'bottom' => 38, 'right' => -85],
 ];
 $params = $filter + ['unrelated_field' => 'not part of this request'];
 $cases = [
@@ -90,9 +93,9 @@ $cases = [
     ],
     'empty filtered addresses' => [
         'getAddressesByGroupFilter',
-        [$params],
+        [array_replace($params, ['offset' => 0])],
         Endpoint::ADDRESS_BOOK_GROUPS_FILTER_ALL,
-        $filter,
+        array_replace($filter, ['offset' => 0]),
         ['fields' => [], 'results' => [], 'total' => 0],
     ],
 ];

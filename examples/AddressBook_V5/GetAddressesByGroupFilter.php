@@ -25,6 +25,9 @@ $addresses = (new AddressBookGroup())->getAddressesByGroupFilter([
         'valid' => true,
     ],
     'fields' => ['address_id', 'address_alias', 'first_name'],
-    'order_by' => [['address_1', 'desc'], ['first_name', 'asc']],
+    'limit' => 100,
+    'offset' => 0,
+    'display' => 'all',
+    'bounding_box' => null,
 ]);
 Route4Me::simplePrint($addresses);

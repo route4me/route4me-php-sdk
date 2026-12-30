@@ -27,7 +27,7 @@ class AddressBookGroup
     /**
      * Retrieve addresses matching the supplied group filter.
      *
-     * @param array $options Filter rules, requested fields and order_by pairs.
+     * @param array $options Filter rules, requested fields, limit, offset, display and bounding_box.
      * @return array The complete fields, results and total response envelope.
      */
     public function getAddressesByGroupFilter(array $options)
@@ -37,7 +37,7 @@ class AddressBookGroup
             'url' => Endpoint::ADDRESS_BOOK_GROUPS_FILTER_ALL,
             'method' => 'POST',
             'HTTPHEADER' => 'Content-Type: application/json',
-            'body' => Route4Me::generateRequestParameters(['rules', 'fields', 'order_by'], $options),
+            'body' => Route4Me::generateRequestParameters(['rules', 'fields', 'limit', 'offset', 'display', 'bounding_box'], $options),
         ]);
     }
 }
