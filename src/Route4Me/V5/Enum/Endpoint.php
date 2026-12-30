@@ -148,6 +148,10 @@ class Endpoint
 
     // </editor-fold>
 
+    const ADDRESS_BOOK_GROUPS = self::MAIN_HOST . '/address-book/groups';
+
+    const ADDRESS_BOOK_GROUPS_FILTER_ALL = self::ADDRESS_BOOK_GROUPS . '/filter/all';
+
     const ADDRESSES = self::MAIN_HOST . '/address-book/addresses';
 
     const ADDRESSES_BATCH_CREATE = self::MAIN_HOST . '/address-book/addresses/batch-create';
