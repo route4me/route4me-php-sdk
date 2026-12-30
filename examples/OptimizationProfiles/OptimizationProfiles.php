@@ -18,7 +18,11 @@ if (!class_exists(Route4Me::class)) {
 // php OptimizationProfiles.php save-entities ENTITIES_JSON_FILE
 // php OptimizationProfiles.php delete-entities ENTITIES_JSON_FILE
 // A profile file is a JSON object such as {"profile_name":"Weekday","is_default":false}.
-// Creation requires profile_name. An entity file is {"items":[...]}.
+// Creation requires profile_name. For breaks, supply break_profile_id.
+// Both create and update accept depots, routing_profile_id, equipment_types,
+// facility_equipment_types, extra_service_time_start, extra_service_time_end,
+// max_pickup_to_dropoff_time, max_time_between_stops and mixed_fleet_capacity_profiles.
+// An entity file is {"items":[...]}.
 // Deletion items contain an id. Save items can contain guid, id and parts
 // with guid, data and config objects.
 $apiKey = getenv('ROUTE4ME_API_KEY');

@@ -97,7 +97,7 @@ $update = [
     'profile_name' => 'An "escaped" profile',
     'is_default' => false,
     'avoid_highways' => false,
-    'breaks_mode_params' => [],
+    'break_profile_id' => 'offline-break',
     'depot_latitude' => 0,
     'depot_longitude' => -0.5,
     'max_stops_count' => 0,
@@ -111,6 +111,16 @@ $create = [
     'max_stops_count' => 0,
     'depots' => [['id' => null, 'title' => 'Depot A', 'extra' => ['lat' => 0, 'lng' => -0.5]]],
 ];
+$settings = [
+    'routing_profile_id' => 'offline-routing', 'equipment_types' => ['lift'],
+    'facility_equipment_types' => ['dock'], 'extra_service_time_start' => 0,
+    'extra_service_time_end' => 60, 'max_pickup_to_dropoff_time' => 300,
+    'max_time_between_stops' => 600, 'mixed_fleet_capacity_profiles' => [],
+];
+$update += $settings + ['depots' => $create['depots']];
+$create += ['break_profile_id' => 'offline-break'] + $settings;
+$unsupported = ['breaks_enabled' => true, 'breaks_mode' => 1, 'breaks_mode_params' => [],
+    'breaks_repeats_number' => 2, 'breaks_duration' => 60, 'unrelated' => 'excluded'];
 $created = ['optimization_profile_id' => 'offline-created', 'profile_name' => 'Weekday routes', 'is_default' => false];
 $savedItems = [
     [
@@ -129,7 +139,7 @@ $savedItems = [
 $saveBody = ['items' => $savedItems];
 $deleteBody = ['items' => [['id' => 'offline-first'], ['id' => 'offline-second']]];
 $cases = [
-    ['createOptimizationProfile', [$create + ['unrelated' => 'excluded']], '', 'POST', json_encode($create), $created],
+    ['createOptimizationProfile', [$create + $unsupported], '', 'POST', json_encode($create), $created],
     ['createOptimizationProfile', [['profile_name' => '0']], '', 'POST', '{"profile_name":"0"}', ['profile_name' => '0']],
     ['getOptimizationProfiles', [], '/data-list', 'GET', null, ['items' => []]],
     ['getOptimizationProfiles', [], '/data-list', 'GET', null, ['items' => [$update + ['optimization_profile_id' => 'offline-id']]]],
@@ -138,7 +148,7 @@ $cases = [
     ['saveEntities', [$saveBody + ['unrelated' => 'excluded']], '/save-entities', 'POST', json_encode($saveBody), $saveBody],
     ['saveEntities', [['items' => [8 => $savedItems[0], 12 => $savedItems[1]]]], '/save-entities', 'POST', json_encode($saveBody), ['items' => []]],
     ['deleteEntities', [$deleteBody + ['unrelated' => 'excluded']], '/delete-entities', 'POST', json_encode($deleteBody), ['items' => []]],
-    ['updateOptimizationProfile', [$profileId, $update + ['unrelated' => 'excluded']], $encodedId, 'PUT', json_encode($update), ['data' => $update]],
+    ['updateOptimizationProfile', [$profileId, $update + $unsupported], $encodedId, 'PUT', json_encode($update), ['data' => $update]],
     ['updateOptimizationProfile', [$profileId, []], $encodedId, 'PUT', '{}', ['data' => []]],
     ['updateOptimizationProfile', [$profileId, ['driver_id' => null]], $encodedId, 'PUT', '{}', ['data' => []]],
     ['deleteOptimizationProfile', [$profileId], $encodedId, 'DELETE', null, ['status' => true]],

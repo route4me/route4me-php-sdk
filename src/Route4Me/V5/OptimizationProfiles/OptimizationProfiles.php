@@ -14,7 +14,7 @@ class OptimizationProfiles
     private const PROFILE_FIELDS = [
         'profile_name', 'is_default', 'append_date_to_route_name', 'driver_id', 'vehicle_id',
         'avoid_highways', 'avoid_tolls', 'avoidance_zones_enabled', 'avoidance_zones_ids',
-        'breaks_enabled', 'breaks_mode', 'breaks_mode_params', 'breaks_repeats_number', 'breaks_duration',
+        'break_profile_id',
         'bundling_settings_is_enabled', 'bundling_settings_mode', 'bundling_settings_mode_params',
         'bundling_settings_items_mode', 'bundling_settings_items_mode_params',
         'bundling_settings_first_item_mode', 'bundling_settings_first_item_mode_params',
@@ -29,6 +29,9 @@ class OptimizationProfiles
         'service_time_override_is_enabled', 'service_time_override_duration', 'service_time_slowdown',
         'travel_time_slowdown', 'turn_avoidance', 'use_depot_as_advanced_constraint',
         'resolve_drivers_by_skills', 'speed_cap', 'speed_cap_unit',
+        'routing_profile_id', 'equipment_types', 'facility_equipment_types',
+        'extra_service_time_start', 'extra_service_time_end', 'max_pickup_to_dropoff_time',
+        'max_time_between_stops', 'mixed_fleet_capacity_profiles', 'depots',
     ];
 
     /**
@@ -53,8 +56,7 @@ class OptimizationProfiles
             throw new InvalidArgumentException('A profile name is required.');
         }
 
-        $fields = array_merge(self::PROFILE_FIELDS, ['depots']);
-        $body = array_intersect_key($params, array_flip($fields));
+        $body = array_intersect_key($params, array_flip(self::PROFILE_FIELDS));
 
         return $this->request(Endpoint::OPTIMIZATION_PROFILES, 'POST', (object)$body);
     }
