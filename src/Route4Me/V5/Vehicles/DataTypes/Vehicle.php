@@ -317,7 +317,7 @@ class Vehicle extends Common
     /**
      * Synchronize pending vehicle telematics data on the first-party V5 API.
      * @param array|object $syncParams Vehicle fields plus r4m_telematics_gateway_connection_id,
-     *     r4m_telematics_gateway_vehicle_id and external_telematics_vehicle_ids.
+     *     r4m_telematics_gateway_vehicle_id and external_telematics_vehicle_id.
      * @return mixed Complete decoded synchronized-vehicle response.
      * @throws \Route4Me\Exception\ApiError
      */
@@ -328,11 +328,13 @@ class Vehicle extends Common
             'vehicle_model_year', 'vehicle_model', 'vehicle_year_acquired', 'vehicle_cost_new',
             'purchased_new', 'license_start_date', 'license_end_date', 'is_operational', 'facility_ids',
             'member_id', 'is_deleted', 'vehicle_reg_state_id', 'vehicle_reg_country_id', 'vehicle_type_id',
-            'timestamp_added', 'fuel_type', 'external_telematics_vehicle_ids', 'timestamp_removed',
+            'timestamp_added', 'fuel_type', 'external_telematics_vehicle_id', 'timestamp_removed',
             'vehicle_profile_id', 'fuel_consumption_city', 'fuel_consumption_highway',
             'fuel_consumption_city_unit', 'fuel_consumption_highway_unit', 'mpg_city', 'mpg_highway',
             'fuel_consumption_city_uf_value', 'fuel_consumption_highway_uf_value',
             'r4m_telematics_gateway_connection_id', 'r4m_telematics_gateway_vehicle_id',
+            'vehicle_capacity_profile_id', 'client_reference_id', 'color_id', 'fuel_tank_capacity',
+            'fuel_tank_capacity_unit', 'labels', 'metadata',
         ];
 
         return Route4Me::makeRequst([
