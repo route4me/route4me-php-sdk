@@ -32,6 +32,9 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V4 and V5 optimization depots offline
+        run: php tests/optimization-depots.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 

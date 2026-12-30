@@ -50,7 +50,7 @@ class OptimizationProblemParams extends \Route4Me\Common
                     $depot = AddressV5::fromArray($depot);
                 }
 
-                $param->addAddress($address);
+                $param->addDepot($depot);
             }
         }
 
