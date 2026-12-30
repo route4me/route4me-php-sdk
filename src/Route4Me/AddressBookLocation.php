@@ -319,10 +319,11 @@ class AddressBookLocation extends Common
     }
 
     /**
-     * Save geocoded addresses from a temporary optimization to the address book.
+     * Request an asynchronous save of geocoded addresses from a temporary optimization.
+     * Only geocoded addresses are saved to the address book.
      *
      * @param string $optimizationProblemId Temporary optimization problem ID.
-     * @return bool Whether the addresses were saved.
+     * @return bool Whether the save request was accepted, not whether saving has finished.
      */
     public static function saveGeocodedAddressesToDatabase(string $optimizationProblemId) : bool
     {
@@ -333,7 +334,7 @@ class AddressBookLocation extends Common
             'body' => ['optimization_problem_id' => $optimizationProblemId],
         ]);
 
-        return is_array($result) && !empty($result['status']);
+        return is_array($result) && !empty($result['success']);
     }
 
     public static function getRandomAddressBookLocation($params)

@@ -75,9 +75,10 @@ foreach ($listCases as $name => [$arguments, $query]) {
 
 $optimizationId = 'temporary/"quoted-id';
 $saveCases = [
-    'saved' => ['{"status":true}', true],
-    'rejected' => ['{"status":false}', false],
-    'missing status' => ['{}', false],
+    'accepted' => ['{"success":true}', true],
+    'rejected' => ['{"success":false}', false],
+    'unrelated status' => ['{"status":true}', false],
+    'missing success' => ['{}', false],
     'null response' => ['null', false],
 ];
 foreach ($saveCases as $name => [$responseBody, $expected]) {
