@@ -227,6 +227,15 @@ class OptimizationProblem extends Common
             }
         }
 
+        if (isset($body['parameters']) && $body['parameters'] instanceof RouteParameters) {
+            $parameters = $body['parameters'];
+            $body['parameters'] = $parameters->toArray();
+            if (get_class($parameters) !== RouteParameters::class) {
+                // Common::toArray() can also see protected properties on subclasses.
+                $body['parameters'] = array_intersect_key($body['parameters'], (array)$parameters);
+            }
+        }
+
         $optimize = Route4Me::makeRequst([
             'url' => Endpoint::OPTIMIZATION_PROBLEM,
             'method' => 'PUT',
@@ -239,7 +248,7 @@ class OptimizationProblem extends Common
 
     private static function hasUpdateParameters($parameters)
     {
-        // Parameter models are serialized as objects, not counted as collections.
+        // Parameter models are serialized by update(), not counted as collections.
         // Arrays and Countable implementations keep their existing empty behavior.
         return (is_object($parameters) && !($parameters instanceof Countable)) || sizeof($parameters) > 0;
     }
