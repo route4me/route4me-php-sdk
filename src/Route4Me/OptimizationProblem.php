@@ -2,6 +2,7 @@
 
 namespace Route4Me;
 
+use InvalidArgumentException;
 use Route4Me\Enum\Endpoint;
 
 class OptimizationProblem extends Common
@@ -234,24 +235,41 @@ class OptimizationProblem extends Common
 
     /**
      * Update one destination within an optimization.
+     * Both IDs are required; unknown destination IDs must not be used to create a stop.
+     * Address models omit their default false is_depot value. Use an array or plain
+     * object to explicitly set is_depot to false without sending model defaults.
      *
      * @param array|object $params Optimization/destination IDs and address fields.
      * @return array The decoded optimization response.
+     * @throws InvalidArgumentException When either required ID is missing or invalid.
      */
     public static function updateDestination($params)
     {
-        $allQueryFields = ['optimization_problem_id', 'route_destination_id', 'route_id'];
-        $allBodyFields = array_diff(array_keys(get_class_vars(Address::class)), $allQueryFields);
+        $allQueryFields = ['optimization_problem_id', 'route_id'];
+        $allBodyFields = array_diff(array_keys(get_class_vars(Address::class)), array_merge($allQueryFields, ['route_destination_id']));
         if ($params instanceof Address) {
             $params = $params->toArray();
+            if (($params['is_depot'] ?? null) === false) {
+                unset($params['is_depot']);
+            }
         }
+        $ids = Route4Me::generateRequestParameters(['optimization_problem_id', 'route_destination_id'], $params);
+        $optimizationId = $ids['optimization_problem_id'] ?? null;
+        $destinationId = $ids['route_destination_id'] ?? null;
+        if (!is_string($optimizationId) || trim($optimizationId) === ''
+            || (!is_int($destinationId) && !is_string($destinationId))
+            || !preg_match('/^[1-9][0-9]*$/D', (string)$destinationId)) {
+            throw new InvalidArgumentException('An optimization problem ID and a positive route destination ID are required.');
+        }
+        $destination = ['route_destination_id' => $destinationId]
+            + Route4Me::generateRequestParameters($allBodyFields, $params);
 
         return Route4Me::makeRequst([
             'url' => Endpoint::OPTIMIZATION_PROBLEM,
             'method' => 'PUT',
             'HTTPHEADER' => 'Content-Type: application/json',
             'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
-            'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
+            'body' => ['addresses' => [$destination]],
         ]);
     }
 

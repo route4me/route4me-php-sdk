@@ -3,6 +3,7 @@
 namespace Route4Me;
 
 use ErrorException;
+use InvalidArgumentException;
 use Route4Me\Exception\ApiError;
 use RuntimeException;
 
@@ -85,24 +86,37 @@ foreach ([null, 'offline-route'] as $routeId) {
         'route_id' => $routeId,
         'unsupported_field' => 'ignored',
     ]);
-    foreach ([$params, (object)$params, Address::fromArray($params)] as $input) {
+    foreach ([$params, (object)$params, Address::fromArray($params), Address::fromArray(array_replace($params, ['is_depot' => true]))] as $input) {
         Route4Me::setBaseUrl('https://offline.invalid/custom');
         $originalInput = serialize($input);
+        $expectedDestination = $expectedBody + ['route_destination_id' => 22];
+        if ($input instanceof Address) {
+            if ($input->is_depot === false) {
+                unset($expectedDestination['is_depot']);
+            } else {
+                $expectedDestination['is_depot'] = true;
+            }
+        }
+        ksort($expectedDestination);
         foreach ($responses as $response) {
             $GLOBALS['response'] = $response;
             $result = OptimizationProblem::updateDestination($input);
             $request = $GLOBALS['capturedRequest'];
             $url = parse_url($request[CURLOPT_URL]);
             parse_str($url['query'], $query);
-            $expectedQuery = ['optimization_problem_id' => 'offline-optimization', 'route_destination_id' => '22'];
+            $expectedQuery = ['optimization_problem_id' => 'offline-optimization'];
             if ($routeId !== null) {
                 $expectedQuery['route_id'] = $routeId;
             }
             $body = json_decode($request[CURLOPT_POSTFIELDS], true);
-            ksort($body);
+            if (array_keys($body) !== ['addresses'] || count($body['addresses']) !== 1) {
+                throw new RuntimeException('Destination update must contain exactly one addresses item');
+            }
+            $destination = $body['addresses'][0];
+            ksort($destination);
             if ($url['scheme'] !== 'https' || $url['host'] !== 'offline.invalid'
                 || $url['path'] !== '/custom/api.v4/optimization_problem.php'
-                || $query !== $expectedQuery || $body !== $expectedBody
+                || $query !== $expectedQuery || $destination !== $expectedDestination
                 || !in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER], true)
                 || ($request[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT'
                 || isset($request[CURLOPT_POST])
@@ -113,6 +127,41 @@ foreach ([null, 'offline-route'] as $routeId) {
             }
             if (serialize($input) !== $originalInput || Route4Me::getBaseUrl() !== 'https://offline.invalid/custom') {
                 throw new RuntimeException('Optimization destination update mutated caller state');
+            }
+        }
+    }
+}
+
+$defaultAddress = Address::fromArray(['optimization_problem_id' => 'offline-optimization', 'route_destination_id' => 22]);
+Route4Me::setBaseUrl('https://offline.invalid/custom');
+$before = serialize($defaultAddress);
+OptimizationProblem::updateDestination($defaultAddress);
+if (json_decode($GLOBALS['capturedRequest'][CURLOPT_POSTFIELDS], true) !== ['addresses' => [['route_destination_id' => 22]]]
+    || serialize($defaultAddress) !== $before) {
+    throw new RuntimeException('Untouched address defaults could overwrite destination fields');
+}
+
+foreach ([
+    [],
+    ['optimization_problem_id' => 'offline-optimization'],
+    ['route_destination_id' => 22],
+    ['optimization_problem_id' => '', 'route_destination_id' => 22],
+    ['optimization_problem_id' => ' ', 'route_destination_id' => 22],
+    ['optimization_problem_id' => 'offline-optimization', 'route_destination_id' => null],
+    ['optimization_problem_id' => 'offline-optimization', 'route_destination_id' => 0],
+    ['optimization_problem_id' => 'offline-optimization', 'route_destination_id' => false],
+    ['optimization_problem_id' => 'offline-optimization', 'route_destination_id' => 'new'],
+] as $invalid) {
+    foreach ([$invalid, (object)$invalid] as $input) {
+        $GLOBALS['capturedRequest'] = null;
+        $before = serialize($input);
+
+        try {
+            OptimizationProblem::updateDestination($input);
+            throw new RuntimeException('Missing or invalid destination identifiers were accepted');
+        } catch (InvalidArgumentException $expected) {
+            if ($GLOBALS['capturedRequest'] !== null || serialize($input) !== $before) {
+                throw new RuntimeException('Invalid destination request transferred or changed caller input');
             }
         }
     }
