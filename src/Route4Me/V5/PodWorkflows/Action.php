@@ -27,7 +27,7 @@ class Action extends Common
     public ?bool $required = null;
 
     /**
-     * Option models, or a questionnaire map with question_content, input_type and answers.
+     * Sequential lists of Option models, or an action-specific options map.
      */
     public ?array $options = null;
 
@@ -38,7 +38,7 @@ class Action extends Common
                 if (isset($params[$key])) {
                     if ($key === 'options') {
                         $options = (array)$params[$key];
-                        if (array_intersect(['question_content', 'input_type', 'answers'], array_keys($options)) !== []) {
+                        if ($options !== [] && array_keys($options) !== range(0, count($options) - 1)) {
                             $this->{$key} = $options;
                         } else {
                             $this->{$key} = [];

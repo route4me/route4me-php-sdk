@@ -43,7 +43,8 @@ for ($index = 1; $index <= 50; ++$index) {
 $questionnaire = ['question_content' => 'Delivered?', 'input_type' => 'select', 'answers' => ['Yes', 'No']];
 $lastWorkflow = ['workflow_guid' => 'last', 'title' => 'Last', 'done_actions' => [
     ['type' => 'questionnaire', 'options' => $questionnaire],
-    ['type' => 'select', 'options' => [['name' => 'Confirm', 'value' => 'yes']]],
+    ['type' => 'select', 'options' => [['name' => 'Confirm', 'value' => 'yes'], ['name' => 'Decline', 'value' => 'no']]],
+    ['type' => 'messageForDriver', 'options' => ['value' => 'Call first']],
 ]];
 $pages = [
     [['per_page' => 50], [
@@ -78,14 +79,28 @@ try {
         if ($expectedOutput === $fullOutput . "last\tLast" . PHP_EOL) {
             $actions = $page->data[0]->done_actions;
             if ($actions[0]->options !== $questionnaire || !($actions[1]->options[0] instanceof Option)
-                || $actions[1]->options[0]->name !== 'Confirm' || $actions[1]->options[0]->value !== 'yes') {
-                throw new RuntimeException('Questionnaire or legacy option-list hydration changed');
+                || $actions[1]->options[0]->name !== 'Confirm' || $actions[1]->options[0]->value !== 'yes'
+                || !($actions[1]->options[1] instanceof Option) || $actions[1]->options[1]->value !== 'no'
+                || $actions[2]->options !== ['value' => 'Call first']) {
+                throw new RuntimeException('Action options or legacy option-list hydration changed');
             }
         }
     }
     $action = new Action(['options' => (object)$questionnaire]);
     if ($action->options !== $questionnaire || (new Action(['options' => []]))->options !== []) {
         throw new RuntimeException('Questionnaire objects or empty option lists changed');
+    }
+    foreach ([
+        ['value' => 'Call first'],
+        ['custom' => ['enabled' => false, 'count' => 0, 'value' => null]],
+        [1 => ['name' => 'Sparse', 'value' => 'one']],
+        [1 => ['value' => 'one'], 0 => ['value' => 'zero']],
+    ] as $optionsMap) {
+        foreach ([$optionsMap, (object)$optionsMap] as $input) {
+            if ((new Action(['options' => $input]))->options !== $optionsMap) {
+                throw new RuntimeException('Non-list action options must be preserved unchanged');
+            }
+        }
     }
 } finally {
     putenv($oldKey === false ? 'ROUTE4ME_API_KEY' : 'ROUTE4ME_API_KEY=' . $oldKey);
