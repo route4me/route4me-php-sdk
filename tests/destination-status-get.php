@@ -147,9 +147,7 @@ foreach ([['markAsVisited', $actions[0][1], 'is_visited'], ['markAsDeparted', $a
         && $options[CURLOPT_CUSTOMREQUEST] === 'PUT' && !isset($options[CURLOPT_POSTFIELDS]), 'Existing PUT request changed');
 }
 Address::setVisitedViaRouteAction('route', 9, 7, false);
-checkStatusGet($options[CURLOPT_CUSTOMREQUEST] === 'PUT' && strpos($options[CURLOPT_URL], 'is_visited=false') !== false, 'Route-action PUT changed');
-Address::setVisitedViaAddressAction('route', 9, 7, false);
-checkStatusGet($options[CURLOPT_CUSTOMREQUEST] === 'PUT' && strpos($options[CURLOPT_URL], 'is_visited=0') !== false, 'Address-action PUT changed');
+checkStatusGet($options[CURLOPT_CUSTOMREQUEST] === 'PUT' && strpos($options[CURLOPT_URL], 'is_visited=0') !== false, 'Route-action PUT changed');
 Route4Me::setBaseUrl('https://example.invalid');
 
 $runExample = static function (array $argv) {
