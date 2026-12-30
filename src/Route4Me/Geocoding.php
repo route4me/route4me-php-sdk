@@ -15,6 +15,26 @@ class Geocoding extends Common
     public $housenumber;
     public $zipcode;
 
+    /**
+     * Retrieve address suggestions with both include flags sent explicitly.
+     * The address is forwarded unchanged, including empty input and whitespace.
+     * @return mixed Decoded response using the existing PHP transport.
+     * @throws Exception\ApiError
+     */
+    public static function autocompleteAddress(string $address, bool $includeAddressBook, bool $includeOrders)
+    {
+        return Route4Me::makeRequst([
+            'url' => Endpoint::AUTOCOMPLETE,
+            'method' => 'GET',
+            'query' => [
+                'address' => $address,
+                'include_ab' => $includeAddressBook ? 'true' : 'false',
+                'include_orders' => $includeOrders ? 'true' : 'false',
+            ],
+            'HTTPHEADER' => 'Accept: application/json',
+        ]);
+    }
+
     public static function forwardGeocoding($params)
     {
         $allBodyFields = ['strExportFormat', 'addresses'];
