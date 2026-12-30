@@ -274,7 +274,7 @@ class Order extends Common
 
     public function addOrdersFromCsvFile($csvFileHandle, $ordersFieldsMapping)
     {
-        $max_line_length = 512;
+        $max_line_length = 0;
         $delemietr = ',';
 
         $results = [];
