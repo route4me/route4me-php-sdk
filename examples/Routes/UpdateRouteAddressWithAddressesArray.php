@@ -25,7 +25,7 @@ $route->httpheaders = 'Content-Type: application/json';
 Route4Me::setBaseUrl(Endpoint::BASE_URL);
 
 try {
-    $result = $route->updateRouteAddress();
+    $result = $route->updateAddress();
     RouteExample::complete();
 } catch (ApiError $error) {
     RouteExample::failed($error);

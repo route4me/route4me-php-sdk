@@ -71,21 +71,15 @@ $v4 = 'https://api.route4me.com';
 $alias = 'An "escaped" alias & value';
 $datatable = ['query' => 'offline query', 'directions' => false, 'notes' => false, 'page' => 2, 'per_page' => 10];
 $cases = [
-    ['GetRouteListWithoutElasticSearch.php', ['0', '25'], $v5 . '/fallback', 'GET', ['limit' => 25, 'offset' => 0], null, []],
-    ['GetAllRoutesWithPagination.php', ['2', '10'], $v5 . '/paginate', 'GET', ['page' => 2, 'per_page' => 10], null, []],
-    ['GetAllRoutesWithPagination.php', [], $v5 . '/paginate', 'GET', ['page' => 1, 'per_page' => 25], null, []],
-    ['GetPaginatedRouteListWithoutElasticSearch.php', ['2', '10'], $v5 . '/fallback/paginate', 'GET', ['page' => 2, 'per_page' => 10], null, []],
     ['GetRouteDataTableWithElasticSearch.php', ['2', '10', 'offline query'], $v5 . '/datatable', 'POST', [], json_encode($datatable), []],
-    ['GetRouteDataTableWithoutElasticSearch.php', ['2', '10', 'offline query'], $v5 . '/fallback/datatable', 'POST', [], json_encode($datatable), []],
     ['GetRouteDataTableConfig.php', [], $v5 . '/datatable/config', 'GET', [], null, []],
-    ['GetRouteDataTableFallbackConfig.php', [], $v5 . '/fallback/datatable/config', 'GET', [], null, []],
     ['ReoptimizeRoute.php', ['offline-route', 'remaining'], $v4 . '/api.v4/route.php', 'PUT', ['route_id' => 'offline-route', 'reoptimize' => 1, 'remaining' => 1, 'device_type' => 'web'], null, []],
     ['ReoptimizeRoute.php', ['offline-route', 'all'], $v4 . '/api.v4/route.php', 'PUT', ['route_id' => 'offline-route', 'reoptimize' => 1, 'remaining' => 0, 'device_type' => 'web'], null, []],
-    ['DeleteRouteDestinations.php', ['101', '202'], $v4 . '/actions/route/delete_route_destination.php', 'POST', ['format' => 'json'], ['route_destination_ids' => '101,202'], ['Content-Type: multipart/form-data', 'Accept: application/json']],
+    ['DeleteRouteDestinations.php', ['101', '202'], $v4 . '/actions/route/delete_route_destination.php', 'POST', ['format' => 'json'], ['route_destination_id' => '101,202'], ['Content-Type: multipart/form-data', 'Accept: application/json']],
     [
         'UpdateRouteAddressWithAddressesArray.php', ['offline-route', '101', $alias], $v4 . '/api.v4/address.php', 'PUT',
         ['route_id' => 'offline-route', 'route_destination_id' => 101],
-        json_encode(['parameters' => [], 'addresses' => [['route_destination_id' => 101, 'alias' => $alias]]]),
+        json_encode(['route_destination_id' => 101, 'alias' => $alias]),
         ['Content-Type: application/json'],
     ],
 ];

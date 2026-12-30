@@ -217,7 +217,7 @@ class Address extends Common
             'method' => 'POST',
             'query' => ['format' => 'json'],
             'body' => [
-                'route_destination_ids' => implode(',', $routeDestinationIds),
+                'route_destination_id' => implode(',', $routeDestinationIds),
             ],
             'HTTPHEADER' => 'Content-Type: multipart/form-data',
             'HTTPHEADERS' => ['Accept: application/json'],
