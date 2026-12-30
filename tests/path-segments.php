@@ -460,7 +460,9 @@ namespace Route4Me {
         Expect::path('Orders::updateOrderCustomField ' . $case, fn () => $orders->updateOrderCustomField($id, $customField), $customFieldBase . '/' . $segment);
         Expect::path('Orders::deleteOrderCustomField ' . $case, fn () => $orders->deleteOrderCustomField($id), $customFieldBase . '/' . $segment);
         Expect::path('Schedules::getRouteSchedule ' . $case, fn () => $schedules->getRouteSchedule($id), $scheduleBase . '/' . $segment);
-        Expect::path('Schedules::deleteRouteSchedule ' . $case, fn () => $schedules->deleteRouteSchedule($id), $scheduleBase . '/' . $segment . '/items');
+        // Stops at its first request; route-schedule-delete.php checks the whole sequence.
+        Expect::path('Schedules::deleteRouteSchedule ' . $case, fn () => $schedules->deleteRouteSchedule($id), $scheduleBase . '/' . $segment);
+        Expect::path('Schedules::deleteRouteSchedules ' . $case, fn () => $schedules->deleteRouteSchedules($id), $scheduleBase . '/' . $segment);
         Expect::path('PodWorkflows::getPodWorkflow ' . $case, fn () => $podWorkflows->getPodWorkflow($id), $workflowBase . '/' . $segment);
     }
 
@@ -490,6 +492,7 @@ namespace Route4Me {
         Expect::rejected('Orders::deleteOrderCustomField ' . $case, fn () => $orders->deleteOrderCustomField($id));
         Expect::rejected('Schedules::getRouteSchedule ' . $case, fn () => $schedules->getRouteSchedule($id));
         Expect::rejected('Schedules::deleteRouteSchedule ' . $case, fn () => $schedules->deleteRouteSchedule($id));
+        Expect::rejected('Schedules::deleteRouteSchedules ' . $case, fn () => $schedules->deleteRouteSchedules($id));
         Expect::rejected('PodWorkflows::getPodWorkflow ' . $case, fn () => $podWorkflows->getPodWorkflow($id));
     }
 

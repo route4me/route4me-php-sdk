@@ -328,12 +328,12 @@ class Schedules extends Common
     }
 
     /**
-     * Delete the Route Schedules.
+     * Remove the schedule from the specified Route. The Route itself is kept.
      *
      * @since 1.2.3
      *
      * @param  string $route_id Route ID
-     * @return bool
+     * @return bool   True if the schedule was removed.
      * @throws Exception\ApiError
      */
     public function deleteRouteSchedules(string $route_id) : bool
@@ -347,20 +347,29 @@ class Schedules extends Common
     }
 
     /**
-     * Delete the specified Route Schedule.
+     * Remove the schedule from the specified Route. The Route itself is kept.
+     *
+     * This method reads the Route Schedule first and then calls deleteRouteSchedules(),
+     * so it sends two requests. It returns the Route Schedule as it was before the removal,
+     * not the response to the delete request.
      *
      * @since 1.2.3
      *
+     * @deprecated Use the method deleteRouteSchedules instead.
+     *
      * @param  string $route_id Route ID
      * @return RouteSchedule
-     * @throws Exception\ApiError
+     * @throws Exception\ApiError If the Route Schedule was not found or was not removed.
      */
     public function deleteRouteSchedule(string $route_id) : RouteSchedule
     {
-        return $this->toRouteSchedule(Route4Me::makeRequst([
-            'url' => Endpoint::RECURRING_ROUTES_ROUTE_SCHEDULES . '/' . Route4Me::pathSegment($route_id) . '/items',
-            'method' => 'DELETE',
-        ]));
+        $routeSchedule = $this->getRouteSchedule($route_id);
+
+        if (!$this->deleteRouteSchedules($route_id)) {
+            throw new ApiError('Can not delete the Route Schedule.');
+        }
+
+        return $routeSchedule;
     }
 
     /**

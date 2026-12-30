@@ -329,15 +329,15 @@ final class RecurringRoutesUnitTests extends \PHPUnit\Framework\TestCase
 
     public static function tearDownAfterClass() : void
     {
+        if (!is_null(self::$route_schedule)) {
+            $schedules = new Schedules();
+            $result = $schedules->deleteRouteSchedules(self::$route_schedule->route_id);
+            self::assertTrue($result);
+        }
         if (!is_null(self::$schedule)) {
             $schedules = new Schedules();
             $result = $schedules->deleteSchedule(self::$schedule->schedule_uid);
             self::assertInstanceOf(Schedule::class, $result);
-        }
-        if (!is_null(self::$route_schedule)) {
-            $schedules = new Schedules();
-            $result = $schedules->deleteRouteSchedule(self::$route_schedule->route_id);
-            self::assertInstanceOf(RouteSchedule::class, $result);
         }
     }
 }
