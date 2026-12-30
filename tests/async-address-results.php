@@ -38,6 +38,9 @@ function curl_exec($handle)
     if ($GLOBALS['transferFailure'] !== null) {
         throw $GLOBALS['transferFailure'];
     }
+    if (isset($GLOBALS['requestOptions'][CURLOPT_HEADERFUNCTION])) {
+        $GLOBALS['requestOptions'][CURLOPT_HEADERFUNCTION]($handle, "X-R4M-Async-Job-Running-Time: 2\r\n");
+    }
 
     return $GLOBALS['responseBody'];
 }
@@ -83,7 +86,8 @@ $responseBody = '{"status":"processing"}';
 $requestCount = 0;
 $statusResponse = $addressBook->getAddressesAsynchronousJobStatus('offline job');
 checkAsyncRequest('status', 'offline%20job', 'status');
-if ($statusResponse->code !== 202 || $statusResponse->data !== ['status' => 'processing']) {
+if ($statusResponse->code !== 202 || $statusResponse->data !== ['status' => 'processing']
+    || $statusResponse->x_r4m_async_job_running_time !== '2') {
     throw new RuntimeException('Running job status changed');
 }
 
@@ -154,6 +158,7 @@ foreach (['getAddressesAsynchronousJobResultData', 'getAddressesAsynchronousJobR
 
     $responseBody = '{"status":false,"errors":["Job failed"]}';
     $requestCount = 0;
+
     try {
         $addressBook->$method('offline-job');
         throw new RuntimeException('Job errors were suppressed');
