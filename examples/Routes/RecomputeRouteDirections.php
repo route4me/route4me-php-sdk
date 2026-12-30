@@ -1,38 +1,46 @@
 <?php
 
-namespace Route4Me;
+use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
+use Route4Me\Route;
+use Route4Me\Route4Me;
 
-$root = realpath(dirname(__FILE__) . '/../../');
-require $root . '/vendor/autoload.php';
+if (!class_exists(Route4Me::class)) {
+    require_once __DIR__ . '/../../vendor/autoload.php';
+}
 
-assert_options(ASSERT_ACTIVE, 1);
-assert_options(ASSERT_BAIL, 1);
+// Set ROUTE4ME_API_KEY, then supply the explicit route ID and a JSON object
+// containing the desired route parameters, as in the published recompute request.
+// The file is the parameters object itself, not an enclosing request object.
+// This updates the selected route; no route is chosen automatically.
+// php RecomputeRouteDirections.php ROUTE_ID PARAMETERS_JSON_FILE
+$apiKey = getenv('ROUTE4ME_API_KEY');
+if ($apiKey === false || trim($apiKey) === '' || count($argv) !== 3 || trim($argv[1]) === '') {
+    fwrite(STDERR, 'Set ROUTE4ME_API_KEY and supply ROUTE_ID PARAMETERS_JSON_FILE.' . PHP_EOL);
+    exit(1);
+}
+Route4Me::setApiKey($apiKey);
 
-// Set the api key in the Route4Me class
-Route4Me::setApiKey(Constants::API_KEY);
-
-// Example refers to the process of recomputing the route directions.
-
-$route = new Route();
-
-// Get a random route ID
-$route_id = $route->getRandomRouteId(0, 10);
-assert(!is_null($route_id), 'Cannot retrieve a random route ID');
-
-$randomRoute = $route->getRoutes(['route_id' => $route_id]);
-assert(!is_null($randomRoute), 'Cannot retrieve a random route ID');
-
-// Recompute the route directions
-$route->route_id = $route_id;
-
-$route->parameters = new \stdClass();
-
-$route->parameters = [
-    'recompute_directions' => 1,
-];
-
-$route->httpheaders = 'Content-type: application/json';
-
-$result = $route->update();
-
-Route4Me::simplePrint((array)$result->parameters);
+try {
+    if (!is_file($argv[2]) || !is_readable($argv[2])) {
+        throw new BadParam('A readable route parameters JSON file is required.');
+    }
+    $parameters = json_decode(file_get_contents($argv[2]), false, 512, JSON_THROW_ON_ERROR);
+    if (!is_object($parameters)) {
+        throw new BadParam('Route parameters must be a JSON object.');
+    }
+    $route = new Route();
+    $result = $route->updateRoute([
+        'route_id' => $argv[1],
+        'recompute_directions' => 1,
+        'parameters' => $parameters,
+    ]);
+    // Inspect $result without logging private route or account data.
+    echo 'Route directions recomputation response received.' . PHP_EOL;
+} catch (ApiError $error) {
+    fwrite(STDERR, 'Route directions recomputation failed (HTTP ' . $error->getCode() . ').' . PHP_EOL);
+    exit(1);
+} catch (BadParam | JsonException $error) {
+    fwrite(STDERR, 'Supply an explicit route ID and readable route parameters JSON object.' . PHP_EOL);
+    exit(1);
+}
