@@ -22,6 +22,11 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Run the V5 member settings example offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/member-settings-v5.php
+
       # php -l exits 0 on deprecations and warnings, so fail on any output line
       # that is not a clean result.
       - name: Check syntax and deprecations
