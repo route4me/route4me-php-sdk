@@ -39,18 +39,35 @@ class PageFixtureHandle
 
 function curl_init()
 {
+    if (PHP_VERSION_ID < 80000) {
+        // PHP 7 cURL handles are resources. The client indexes them by numeric ID.
+        $resource = fopen('php://memory', 'r');
+        if ($resource === false) {
+            throw new RuntimeException('Unable to create an offline handle');
+        }
+        $GLOBALS['pageHandles'][(int)$resource] = new PageFixtureHandle();
+
+        return $resource;
+    }
+
     return new PageFixtureHandle();
+}
+
+function pageHandle($handle) : PageFixtureHandle
+{
+    return PHP_VERSION_ID < 80000 ? $GLOBALS['pageHandles'][(int)$handle] : $handle;
 }
 
 function curl_setopt($handle, $option, $value)
 {
-    $handle->options[$option] = $value;
+    pageHandle($handle)->options[$option] = $value;
 
     return true;
 }
 
 function curl_exec($handle)
 {
+    $handle = pageHandle($handle);
     $url = $handle->options[CURLOPT_URL] ?? '';
     if (!isset($GLOBALS['pageResponses'][$url])) {
         throw new RuntimeException('Unexpected request outside the offline page fixture');
@@ -85,7 +102,7 @@ function curl_getinfo($handle, $option)
         return 200;
     }
     if ($option === CURLINFO_EFFECTIVE_URL) {
-        return $handle->options[CURLOPT_URL];
+        return pageHandle($handle)->options[CURLOPT_URL];
     }
     throw new RuntimeException('Unexpected offline cURL info option');
 }
@@ -104,7 +121,9 @@ function curl_close($handle)
 {
     // PHP 8 CurlHandle lifetime follows object reachability, not curl_close().
     if (PHP_VERSION_ID < 80000) {
-        $handle->release();
+        pageHandle($handle)->release();
+        unset($GLOBALS['pageHandles'][(int)$handle]);
+        fclose($handle);
     }
 }
 

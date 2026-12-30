@@ -45,6 +45,21 @@ jobs:
           php benchmarks/transport-pages.php verify fresh 10 10 cancel
           php benchmarks/transport-pages.php verify reused 10 10 cancel
 
+      - name: Check out the pending interface-binding fix for compatibility
+        uses: actions/checkout@v6
+        with:
+          ref: 81dc2e57069ab0d9117b16445273218320a55301
+          path: interface-fix
+          persist-credentials: false
+
+      - name: Check offline page transport against the interface-binding fix
+        run: |
+          composer dump-autoload --working-dir=interface-fix --no-dev --no-plugins --no-scripts
+          php benchmarks/transport-pages.php verify fresh 10 1 complete interface-fix/vendor/autoload.php
+          php benchmarks/transport-pages.php verify reused 10 10 complete interface-fix/vendor/autoload.php
+          php benchmarks/transport-pages.php verify fresh 10 10 cancel interface-fix/vendor/autoload.php
+          php benchmarks/transport-pages.php verify reused 10 10 cancel interface-fix/vendor/autoload.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
