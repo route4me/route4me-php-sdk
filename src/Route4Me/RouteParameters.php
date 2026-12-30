@@ -7,8 +7,10 @@ use Route4Me\V5\Addresses\RouteAdvancedConstraints;
 /**
  * Route parameters object structure.
  */
-class RouteParameters extends Common
+class RouteParameters extends Common implements \JsonSerializable
 {
+    use OptimizationCustomData;
+
     /**
      * Let the R4M API know if this SDK request is comming
      * from a file upload within your environment (for analytics).

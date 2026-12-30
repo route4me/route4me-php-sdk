@@ -179,6 +179,26 @@ $problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
 var_dump($problem);
 ```
 
+To attach custom data to the routes an optimization creates, set a string map on its route parameters before calling `optimize()`. Both the V4 and V5 optimization models support this field.
+
+```php
+$parameters->custom_data = ['customer_ref' => 'A-1024', 'shift' => 'night'];
+$optimizationParams->setParameters($parameters);
+$problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
+$savedCustomData = $problem->parameters->custom_data;
+```
+
+For a V4 update, send an array containing only the fields you intend to change. SDK parameter models use `toArray()` on this path and send only public fields, omitting null values and empty unrelated arrays while retaining set values and defaults such as `store_route=true`. An explicitly empty `custom_data` map still becomes `{}`. A populated model can still overwrite unrelated settings, so avoid sending a full model when updating only custom data. Raw arrays and plain objects keep their supplied null and empty values.
+
+```php
+Route4Me\OptimizationProblem::update([
+    'optimization_problem_id' => $id,
+    'parameters' => ['custom_data' => ['shift' => 'day']],
+]);
+```
+
+To clear the map, use `'parameters' => ['custom_data' => new \stdClass()]` in the same request. This sends an empty JSON object. Omit `custom_data` to leave the map unchanged.
+
 ### Multiple Depot Multiple driver route optimization
 
 ```php
