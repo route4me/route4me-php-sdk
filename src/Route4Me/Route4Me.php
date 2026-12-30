@@ -66,13 +66,15 @@ class Route4Me
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
      *   array  query                      - Array of query parameters.
-     *   array  body                       - Array of body parameters.
+     *   array|string body                 - Body parameters, or a pre-encoded string with body_raw.
+     *   bool   body_raw                   - Send a pre-encoded POST body string without JSON encoding.
      *   string HTTPHEADER                 - Content type of body e.g.
      *                                       'Content-Type: application/json'
      *                                       'Content-Type: multipart/form-data'
      *   array  HTTPHEADERS                - Array of headers.
      *   string FILE                       - Path to uploading file.
      *   array  return_headers             - Array of response headers to return as a result.
+     *   bool   return_raw                 - Preserve successful response bytes instead of decoding them.
      * @throws ApiError
      */
     public static function makeRequst($options)
@@ -192,7 +194,9 @@ class Route4Me
                     break;
                 case 'POST':
                     if (isset($body)) {
-                        if (isset($options['HTTPHEADER'])
+                        if (($options['body_raw'] ?? false) === true) {
+                            $bodyData = $body;
+                        } elseif (isset($options['HTTPHEADER'])
                             && strpos($options['HTTPHEADER'], 'multipart/form-data') > 0) {
                             $bodyData = $body;
                         } else {
@@ -234,8 +238,13 @@ class Route4Me
             curl_close($ch);
         }
 
+        $returnRaw = ($options['return_raw'] ?? false) === true;
+        if ($returnRaw && $result === false) {
+            throw new ApiError($curlError, (int)$code);
+        }
+
         $json = null;
-        if (strpos($result, '<?xml') > -1) {
+        if (!$returnRaw && strpos($result, '<?xml') > -1) {
             $xml = simplexml_load_string($result);
             $json = self::object2array($xml);
         } else {
@@ -249,7 +258,7 @@ class Route4Me
                 if (count($response_headers) !== 0) {
                     $res = [
                         'code' => $code,
-                        'data' => $json,
+                        'data' => $returnRaw ? $result : $json,
                     ];
                     foreach ($return_headers as $key => $value) {
                         // most headers has char '-' but it is forbidden in PHP names replace it with '_'
@@ -259,11 +268,11 @@ class Route4Me
 
                     return $res;
                 }
-                if ($code == 204) {
+                if ($code == 204 && !$returnRaw) {
                     return true;
                 }
 
-                return $json;
+                return $returnRaw ? $result : $json;
             }
         } elseif (isset($code) && (!isset($result) || !$result)) {
             throw new ApiError($curlError, $code, $result);
