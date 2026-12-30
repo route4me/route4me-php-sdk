@@ -32,6 +32,28 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Install test dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
+
+      - name: Run offline behavior tests
+        id: offline
+        run: >-
+          php -d disable_functions=curl_exec,curl_multi_exec -d allow_url_fopen=0
+          vendor/bin/phpunit -c tests/offline/phpunit.xml --fail-on-warning --fail-on-risky
+          --log-junit "$RUNNER_TEMP/offline.xml"
+
+      - name: Report executed and skipped offline tests
+        if: ${{ !cancelled() && steps.offline.outcome != 'skipped' }}
+        run: |
+          php -r '
+            $report = simplexml_load_file($argv[1]);
+            if ($report === false) { exit(1); }
+            $skipped = count($report->xpath("//testcase[skipped]"));
+            $executed = count($report->xpath("//testcase")) - $skipped;
+            printf("Offline tests: %d executed, %d skipped\n", $executed, $skipped);
+            exit($executed > 0 ? 0 : 1);
+          ' "$RUNNER_TEMP/offline.xml"
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
