@@ -69,9 +69,9 @@ $ordersFieldsMapping['cached_lat'] = 1;
 $ordersFieldsMapping['cached_lng'] = 0;
 $ordersFieldsMapping['address_alias'] = 2;
 $ordersFieldsMapping['address_1'] = 3;
-$ordersFieldsMapping['order_city'] = 4;
-$ordersFieldsMapping['order_state_id'] = 5;
-$ordersFieldsMapping['order_zip_code'] = 6;
+$ordersFieldsMapping['address_city'] = 4;
+$ordersFieldsMapping['address_state_id'] = 5;
+$ordersFieldsMapping['address_zip'] = 6;
 $ordersFieldsMapping['EXT_FIELD_phone'] = 7;
 $ordersFieldsMapping['day_scheduled_for_YYMMDD'] = 8;
 
