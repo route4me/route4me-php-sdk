@@ -94,6 +94,7 @@ foreach ([$vehicles, ['data' => $vehicles, 'metadata' => ['more' => false]], []]
 
 $responseCode = 403;
 $responseBody = '{"error":"Connection denied"}';
+
 try {
     $client->getVehicles($token);
     throw new RuntimeException('API error was suppressed');
@@ -122,6 +123,7 @@ putenv('ROUTE4ME_CONNECTION_TOKEN=' . $token);
 $responseCode = 200;
 $responseBody = json_encode($vehicles);
 ob_start();
+
 try {
     (static function () {
         require __DIR__ . '/../examples/TelematicsGateway/GetConnectedVehicles.php';
