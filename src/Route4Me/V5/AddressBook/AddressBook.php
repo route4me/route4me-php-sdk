@@ -884,6 +884,7 @@ class AddressBook extends Common
     {
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_STATUS . '/' . Route4Me::pathSegment($jobId),
+            'baseUrl' => '',
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: application/json',
             'return_headers' => ['X-R4M-Async-Job-Running-Time'],
@@ -891,7 +892,7 @@ class AddressBook extends Common
     }
 
     /**
-     * Return the truthiness of a scalar status from the asynchronous job result.
+     * Return true only when the job result has a boolean true status.
      * Use getAddressesAsynchronousJobResultData() to retrieve the complete payload.
      *
      * @see {@link https://virtserver.swaggerhub.com/Route4Me/address-book/1.0.0}
@@ -904,7 +905,7 @@ class AddressBook extends Common
     {
         $result = $this->getAddressesAsynchronousJobResultData($jobId);
 
-        return is_array($result) && isset($result['status']) && is_scalar($result['status']) && (bool)$result['status'];
+        return is_array($result) && ($result['status'] ?? null) === true;
     }
 
     /**
@@ -918,6 +919,7 @@ class AddressBook extends Common
     {
         return Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . Route4Me::pathSegment($jobId),
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
     }

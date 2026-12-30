@@ -6,7 +6,6 @@ use ErrorException;
 use Route4Me\Exception\ApiError;
 use Route4Me\Exception\BadParam;
 use Route4Me\V5\AddressBook\AddressBook;
-use Route4Me\V5\Enum\Endpoint;
 use RuntimeException;
 
 require_once __DIR__ . '/../src/Route4Me/Common.php';
@@ -16,6 +15,7 @@ require_once __DIR__ . '/../src/Route4Me/Exception/ApiError.php';
 require_once __DIR__ . '/../src/Route4Me/Exception/BadParam.php';
 require_once __DIR__ . '/../src/Route4Me/Route4Me.php';
 require_once __DIR__ . '/../src/Route4Me/V5/AddressBook/AddressBook.php';
+require_once __DIR__ . '/../src/Route4Me/V5/AddressBook/StatusChecker.php';
 
 // Intercept request options and transfers; these synthetic payloads require no API calls.
 function curl_setopt_array($handle, $options)
@@ -51,10 +51,13 @@ function curl_getinfo($handle, $option)
     return $GLOBALS['responseCode'];
 }
 
-function checkAsyncRequest($case, $expectedSegment = 'offline-job')
+function checkAsyncRequest($case, $expectedSegment = 'offline-job', $operation = 'result')
 {
     $options = $GLOBALS['requestOptions'];
-    $expectedUrl = Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . $expectedSegment;
+    $expectedUrl = 'https://wh.route4me.com/modules/api/v5.0/address-book/job-tracker/' . $operation . '/' . $expectedSegment;
+    if (Route4Me::getBaseUrl() !== 'https://configured.invalid') {
+        throw new RuntimeException('Address job request changed the caller host');
+    }
     if ($GLOBALS['requestCount'] !== 1 || ($options[CURLOPT_URL] ?? null) !== $expectedUrl) {
         throw new RuntimeException('Incorrect request count or URL for ' . $case);
     }
@@ -73,14 +76,24 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 
 Route4Me::setApiKey('offline-test-key');
 $addressBook = new AddressBook();
-$responseCode = 200;
+Route4Me::setBaseUrl('https://configured.invalid');
 $transferFailure = null;
+$responseCode = 202;
+$responseBody = '{"status":"processing"}';
+$requestCount = 0;
+$statusResponse = $addressBook->getAddressesAsynchronousJobStatus('offline job');
+checkAsyncRequest('status', 'offline%20job', 'status');
+if ($statusResponse->code !== 202 || $statusResponse->data !== ['status' => 'processing']) {
+    throw new RuntimeException('Running job status changed');
+}
+
+$responseCode = 200;
 $statusCases = [
     'true' => [true, true],
-    'positive integer' => [1, true],
-    'positive float' => [1.5, true],
-    'nonempty string' => ['completed', true],
-    'legacy string truthiness' => ['failed', true],
+    'positive integer' => [1, false],
+    'positive float' => [1.5, false],
+    'nonempty string' => ['completed', false],
+    'failure' => ['failed', false],
     'false' => [false, false],
     'zero' => [0, false],
     'zero string' => ['0', false],
@@ -90,11 +103,12 @@ $statusCases = [
     'nonempty array' => [[1], false],
     'structured status' => [['phase' => 'completed'], false],
 ];
-$cases = [];
+$cases = ['running job' => [['status' => 'processing'], false]];
 foreach ($statusCases as $name => [$status, $expectedBool]) {
     $cases[$name] = [[
         'status' => $status,
         'result' => ['items' => [['address_id' => 42]], 'count' => 0],
+        'errors' => [],
         'metadata' => ['ready' => false, 'next' => null],
     ], $expectedBool];
 }
@@ -137,6 +151,18 @@ foreach (['getAddressesAsynchronousJobResultData', 'getAddressesAsynchronousJobR
             throw new RuntimeException('Invalid job ID reached the request layer for ' . $method);
         }
     }
+
+    $responseBody = '{"status":false,"errors":["Job failed"]}';
+    $requestCount = 0;
+    try {
+        $addressBook->$method('offline-job');
+        throw new RuntimeException('Job errors were suppressed');
+    } catch (ApiError $error) {
+        if ($error->getMessage() !== 'Job failed' || $error->getCode() !== 200) {
+            throw new RuntimeException('Job errors changed', 0, $error);
+        }
+    }
+    checkAsyncRequest($method);
 
     $responseCode = 404;
     $responseBody = '{"error":"Job not found"}';
