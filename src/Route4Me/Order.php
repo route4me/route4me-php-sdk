@@ -180,11 +180,11 @@ class Order extends Common
     {
         $randomOrder = $this->getRandomOrder($offset, $limit);
 
-        if (is_null($randomOrder) || !isset($randomOrder)) {
+        if (!is_array($randomOrder)) {
             return null;
         }
 
-        return $randomOrder['order_id'];
+        return $randomOrder['order_id'] ?? null;
     }
 
     public function getRandomOrder($offset, $limit)
@@ -193,15 +193,11 @@ class Order extends Common
 
         $orders = self::getOrders($params);
 
-        if (is_null($orders) || !isset($orders['results'])) {
+        if (!is_array($orders) || !isset($orders['results']) || !is_array($orders['results']) || $orders['results'] === []) {
             return null;
         }
 
-        $randomIndex = rand(0, sizeof($orders['results']) - 1);
-
-        $order = $orders['results'][$randomIndex];
-
-        return $order;
+        return $orders['results'][array_rand($orders['results'])];
     }
 
     public static function removeOrder($params)
