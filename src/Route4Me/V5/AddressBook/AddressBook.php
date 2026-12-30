@@ -887,7 +887,7 @@ class AddressBook extends Common
             'baseUrl' => '',
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: application/json',
-            'return_headers' => ['X-R4M-Async-Job-Running-Time'],
+            'return_headers' => ['x-r4m-async-job-running-time'],
         ]));
     }
 
