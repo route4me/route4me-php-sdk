@@ -27,7 +27,7 @@ class Action extends Common
     public ?bool $required = null;
 
     /**
-     * Options of the action as array of Options.
+     * Sequential lists of Option models, or an action-specific options map.
      */
     public ?array $options = null;
 
@@ -37,9 +37,14 @@ class Action extends Common
             foreach ($this as $key => $value) {
                 if (isset($params[$key])) {
                     if ($key === 'options') {
-                        $this->{$key} = [];
-                        foreach ($params[$key] as $option => $value) {
-                            array_push($this->{$key}, new Option($value));
+                        $options = (array)$params[$key];
+                        if (!self::isOptionList($options)) {
+                            $this->{$key} = $options;
+                        } else {
+                            $this->{$key} = [];
+                            foreach ($options as $option => $value) {
+                                array_push($this->{$key}, new Option($value));
+                            }
                         }
                     } else {
                         $this->{$key} = $params[$key];
@@ -47,5 +52,18 @@ class Action extends Common
                 }
             }
         }
+    }
+
+    private static function isOptionList(array $options) : bool
+    {
+        $expectedKey = 0;
+        foreach ($options as $key => $value) {
+            if ($key !== $expectedKey) {
+                return false;
+            }
+            ++$expectedKey;
+        }
+
+        return true;
     }
 }
