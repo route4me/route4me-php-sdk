@@ -639,7 +639,7 @@ class Address extends \Route4Me\Common
             ],
         ]);
 
-        return (bool)$address['deleted'];
+        return is_array($address) && !empty($address['deleted']);
     }
 
     public function moveDestinationToRoute($params)
