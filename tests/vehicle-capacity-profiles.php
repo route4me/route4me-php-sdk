@@ -90,6 +90,8 @@ Route4Me::setBaseUrl('https://configured.invalid');
 Route4Me::setApiKey('offline-key&+');
 $profiles = new CapacityProfiles();
 $query = ['page' => 2, 'per_page' => 3, 'order_by' => [['max_volume', 'asc']], 'filters' => ['search_query' => 'offline &+']];
+$encodedQuery = $query;
+$encodedQuery['filters'] = '{"search_query":"offline &+"}';
 $body = [
     'name' => 'Offline "capacity"', 'max_volume' => 0, 'max_weight' => 1.5, 'max_items_number' => 0,
     'max_revenue' => 0, 'max_weight_unit' => 'kg', 'max_volume_unit' => 'm3', 'deleted_at' => null,
@@ -97,7 +99,9 @@ $body = [
 $input = $body + ['api_key' => 'ignored', 'unknown' => 'ignored'];
 $cases = [
     ['getCapacityProfiles', [], '', 'GET', [], null],
-    ['getCapacityProfiles', [(object)($query + ['api_key' => 'ignored', 'unknown' => 'ignored'])], '', 'GET', $query, null],
+    ['getCapacityProfiles', [(object)($query + ['api_key' => 'ignored', 'unknown' => 'ignored'])], '', 'GET', $encodedQuery, null],
+    ['getCapacityProfiles', [['filters' => (object)['search_query' => 'van']]], '', 'GET', ['filters' => '{"search_query":"van"}'], null],
+    ['getCapacityProfiles', [$encodedQuery], '', 'GET', $encodedQuery, null],
     ['getCapacityProfile', [17], '/17', 'GET', [], null],
     ['createCapacityProfile', [$input], '', 'POST', [], $body],
     ['createCapacityProfile', [(object)$input], '', 'POST', [], $body],

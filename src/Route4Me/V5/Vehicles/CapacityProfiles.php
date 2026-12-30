@@ -13,7 +13,8 @@ class CapacityProfiles
 {
     /**
      * @param array|object $params page, per_page, order_by and filters query fields.
-     *     Use filters['search_query'] for a search and nested field/direction pairs for order_by.
+     *     Array and object filters such as ['search_query' => 'van'] are sent as one JSON string.
+     *     Use nested field/direction pairs for order_by.
      * @return mixed Complete decoded response.
      */
     public function getCapacityProfiles($params = [])
@@ -22,6 +23,9 @@ class CapacityProfiles
             ['page', 'per_page', 'order_by', 'filters'],
             $params
         );
+        if (isset($query['filters']) && (is_array($query['filters']) || is_object($query['filters']))) {
+            $query['filters'] = json_encode($query['filters'], JSON_THROW_ON_ERROR);
+        }
 
         return $this->request('', 'GET', $query);
     }
