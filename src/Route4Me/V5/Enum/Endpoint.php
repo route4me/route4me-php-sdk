@@ -48,6 +48,10 @@ class Endpoint
 
     const ACCOUNT_PROFILE = self::MAIN_HOST . '/profile-api';
 
+    const ACCOUNT_SETTINGS_DATA = self::MAIN_HOST . '/account/settings/data';
+
+    const FILES = self::MAIN_HOST . '/files';
+
     // <editor-fold defaultstate="collapsed" desc="Vehicles">
 
     const Vehicles = self::MAIN_HOST . '/vehicles';
