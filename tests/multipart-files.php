@@ -11,6 +11,13 @@ require_once __DIR__ . '/../src/Route4Me/CurlHttpClient.php';
 // Intercept options and the transfer so no file data or HTTP request is sent.
 function curl_setopt($handle, $option, $value)
 {
+    if ($option === CURLOPT_POSTFIELDS) {
+        ++$GLOBALS['postFieldsAttempts'];
+        if ($GLOBALS['rejectPostFields']) {
+            return false;
+        }
+    }
+
     $GLOBALS['requestOptions'][$option] = $value;
 
     return true;
@@ -47,6 +54,8 @@ $fields = [
     'empty' => '',
     'literal' => '@not-a-file',
 ];
+$postFieldsAttempts = 0;
+$rejectPostFields = false;
 $client = new CurlHttpClient();
 $requestCount = 0;
 $result = $client->sendMultipartPostData('https://offline.invalid/upload', $fields, $files, null, 17);
@@ -97,5 +106,65 @@ if ($result !== false || $requestCount !== 3) {
     throw new RuntimeException('Invalid form fields should not start a transfer');
 }
 
+// Empty optional file paths are omitted before constructing CURLFile objects.
+// A skipped file must not replace an ordinary field with the same name.
+$optionalFiles = ['blank_upload' => '', 'null_upload' => null, 'description' => '', 'count' => null];
+foreach ([false, true] as $withFile) {
+    $submittedFiles = $optionalFiles;
+    if ($withFile) {
+        $submittedFiles['picture'] = $files['picture'];
+    }
+    $originalFiles = $submittedFiles;
+    $before = $requestCount;
+    $result = $client->sendMultipartPostData('https://offline.invalid/upload', $fields, $submittedFiles);
+    $body = $requestOptions[CURLOPT_POSTFIELDS];
+    if ($result !== 'upload accepted' || $requestCount !== $before + 1 || $submittedFiles !== $originalFiles) {
+        throw new RuntimeException('Optional file paths changed the caller or request result');
+    }
+    if ($withFile) {
+        $expectedPath = strpos(PHP_OS, 'WIN') !== false ? str_replace('/', '\\', $files['picture']) : $files['picture'];
+        if (!($body['picture'] instanceof CURLFile) || $body['picture']->getFilename() !== $expectedPath) {
+            throw new RuntimeException('A valid file beside empty paths was lost');
+        }
+        unset($body['picture']);
+    }
+    if ($body !== $fields) {
+        throw new RuntimeException('Empty file paths changed the ordinary form fields');
+    }
+}
+
 $client->close();
+
+// A rejected native option must not send an empty request or a reused string body.
+foreach ([false, true] as $withPreviousPost) {
+    $requestOptions = [];
+    $client = new CurlHttpClient();
+    if ($withPreviousPost) {
+        $result = $client->sendPostData('https://offline.invalid/previous', 'previous=body');
+        if ($result !== 'upload accepted' || $requestOptions[CURLOPT_POSTFIELDS] !== 'previous=body') {
+            throw new RuntimeException('Previous ordinary POST was not retained');
+        }
+    }
+    $previousOptions = $requestOptions;
+    $before = $requestCount;
+    $beforeAttempts = $postFieldsAttempts;
+    $rejectPostFields = true;
+    $result = $client->sendMultipartPostData('https://offline.invalid/rejected', $fields, $files);
+    $rejectPostFields = false;
+    if ($result !== false || $requestCount !== $before || $postFieldsAttempts !== $beforeAttempts + 1) {
+        throw new RuntimeException('Rejected multipart setup must stop before any transfer');
+    }
+    if (($requestOptions[CURLOPT_POSTFIELDS] ?? null) !== ($previousOptions[CURLOPT_POSTFIELDS] ?? null)) {
+        throw new RuntimeException('The option rejection double did not retain the previous body');
+    }
+
+    // The same client can still make a successful request after setup is rejected.
+    $result = $client->sendMultipartPostData('https://offline.invalid/recovery', ['recovery' => 'ready']);
+    if ($result !== 'upload accepted' || $requestCount !== $before + 1
+        || $requestOptions[CURLOPT_POSTFIELDS] !== ['recovery' => 'ready']) {
+        throw new RuntimeException('A rejected multipart setup broke the next request');
+    }
+    $client->close();
+}
+
 restore_error_handler();
