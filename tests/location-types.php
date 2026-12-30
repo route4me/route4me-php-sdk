@@ -132,6 +132,10 @@ $invalidCalls = [
     ['deleteLocationType', [' ']],
     ['updateLocationType', ['', $params]],
     ['updateLocationType', [$typeId, []]],
+    ['updateLocationType', [$typeId, ['name' => 'type', 'is_parent_type' => false]]],
+    ['updateLocationType', [$typeId, ['name' => 'type', 'is_child_type' => false]]],
+    ['updateLocationType', [$typeId, array_replace($params, ['is_parent_type' => null])]],
+    ['updateLocationType', [$typeId, array_replace($params, ['is_child_type' => 0])]],
     ['updateLocationType', [$typeId, ['name' => ' ']]],
 ];
 foreach ($invalidCalls as [$method, $arguments]) {
