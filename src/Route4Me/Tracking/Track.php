@@ -39,7 +39,7 @@ class Track extends Route4Me\Common
 
     /**
      * List members with a position on the route, in response order.
-     * Each member's tracking list contains only positions with the exact route ID.
+     * Each member's tracking list contains only positions with the route ID, compared case-insensitively.
      *
      * @throws BadParam
      * @throws Route4Me\Exception\ApiError
@@ -61,7 +61,7 @@ class Track extends Route4Me\Common
             $positions = array_key_exists(0, $tracking) ? $tracking : [$tracking];
             $onRoute = [];
             foreach ($positions as $position) {
-                if (($position['route_id'] ?? null) === $routeId) {
+                if (is_string($position['route_id'] ?? null) && strcasecmp($position['route_id'], $routeId) === 0) {
                     $onRoute[] = $position;
                 }
             }
@@ -74,23 +74,4 @@ class Track extends Route4Me\Common
         return $matches;
     }
 
-    /**
-     * Find a route by asset query and return the original response body.
-     *
-     * @throws BadParam
-     * @throws Route4Me\Exception\ApiError
-     */
-    public static function findAssetRoute(string $query): string
-    {
-        if ($query === '') {
-            throw new BadParam('An asset query is required.');
-        }
-
-        return Route4Me\Route4Me::makeRequst([
-            'url' => Endpoint::ASSET_FIND_ROUTE,
-            'method' => 'GET',
-            'query' => ['query' => $query],
-            'return_raw' => true,
-        ]);
-    }
 }

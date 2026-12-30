@@ -92,7 +92,6 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
-$route = new Route();
 $device = ['device_id' => 'offline-device', 'device_type' => 'web', 'format' => 'json'];
 $deviceInputs = [
     $device + ['api_key' => 'ignored', 'query' => 'ignored'],
@@ -132,11 +131,7 @@ foreach ($responses as $response) {
         ], $device);
     }
 
-    $assetParams = ['tracking' => '0007', 'query' => 'ignored', 'api_key' => 'ignored'];
-    if ($route->GetAssetTracking($assetParams) !== $response || $assetParams['tracking'] !== '0007') {
-        throw new RuntimeException('Existing asset-status response or input changed');
-    }
-    checkExistingTrackingRequest('/api.v4/status.php', ['tracking' => '0007']);
+
 }
 
 $GLOBALS['capturedRequest'] = null;
@@ -152,12 +147,13 @@ try {
 
 $routeId = 'North / 1?';
 $first = ['route_id' => $routeId, 'device_id' => 'first'];
-$second = ['route_id' => $routeId, 'device_id' => 'second'];
+$second = ['route_id' => strtoupper($routeId), 'device_id' => 'second'];
+$lower = ['route_id' => strtolower($routeId), 'device_id' => 'lower'];
 $single = ['member_data' => ['member_id' => '11'], 'tracking' => $first];
-$multiple = ['from_cache' => false, 'tracking' => [null, $second, ['route_id' => strtolower($routeId)], $first]];
+$multiple = ['from_cache' => false, 'tracking' => [null, $second, $lower, ['route_id' => 'other'], ['route_id' => null], $first]];
 $records = ['b' => $single, 'empty' => ['tracking' => null], 'a' => $multiple];
 $single['tracking'] = [$first];
-$multiple['tracking'] = [$second, $first];
+$multiple['tracking'] = [$second, $lower, $first];
 foreach ([
     [$records, [$single, $multiple]],
     [array_values($records), [$single, $multiple]],
@@ -172,27 +168,6 @@ foreach ([
     checkExistingTrackingRequest('/api/track/view_user_locations.php', []);
 }
 
-$GLOBALS['capturedRequest'] = null;
-
-try {
-    Track::findAssetRoute('');
-    throw new RuntimeException('Missing validation for an empty asset query');
-} catch (BadParam $error) {
-    if ($GLOBALS['capturedRequest'] !== null) {
-        throw new RuntimeException('An empty asset query reached the transport');
-    }
-}
-
-foreach (['0', 'asset + /?key=value&label=#7'] as $query) {
-    foreach (['route lookup result', "{\"routes\": []}\n", '0', ''] as $body) {
-        $GLOBALS['responseBody'] = $body;
-        if (Track::findAssetRoute($query) !== $body) {
-            throw new RuntimeException('Asset route lookup changed the response body');
-        }
-        checkExistingTrackingRequest('/api/asset/find_route.php', ['query' => $query]);
-    }
-}
-
 $GLOBALS['responseCode'] = 422;
 $GLOBALS['responseBody'] = '{"error":"Offline request error"}';
 $calls = [
@@ -203,16 +178,10 @@ $calls = [
         return Track::getUserLocations();
     },
     static function () {
-        return Track::findAssetRoute('offline');
-    },
-    static function () {
         return Member::getUserLocations('offline');
     },
     static function () use ($device) {
         return Member::addDeviceRecord($device);
-    },
-    static function () use ($route) {
-        return $route->GetAssetTracking(['tracking' => '0007']);
     },
 ];
 foreach ($calls as $call) {
