@@ -11,11 +11,13 @@ $environment = [
     'ROUTE4ME_TELEMATICS_CONNECTION_TOKEN' => 'fixture connection token?#',
     'ROUTE4ME_TELEMATICS_VENDOR_ID' => '7',
     'ROUTE4ME_TELEMATICS_CONNECTION_NAME' => 'Fixture connection',
+    'ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE' => '60',
     'ROUTE4ME_TELEMATICS_MEMBER_ID' => '42',
     'ROUTE4ME_TELEMATICS_VENDOR_ACCOUNT_ID' => 'fixture-vendor-account',
     'ROUTE4ME_TELEMATICS_VENDOR_USERNAME' => 'fixture-vendor-user',
     'ROUTE4ME_TELEMATICS_VENDOR_PASSWORD' => 'fixture-vendor-password',
     'ROUTE4ME_TELEMATICS_VENDOR_HOST' => 'https://vendor.invalid',
+    'ROUTE4ME_TELEMATICS_VENDOR_API_KEY' => 'fixture-vendor-key',
 ];
 
 function runTelematicsExample($file, array $environment, $record, $status, $body)
@@ -52,7 +54,7 @@ function runTelematicsExample($file, array $environment, $record, $status, $body
     }
     foreach ([
         'fixture-account-key', 'fixture api token&value', 'fixture connection token?#',
-        'fixture-vendor-account', 'fixture-vendor-user', 'fixture-vendor-password', 'PRIVATE_FIXTURE_VALUE',
+        'fixture-vendor-account', 'fixture-vendor-user', 'fixture-vendor-password', 'fixture-vendor-key', 'PRIVATE_FIXTURE_VALUE',
     ] as $privateValue) {
         if (strpos($output . $errorOutput, $privateValue) !== false) {
             throw new RuntimeException('Example printed private fixture data');
@@ -70,7 +72,8 @@ $connectionQuery = $tokenQuery + ['connection_token' => $environment['ROUTE4ME_T
 $createBody = [
     'account_id' => 'fixture-vendor-account', 'username' => 'fixture-vendor-user',
     'password' => 'fixture-vendor-password', 'host' => 'https://vendor.invalid',
-    'vendor_id' => 7, 'name' => 'Fixture connection',
+    'api_key' => 'fixture-vendor-key', 'vendor_id' => 7, 'name' => 'Fixture connection',
+    'vehicle_position_refresh_rate' => 60,
 ];
 $cases = [
     ['GetConnections', 'GET', $tokenQuery, null, 'Connection listing'],
@@ -130,6 +133,7 @@ try {
         ['UpdateConnection', 'ROUTE4ME_TELEMATICS_CONNECTION_NAME'],
         ['CreateConnection', 'ROUTE4ME_TELEMATICS_CONNECTION_NAME'],
         ['CreateConnection', 'ROUTE4ME_TELEMATICS_VENDOR_ID'],
+        ['CreateConnection', 'ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE'],
         ['RegisterMember', 'ROUTE4ME_TELEMATICS_MEMBER_ID'],
     ] as [$file, $missing]) {
         $input = $environment;
@@ -149,13 +153,22 @@ try {
             }
         }
     }
+    foreach (['59', '1000', '60.5'] as $invalidRate) {
+        $input = $environment;
+        $input['ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE'] = $invalidRate;
+        [$exitCode, $output, $errorOutput, $requests] = runTelematicsExample('CreateConnection', $input, $record, 200, '{}');
+        if ($exitCode !== 1 || $requests !== [] || strpos($errorOutput, 'ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE') === false) {
+            throw new RuntimeException('Creation did not reject an invalid refresh interval');
+        }
+    }
     $input = $environment;
-    foreach (['ACCOUNT_ID', 'USERNAME', 'PASSWORD', 'HOST'] as $field) {
+    $input['ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE'] = '999';
+    foreach (['ACCOUNT_ID', 'USERNAME', 'PASSWORD', 'HOST', 'API_KEY'] as $field) {
         unset($input['ROUTE4ME_TELEMATICS_VENDOR_' . $field]);
     }
     [$exitCode, $output, $errorOutput, $requests] = runTelematicsExample('CreateConnection', $input, $record, 201, '{"id":1}');
     if ($exitCode !== 0 || $errorOutput !== '' || count($requests) !== 1
-        || $requests[0][CURLOPT_POSTFIELDS] !== ['vendor_id' => 7, 'name' => 'Fixture connection']) {
+        || $requests[0][CURLOPT_POSTFIELDS] !== ['vendor_id' => 7, 'name' => 'Fixture connection', 'vehicle_position_refresh_rate' => 999]) {
         throw new RuntimeException('Creation sent unspecified vendor credentials');
     }
     [$exitCode, $output, $errorOutput] = runTelematicsExample('DeleteConnection', $environment, $record, 204, '');

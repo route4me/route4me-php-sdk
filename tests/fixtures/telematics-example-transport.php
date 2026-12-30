@@ -31,7 +31,7 @@ function curl_exec($handle)
 {
     $GLOBALS['exampleRequests'][] = $handle->options;
 
-    return getenv('R4M_EXAMPLE_FIXTURE_BODY');
+    return (string)getenv('R4M_EXAMPLE_FIXTURE_BODY');
 }
 
 function curl_getinfo($handle, $option)

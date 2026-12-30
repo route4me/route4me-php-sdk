@@ -6,12 +6,16 @@ Install the SDK with Composer, then run one script with PHP. Provide inputs thro
 | --- | --- |
 | `GetConnections.php` | `ROUTE4ME_TELEMATICS_API_TOKEN` |
 | `GetConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_TOKEN` |
-| `CreateConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_VENDOR_ID`, `ROUTE4ME_TELEMATICS_CONNECTION_NAME` |
+| `CreateConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_VENDOR_ID`, `ROUTE4ME_TELEMATICS_CONNECTION_NAME`, `ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE` |
 | `UpdateConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_NAME` |
 | `DeleteConnection.php` | `ROUTE4ME_TELEMATICS_API_TOKEN`, `ROUTE4ME_TELEMATICS_CONNECTION_TOKEN` |
 | `RegisterMember.php` | `ROUTE4ME_API_KEY`, `ROUTE4ME_TELEMATICS_MEMBER_ID` |
 
-For creation, set only the credentials required by your selected vendor: `ROUTE4ME_TELEMATICS_VENDOR_ACCOUNT_ID`, `ROUTE4ME_TELEMATICS_VENDOR_USERNAME`, `ROUTE4ME_TELEMATICS_VENDOR_PASSWORD`, and/or `ROUTE4ME_TELEMATICS_VENDOR_HOST`. Other scripts do not send these values. Delete removes the explicitly selected connection; registration and creation also change account state.
+Set `ROUTE4ME_TELEMATICS_VEHICLE_POSITION_REFRESH_RATE` to a whole number from 60 to 999 seconds. The creation example sends this as `vehicle_position_refresh_rate`, which vehicle tracking vendors require.
+
+For creation, set only the credentials your vendor requires. The example supports `ROUTE4ME_TELEMATICS_VENDOR_ACCOUNT_ID`, `ROUTE4ME_TELEMATICS_VENDOR_USERNAME`, `ROUTE4ME_TELEMATICS_VENDOR_PASSWORD`, `ROUTE4ME_TELEMATICS_VENDOR_HOST` and `ROUTE4ME_TELEMATICS_VENDOR_API_KEY`. The last variable supplies the vendor's `api_key` in the form body. Keep your Route4Me account key separate. Other scripts omit vendor credentials.
+
+Creation and registration change account state. Deletion removes the explicitly selected connection.
 
 For example, after setting the required environment variables:
 
