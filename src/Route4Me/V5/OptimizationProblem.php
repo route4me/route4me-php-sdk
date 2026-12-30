@@ -6,7 +6,6 @@ use Route4Me\Common as Common;
 use Route4Me\Enum\Endpoint as EndpointV4;
 use Route4Me\Route4Me as Route4me;
 use Route4Me\V5\Addresses\Address as Address;
-use Route4Me\V5\Enum\Endpoint as Endpoint;
 use Route4Me\V5\Routes\AddonRoutesApi\Route as Route;
 use Route4Me\V5\Routes\RouteParameters as RouteParameters;
 
@@ -59,10 +58,6 @@ class OptimizationProblem extends Common
 
     public function __construct()
     {
-        /*
-         * TO DO: Replace endpoint after finishing Optimization Wrapper in API 5
-         */
-        Route4me::setBaseUrl(EndpointV4::BASE_URL);
         $this->parameters = new RouteParameters();
     }
 
