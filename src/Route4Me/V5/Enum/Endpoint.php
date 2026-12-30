@@ -13,6 +13,7 @@ class Endpoint
     const GPS = self::MAIN_HOST . '/gps';
 
     const TRACKING_HISTORY_EXPORT = self::MAIN_HOST . '/tracking-history/export';
+
     const TRACKING_HISTORY_VEHICLE = self::MAIN_HOST . '/tracking-history/vehicle/';
 
     // <editor-fold defaultstate="collapsed" desc="region Routes">
