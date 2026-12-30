@@ -34,7 +34,7 @@ function curl_exec($handle)
     $url = parse_url($options[CURLOPT_URL]);
     parse_str($url['query'] ?? '', $query);
     $expected = array_shift($GLOBALS['expectedQueries']);
-    if ($expected === null || $url['scheme'] !== 'https' || $url['host'] !== 'offline.invalid'
+    if ($expected === null || $url['scheme'] !== 'https' || $url['host'] !== 'api.route4me.com'
         || $url['path'] !== '/api.v4/route.php' || $query !== $expected
         || isset($options[CURLOPT_POST]) || isset($options[CURLOPT_CUSTOMREQUEST]) || isset($options[CURLOPT_POSTFIELDS])
         || !in_array('Authorization: Bearer offline-key', $options[CURLOPT_HTTPHEADER], true)) {
@@ -66,7 +66,6 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_WARNING | E_NOTICE | E_DEPRECATED);
 
-Route4Me::setBaseUrl('https://offline.invalid');
 putenv('ROUTE4ME_API_KEY=offline-key');
 $example = __DIR__ . '/../examples/Routes/GetRoutePathPointsCompressed.php';
 $id = 'sample &/route';
