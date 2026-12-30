@@ -38,7 +38,11 @@ function curl_getinfo($handle, $option)
 Route4Me::setApiKey('offline');
 Route4Me::setBaseUrl('https://example.invalid');
 $base = 'https://wh.route4me.com/modules/api/v5.0';
-$addresses = [['id' => 'example', 'lat' => 0, 'lng' => -1.5]];
+$addresses = [];
+$nextId = 1;
+foreach (range(0, 199) as $index) {
+    $addresses[] = ['id' => $nextId++, 'lat' => 0, 'lng' => $index - 100.5];
+}
 $calls = 0;
 $code = 200;
 foreach ([
@@ -52,6 +56,9 @@ foreach ([
     $before = $calls;
     $result = Territories::$method(...$args);
     $actualBody = isset($options[CURLOPT_POSTFIELDS]) ? json_decode($options[CURLOPT_POSTFIELDS], true) : null;
+    if ($method === 'createJob' && array_column($actualBody['addresses'], 'id') !== range(1, 200)) {
+        throw new RuntimeException('Territory job must preserve all 200 positive address IDs');
+    }
     if ($calls !== $before + 1 || $options[CURLOPT_URL] !== $base . $path
         || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || $result !== json_decode($response, true) || $actualBody !== $body
