@@ -637,10 +637,30 @@ class Route extends Common
         return self::fromArray($route);
     }
 
+    /**
+     * Address models omit unset fields and the V4 model's default is_depot=false.
+     * Use an array to explicitly send false or null values for those fields.
+     */
     public function updateAddress($address = null)
     {
-        $body = sizeof($this->addresses) < 1 ? get_object_vars($this->parameters)
-            : ($this->addresses[0] ?? get_object_vars($this->parameters));
+        $body = $address ?? $this->addresses[0] ?? null;
+        if ($body === null) {
+            $body = is_object($this->parameters)
+                ? get_object_vars($this->parameters)
+                : (is_array($this->parameters) ? $this->parameters : []);
+        }
+
+        if ($body instanceof Address || $body instanceof V5\Addresses\Address) {
+            $model = $body;
+            $body = $model->toArray();
+            if (get_class($model) !== Address::class && get_class($model) !== V5\Addresses\Address::class) {
+                // Restrict subclass fields to public properties.
+                $body = array_intersect_key($body, (array)$model);
+            }
+            if ($model instanceof Address && ($body['is_depot'] ?? null) === false) {
+                unset($body['is_depot']);
+            }
+        }
 
         $result = Route4Me::makeRequst([
             'url' => Endpoint::ADDRESS_V4,

@@ -22,6 +22,27 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Check member error propagation
+        run: php tests/member-errors.php
+
+      - name: Check route address update payloads
+        run: php tests/update-address.php
+
+      - name: Check address deletion responses
+        run: php tests/delete-address.php
+
+      - name: Check address update model hydration
+        run: php tests/update-address-model.php
+
+      - name: Check monthly CSV schedule validation
+        run: php tests/monthly-csv-schedules.php
+
+      - name: Check examples offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php -d zend.assertions=1 tests/example-assertions.php
+          php tests/reoptimize-example.php
+
       # php -l exits 0 on deprecations and warnings, so fail on any output line
       # that is not a clean result.
       - name: Check syntax and deprecations

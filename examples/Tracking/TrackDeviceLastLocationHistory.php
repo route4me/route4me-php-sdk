@@ -10,9 +10,6 @@ use Route4Me\Enum\Format;
 use Route4Me\Tracking\Track;
 use Route4Me\Tracking\TrackSetParams;
 
-assert_options(ASSERT_ACTIVE, 1);
-assert_options(ASSERT_BAIL, 1);
-
 // Set the api key in the Route4me class
 // This example not available for demo API key
 Route4Me::setApiKey(Constants::API_KEY);
