@@ -205,7 +205,7 @@ foreach ($versions as $version => [$problemClass, $paramsClass, $routeParamsClas
     }
 }
 
-// Model PUTs historically retain null and empty unrelated public fields.
+// Model PUTs use toArray(): omit null and empty defaults, retaining explicit false/zero values.
 foreach ($cases as $name => [$present, $value]) {
     $parameters = new RouteParameters();
     $parameters->route_name = 'Synthetic update';
@@ -214,8 +214,14 @@ foreach ($cases as $name => [$present, $value]) {
     if ($present) {
         $parameters->custom_data = $value;
     }
-    $legacyFields = get_object_vars($parameters);
-    unset($legacyFields['custom_data']);
+    $directFields = get_object_vars($parameters);
+    unset($directFields['custom_data']);
+    $directJson = json_decode(json_encode($parameters), false, 512, JSON_THROW_ON_ERROR);
+    checkCustomDataMap($directJson, $present, $value, 'direct JSON ' . $name);
+    $directActualFields = (array)$directJson;
+    unset($directActualFields['custom_data']);
+    expectCustomData($directActualFields === $directFields, 'Direct model JSON serialization changed');
+    $expectedFields = ['rt' => false, 'route_name' => 'Synthetic update', 'route_time' => 0, 'store_route' => true];
     $params = new OptimizationProblemParams();
     $params->optimization_problem_id = 'update-' . $requestCount;
     $params->reoptimize = false;
@@ -227,12 +233,11 @@ foreach ($cases as $name => [$present, $value]) {
     checkCustomDataMap($wire->parameters, $present, $value, 'V4 PUT ' . $name);
     $actualFields = (array)$wire->parameters;
     unset($actualFields['custom_data']);
-    expectCustomData($actualFields === $legacyFields && $wire->addresses === [], 'Unrelated model PUT fields changed');
+    ksort($actualFields);
+    ksort($expectedFields);
     expectCustomData(
-        property_exists($wire->parameters, 'optimize') && $wire->parameters->optimize === null
-        && $wire->parameters->advanced_constraints === [] && $wire->parameters->route_time === 0
-        && $wire->parameters->rt === false,
-        'Model PUT omitted existing null, empty, zero or false fields'
+        $actualFields === $expectedFields && $wire->addresses === [],
+        'Model PUT must retain set public fields and omit null or empty defaults'
     );
     expectCustomData($result === ['accepted' => true], 'Unexpected PUT response');
     expectCustomData(serialize($params) === $before && $params->parameters === $parameters, 'PUT changed caller-owned data');
@@ -282,12 +287,22 @@ OptimizationProblem::update($params);
 $wire = checkCustomDataRequest('PUT', ['optimization_problem_id' => 'subclass-update']);
 expectCustomData($wire->parameters->public_extension === 'public fixture value', 'Public subclass extension was lost');
 expectCustomData(!property_exists($wire->parameters, 'protected_extension') && !property_exists($wire->parameters, 'private_extension'), 'Nonpublic subclass fields escaped');
-$expectedFields = get_object_vars($parameters);
-unset($expectedFields['custom_data']);
+$expectedFields = ['public_extension' => 'public fixture value', 'store_route' => true];
 $actualFields = (array)$wire->parameters;
 unset($actualFields['custom_data']);
+ksort($expectedFields);
+ksort($actualFields);
 expectCustomData($actualFields === $expectedFields && serialize($params) === $before, 'Subclass serialization or caller data changed');
 checkCustomDataMap($wire->parameters, true, ['team' => 'offline'], 'subclass PUT');
+$directJson = json_decode(json_encode($parameters), false, 512, JSON_THROW_ON_ERROR);
+checkCustomDataMap($directJson, true, ['team' => 'offline'], 'subclass direct JSON');
+expectCustomData(
+    $directJson->public_extension === 'public fixture value'
+    && !property_exists($directJson, 'protected_extension') && !property_exists($directJson, 'private_extension')
+    && property_exists($directJson, 'optimize') && $directJson->optimize === null
+    && $directJson->advanced_constraints === [],
+    'Direct subclass JSON visibility or unrelated defaults changed'
+);
 ++$requestCount;
 
 $routeFields = RouteParametersV5::getAllProperties();

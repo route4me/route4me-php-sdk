@@ -188,7 +188,7 @@ $problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
 $savedCustomData = $problem->parameters->custom_data;
 ```
 
-For a V4 update, send an array containing only the fields you intend to change. A new parameter model can also clear the assigned vehicle and avoidance zones. Reusing a model from `get()` can send `override_addresses` as an empty array and cause a conflict.
+For a V4 update, send an array containing only the fields you intend to change. SDK parameter models use `toArray()` on this path and send only public fields, omitting null values and empty unrelated arrays while retaining set values and defaults such as `store_route=true`. An explicitly empty `custom_data` map still becomes `{}`. A populated model can still overwrite unrelated settings, so avoid sending a full model when updating only custom data. Raw arrays and plain objects keep their supplied null and empty values.
 
 ```php
 Route4Me\OptimizationProblem::update([

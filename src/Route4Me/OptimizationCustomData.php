@@ -21,7 +21,8 @@ trait OptimizationCustomData
     #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
-        // A direct model update sends all public fields, including nulls and empty arrays.
+        // Direct JSON serialization retains public null and empty fields.
+        // V4 optimization updates serialize SDK parameter models through toArray().
         $fields = get_mangled_object_vars($this);
         foreach ($fields as $key => $value) {
             if (strpos($key, "\0") === 0) {

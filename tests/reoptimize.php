@@ -81,6 +81,9 @@ $defaultModel->optimization_problem_id = 'offline-optimization';
 $configuredModel = new OptimizationProblemParams();
 $configuredModel->optimization_problem_id = 'offline-optimization';
 $configuredModel->setParameters(RouteParameters::fromArray(['route_name' => 'Synthetic parameter model']));
+$configuredModelWithAddresses = clone $configuredModel;
+$configuredModelWithAddresses->addresses = $body['addresses'];
+$configuredModelBody = ['addresses' => $body['addresses'], 'parameters' => ['route_name' => 'Synthetic parameter model', 'store_route' => true]];
 
 $cases = [
     'array with ID only' => [['optimization_problem_id' => 'offline-optimization'], null],
@@ -89,8 +92,9 @@ $cases = [
     'object with body' => [(object)$arrayParams, $body],
     'object with disabled flag' => [(object)array_merge($arrayParams, ['reoptimize' => false]), $body],
     'SDK parameter model' => [$modelParams, $body],
-    'default SDK model with no addresses' => [$defaultModel, ['addresses' => [], 'parameters' => $defaultModel->parameters]],
-    'configured SDK model with no addresses' => [$configuredModel, ['addresses' => [], 'parameters' => $configuredModel->parameters]],
+    'default SDK model with no addresses' => [$defaultModel, ['addresses' => [], 'parameters' => ['store_route' => true]]],
+    'configured SDK model with no addresses' => [$configuredModel, ['addresses' => [], 'parameters' => ['route_name' => 'Synthetic parameter model', 'store_route' => true]]],
+    'configured SDK model with addresses' => [$configuredModelWithAddresses, $configuredModelBody],
 ];
 
 foreach ($cases as $name => [$params, $expectedBody]) {
@@ -144,19 +148,54 @@ class CountableUpdateParameters implements Countable
     }
 }
 
-// Direct update keeps its supplied flag and body representation for both input shapes.
-$directCases = [
-    'route parameter model' => [$configuredModel->parameters, true],
-    'plain object parameters' => [(object)['route_name' => 'Synthetic plain parameters', 'flag' => false], true],
-    'empty object parameters' => [(object)[], true],
-    'nonempty array parameters' => [['route_name' => 'Synthetic array parameters'], true],
-    'empty array parameters' => [[], false],
-    'empty countable parameters' => [new CountableUpdateParameters(0), false],
-    'nonempty countable parameters' => [new CountableUpdateParameters(1), true],
+class SerializedRouteParameters extends RouteParameters
+{
+    public $custom_extension;
+    protected $internal_state = 'omit';
+    private $private_state = 'omit';
+
+    public function toArray()
+    {
+        $parameters = parent::toArray();
+        $parameters['custom_extension'] = 'Synthetic serialization extension';
+
+        return $parameters;
+    }
+}
+
+$falsyModelFields = [
+    'route_name' => '', 'route_time' => 0, 'shared_publicly' => false,
+    'vehicle_id' => 'offline-vehicle', 'store_route' => false, 'avoidance_zones' => ['offline-zone'],
 ];
-foreach ($directCases as $name => [$parameters, $hasBody]) {
+$falsyModel = RouteParameters::fromArray($falsyModelFields);
+$emptyCountable = new CountableUpdateParameters(0);
+$nonemptyCountable = new CountableUpdateParameters(1);
+$plainParameters = (object)['route_name' => 'Synthetic plain parameters', 'flag' => false];
+$emptyObject = (object)[];
+$explicitClearing = ['vehicle_id' => null, 'avoidance_zones' => []];
+
+// Model serialization omits unset fields; raw inputs keep deliberate null/empty values.
+$directCases = [
+    'default route parameter model' => [$defaultModel->parameters, true, ['store_route' => true]],
+    'route parameter model' => [$configuredModel->parameters, true, ['route_name' => 'Synthetic parameter model', 'store_route' => true]],
+    'configured falsy and assigned values' => [$falsyModel, true, $falsyModelFields],
+    'model serialization override' => [new SerializedRouteParameters(), true, ['store_route' => true, 'custom_extension' => 'Synthetic serialization extension']],
+    'plain object parameters' => [$plainParameters, true, $plainParameters],
+    'empty object parameters' => [$emptyObject, true, $emptyObject],
+    'nonempty array parameters' => [['route_name' => 'Synthetic array parameters'], true, ['route_name' => 'Synthetic array parameters']],
+    'explicit clearing array' => [$explicitClearing, true, $explicitClearing],
+    'explicit clearing object' => [(object)$explicitClearing, true, (object)$explicitClearing],
+    'empty array parameters' => [[], false, []],
+    'empty countable parameters' => [$emptyCountable, false, $emptyCountable],
+    'nonempty countable parameters' => [$nonemptyCountable, true, $nonemptyCountable],
+];
+foreach ($directCases as $name => [$parameters, $hasBody, $expectedParameters]) {
     $values = ['optimization_problem_id' => 'offline-optimization', 'reoptimize' => false, 'addresses' => [], 'parameters' => $parameters];
-    foreach ([$values, (object)$values] as $params) {
+    $sdkModel = new OptimizationProblemParams();
+    $sdkModel->optimization_problem_id = $values['optimization_problem_id'];
+    $sdkModel->reoptimize = false;
+    $sdkModel->parameters = $parameters;
+    foreach ([$values, (object)$values, $sdkModel] as $params) {
         $before = serialize($params);
         $GLOBALS['capturedRequest'] = null;
         $result = OptimizationProblem::update($params);
@@ -171,7 +210,7 @@ foreach ($directCases as $name => [$parameters, $hasBody]) {
         if (!in_array('Authorization: Bearer offline-key', $request[CURLOPT_HTTPHEADER] ?? [], true)) {
             throw new RuntimeException('Missing direct update Bearer authorization for ' . $name);
         }
-        $expectedWire = $hasBody ? json_encode(['addresses' => [], 'parameters' => $parameters]) : null;
+        $expectedWire = $hasBody ? json_encode(['addresses' => [], 'parameters' => $expectedParameters]) : null;
         if (($request[CURLOPT_POSTFIELDS] ?? null) !== $expectedWire || serialize($params) !== $before) {
             throw new RuntimeException('Direct update body or caller input changed for ' . $name);
         }
