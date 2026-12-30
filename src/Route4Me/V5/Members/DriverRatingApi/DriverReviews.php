@@ -86,13 +86,14 @@ class DriverReviews
     }
 
     /**
-     * Upload review settings using question and logo_background_color fields.
+     * Upload question, logo_background_color and logo_picture settings.
+     * Supply logo_picture as an image URL or a base64 data URI.
      * @return array
      * @throws \Route4Me\Exception\ApiError
      */
     public function uploadDriverReviewSettings(array $params)
     {
-        $body = Route4Me::generateRequestParameters(['question', 'logo_background_color'], $params);
+        $body = Route4Me::generateRequestParameters(['question', 'logo_background_color', 'logo_picture'], $params);
 
         return $this->request('/settings/upload', 'POST', [], $body);
     }

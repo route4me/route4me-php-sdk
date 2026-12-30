@@ -56,7 +56,12 @@ $reviews = new DriverReviews();
 $ratingId = 'offline+review ?#';
 $path = '/offline%2Breview%20%3F%23';
 $payload = ['tracking_number' => 'offline-tracking', 'review' => 'An "escaped" review', 'rating' => 3.8];
-$settings = ['question' => 'An "escaped" question', 'logo_background_color' => '#000000'];
+$settings = [
+    'question' => 'An "escaped" question',
+    'logo_background_color' => '#000000',
+    'logo_picture' => 'https://offline.invalid/logo.png',
+];
+$inlineLogo = ['logo_picture' => 'data:image/png;base64,iVBORw0KGgo='];
 $reviewResponse = ['data' => $payload + ['rating_id' => $ratingId, 'added_at' => '2024-01-01']];
 $filters = ['rating' => 3, 'member_id' => 17, 'start' => '2024-01-01', 'end' => '2024-01-31', 'page' => 1, 'per_page' => 20];
 $cases = [
@@ -73,6 +78,7 @@ $cases = [
     'tracking settings' => ['getDriverReviewSettings', ['offline tracking&value'], '/settings/get', 'GET', 'tracking_number=offline+tracking%26value', null, ['data' => ['question' => 'Offline question']]],
     'member settings' => ['getDriverReviewSettingsByMember', [], '/settings/get-by-member', 'GET', '', null, ['data' => $settings]],
     'upload settings' => ['uploadDriverReviewSettings', [$settings + ['unrelated' => 'excluded']], '/settings/upload', 'POST', '', json_encode($settings), ['data' => $settings]],
+    'inline logo' => ['uploadDriverReviewSettings', [$inlineLogo], '/settings/upload', 'POST', '', json_encode($inlineLogo), ['data' => $inlineLogo]],
     'empty settings object' => ['uploadDriverReviewSettings', [[]], '/settings/upload', 'POST', '', '{}', ['data' => []]],
 ];
 
