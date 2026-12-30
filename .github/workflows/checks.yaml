@@ -38,7 +38,7 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
-      - name: Check account and member reader requests
+      - name: Check account profile and existing user reader requests
         run: php tests/account-readers.php
 
       - name: Check filtered team reads and existing team operations offline

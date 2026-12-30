@@ -135,9 +135,15 @@ problem ID to retrieve team member models. Each filter is optional.
 
 ```php
 $team = new \Route4Me\V5\TeamManagement\TeamManagement();
-$drivers = $team->getFilteredUsers('East depot', true);
+$drivers = $team->getFilteredUsers(null, true);
+$matchedDrivers = $team->getFilteredUsers('East depot', true);
 $assigned = $team->getFilteredUsers(null, null, $optimizationProblemId);
 ```
+
+The standalone [driver-list example](examples/TeamManagement/GetDrivers.php)
+uses `ROUTE4ME_API_KEY` from the environment and sends `drivers_only=1` without
+a search filter. It prints only confirmation, leaving the typed records available
+to the application.
 
 ### Single Driver Route Optimization
 
