@@ -37,6 +37,14 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check offline page transport compatibility
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php benchmarks/transport-pages.php verify fresh 10 1 complete
+          php benchmarks/transport-pages.php verify reused 10 10 complete
+          php benchmarks/transport-pages.php verify fresh 10 10 cancel
+          php benchmarks/transport-pages.php verify reused 10 10 cancel
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
