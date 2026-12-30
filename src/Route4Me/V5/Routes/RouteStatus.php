@@ -52,6 +52,8 @@ class RouteStatus
 
     /**
      * Update a route using status, lat, lng and event_timestamp fields.
+     * For status canceled, supply exactly one of reason or reason_code.
+     * These cancellation fields must not be supplied for other statuses.
      * @return array
      * @throws \Route4Me\Exception\ApiError
      */
@@ -61,7 +63,7 @@ class RouteStatus
             'baseUrl' => '',
             'url' => Endpoint::ROUTE_STATUS . '/' . Route4Me::pathSegment($routeId),
             'method' => 'POST',
-            'body' => (object)Route4Me::generateRequestParameters(['status', 'lat', 'lng', 'event_timestamp'], $params),
+            'body' => (object)Route4Me::generateRequestParameters(['status', 'lat', 'lng', 'event_timestamp', 'reason', 'reason_code'], $params),
             'HTTPHEADER' => 'Content-Type: application/json',
         ]);
     }

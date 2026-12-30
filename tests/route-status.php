@@ -70,6 +70,8 @@ $cases = [
     ],
     'rollback' => ['rollbackRouteStatus', [$routeId], '/' . $encodedRouteId . '/rollback', '', null, $status],
     'update' => ['updateRouteStatus', [$routeId, $update + ['route_id' => 'excluded', 'unrelated' => 'excluded']], '/' . $encodedRouteId, '', json_encode($update), $status],
+    'cancel with reason' => ['updateRouteStatus', [$routeId, ['status' => 'canceled', 'reason' => 'Weather']], '/' . $encodedRouteId, '', '{"status":"canceled","reason":"Weather"}', $status],
+    'cancel with reason code' => ['updateRouteStatus', [$routeId, ['status' => 'canceled', 'reason_code' => 'OTHER']], '/' . $encodedRouteId, '', '{"status":"canceled","reason_code":"OTHER"}', $status],
     'empty update object' => ['updateRouteStatus', [$routeId, []], '/' . $encodedRouteId, '', '{}', []],
     'planned routes' => ['setPlannedRouteStatus', [[$routeId, 'route"two']], '/planned', '', json_encode(['route_ids' => [$routeId, 'route"two']]), ['data' => [$status]]],
     'empty planned list' => ['setPlannedRouteStatus', [[]], '/planned', '', '{"route_ids":[]}', ['data' => []]],
