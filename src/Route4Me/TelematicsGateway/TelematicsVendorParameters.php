@@ -40,6 +40,12 @@ class TelematicsVendorParameters extends Common
     public $country;
 
     /**
+     * Vendor size: global, regional or local.
+     * @var string
+     */
+    public $size;
+
+    /**
      * Vendor's feature.
      * @var type string
      */
@@ -52,8 +58,8 @@ class TelematicsVendorParameters extends Common
     public $search;
 
     /**
-     * Comma-delimited list of the vendors IDs.
-     * @var type string
+     * Vendor IDs to compare. Comma-delimited strings remain accepted.
+     * @var array|string
      */
     public $vendors;
 
@@ -82,7 +88,7 @@ class TelematicsVendorParameters extends Common
     public $validate_remote_credentials;
 
     /**
-     * API token.
+     * Legacy API token. Not sent by vendor listing or lookup requests.
      * @var type string
      */
     public $api_token;

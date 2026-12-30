@@ -17,12 +17,7 @@ $vendors = new TelematicsVendor();
 
 $randomVendorID = $vendors->GetRandomVendorID(0, 5);
 
-$vendorParameters = TelematicsVendor::fromArray([
-    'vendor_id' => $randomVendorID,
-]);
-
-$vendor = new TelematicsVendor();
-$vendorResult = $vendor->GetTelematicsVendors($vendorParameters);
+$vendorResult = TelematicsVendor::getVendorById($randomVendorID);
 
 Route4Me::simplePrint($vendorResult);
-    echo '<br>';
+echo '<br>';

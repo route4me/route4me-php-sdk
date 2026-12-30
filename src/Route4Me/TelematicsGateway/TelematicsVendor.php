@@ -81,51 +81,60 @@ class TelematicsVendor extends Common
 
     /**
      * Get vendor(s), search for vendors, compare vendors.
-     * @param TelematicsVendorParameters $params
-     * @return TelematicsVendorResponse or TelematicsVendorsResponse.
+     * @param TelematicsVendorParameters|array|null $params
+     * @return array|null Complete list envelope, or the first data item for vendor_id.
      */
     public static function GetTelematicsVendors($params)
     {
-        $allQueryFields = ['vendor_id', 'is_integrated', 'page', 'per_page', 'country', 'feature', 'search', 'vendors'];
+        $allQueryFields = ['vendor_id', 'is_integrated', 'page', 'per_page', 'country', 'feature', 'search', 'vendors', 'size'];
+        $query = Route4Me::generateRequestParameters($allQueryFields, $params);
+        $singleVendor = isset($query['vendor_id']);
+        $vendorIds = $singleVendor ? [$query['vendor_id']] : ($query['vendors'] ?? []);
+        unset($query['vendor_id'], $query['vendors']);
+
+        // Preserve comma-separated comparison inputs while sending the V5 array format.
+        if (is_string($vendorIds)) {
+            $vendorIds = array_filter(array_map('trim', explode(',', $vendorIds)), static function ($id) {
+                return $id !== '';
+            });
+        }
+        $queryString = http_build_query($query);
+        foreach ((array)$vendorIds as $vendorId) {
+            $queryString .= ($queryString === '' ? '' : '&') . 'vendors%5B%5D=' . rawurlencode((string)$vendorId);
+        }
 
         $vendors = Route4Me::makeRequst([
             'baseUrl' => Endpoint::TELEMATICS_VENDORS,
-            'url' => '',
+            'url' => $queryString === '' ? '' : '?' . $queryString,
             'method' => 'GET',
-            'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
         ]);
 
-        return $vendors;
+        return $singleVendor ? ($vendors['data'][0] ?? null) : $vendors;
     }
 
     /**
      * Returns a random telematics vendor (for tests).
      * @param $offset integer
      * @param $limit integer
-     * @return Telematics vendor
+     * @return string|int|null Vendor ID, or null when the requested range is empty.
      */
     public static function GetRandomVendorID($offset, $limit)
     {
         $allVendors = self::GetTelematicsVendors(null);
-        $vendorsNumber = sizeof($allVendors['vendors']);
-
-        if ($vendorsNumber < $limit) {
-            if ($vendorsNumber > $offset) {
-                $limit = $vendorsNumber;
-            } else {
-                if ($vendorsNumber == $offset) {
-                    return $allVendors['vendors'][$offset]->{'vendor_id'};
-                } else {
-                    echo 'The vendors numbers are less than offset';
-
-                    return null;
-                }
-            }
+        $vendors = $allVendors['data'] ?? null;
+        if (!is_array($vendors)) {
+            return null;
+        }
+        $vendors = array_values($vendors);
+        $offset = (int)$offset;
+        $limit = min((int)$limit, count($vendors) - 1);
+        if ($offset < 0 || $offset > $limit) {
+            return null;
         }
 
         $randNumber = rand($offset, $limit);
 
-        return $allVendors['vendors'][$randNumber]['id'];
+        return $vendors[$randNumber]['id'] ?? null;
     }
 
     /**
@@ -154,12 +163,12 @@ class TelematicsVendor extends Common
     /**
      * Get a vendor by ID.
      * @param string $vendorId
-     * @return TelematicsVendor type object
+     * @return array|null First vendor data item, or null when no vendor was found.
      */
     public static function getVendorById($vendorId)
     {
         if ($vendorId != null) {
-            return self::GetTelematicsVendors($vendorId);
+            return self::GetTelematicsVendors(['vendor_id' => $vendorId]);
         } else {
             return null;
         }
