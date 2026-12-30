@@ -59,7 +59,7 @@ class AccountProfile extends Common
     }
 
     /**
-     * Read the account owner's preferred units, including for a team member's API key.
+     * Read the account owner's preferred units using an owner or administrator API key.
      *
      * @return string|null The owner's unit, or null if either required field is missing.
      * @throws ApiError

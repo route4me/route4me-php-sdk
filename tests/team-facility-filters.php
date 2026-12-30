@@ -121,13 +121,13 @@ foreach ([[$firstId], [8 => $firstId, 'second' => $secondId, 19 => $firstId], []
     if ($ids !== $before) {
         throw new RuntimeException('Facility IDs were modified');
     }
-    $expectedQuery = $ids === [] ? '' : (count($ids) === 1 ? 'facility_ids=' . $firstId
-        : 'facility_ids=' . $firstId . '&facility_ids=' . $secondId . '&facility_ids=' . $firstId);
+    $expectedQuery = $ids === [] ? '' : (count($ids) === 1 ? 'facility_ids[]=' . $firstId
+        : 'facility_ids[]=' . $firstId . '&facility_ids[]=' . $secondId . '&facility_ids[]=' . $firstId);
     expectFacilityRequest($expectedQuery);
 }
 $facilityRequests = [];
 expectFacilityMembers($child->getUsersByFacilities([$secondId], 'Offline +&?# café', false, '00/A&B'));
-expectFacilityRequest('query=Offline+%2B%26%3F%23+caf%C3%A9&drivers_only=0&optimization_problem_id=00%2FA%26B&facility_ids=' . $secondId);
+expectFacilityRequest('query=Offline+%2B%26%3F%23+caf%C3%A9&drivers_only=0&optimization_problem_id=00%2FA%26B&facility_ids[]=' . $secondId);
 if ($child->getUsers() !== [] || $child->getFilteredUsers('text', false, 'id') !== []) {
     throw new RuntimeException('Existing subclass methods changed');
 }
@@ -152,7 +152,7 @@ foreach ([
             throw new RuntimeException('Facility API error details changed', 0, $error);
         }
     }
-    expectFacilityRequest('facility_ids=' . $firstId);
+    expectFacilityRequest('facility_ids[]=' . $firstId);
 }
 foreach (['', str_repeat('a', 31), str_repeat('a', 33), str_repeat('g', 32), $firstId . "\n", 'x&api_key=ignored', 7, null, false, [], new \stdClass()] as $invalidId) {
     $facilityRequests = [];
@@ -190,7 +190,7 @@ if ($output !== 'Facility-filtered team response received.' . PHP_EOL) {
     throw new RuntimeException('Facility example printed unexpected output');
 }
 expectFacilityMembers($exampleMembers);
-expectFacilityRequest('facility_ids=' . $firstId . '&facility_ids=' . $secondId, 'offline-example-key');
+expectFacilityRequest('facility_ids[]=' . $firstId . '&facility_ids[]=' . $secondId, 'offline-example-key');
 
 // Both older entry points retain their response and query behavior.
 $facilityRequests = [];

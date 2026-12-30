@@ -135,8 +135,8 @@ class TeamManagement extends Common
             if (!is_string($facilityId) || !preg_match('/^[0-9a-fA-F]{32}$/D', $facilityId)) {
                 throw new BadParam('Facility IDs must be 32-character hexadecimal strings.');
             }
-            // OpenAPI form/explode sends repeated names without array indexes or brackets.
-            $queryString .= ($queryString === '' ? '' : '&') . 'facility_ids=' . rawurlencode($facilityId);
+            // The API accepts an unindexed array of facility IDs.
+            $queryString .= ($queryString === '' ? '' : '&') . 'facility_ids[]=' . rawurlencode($facilityId);
         }
         $result = Route4Me::makeRequst([
             'baseUrl' => '',
@@ -252,35 +252,6 @@ class TeamManagement extends Common
             'method' => 'PATCH',
             'HTTPHEADER' => 'Content-Type: application/json',
             'body' => Route4Me::generateRequestParameters($allBodyFields, $params),
-        ]));
-    }
-
-    /**
-     * Send the supplied skills as the driver's comma-separated custom_data value.
-     * This sends one PATCH; it does not read or merge the driver's existing data.
-     * @param int $userId
-     * @param string[] $skills A nonempty array, joined in its supplied order.
-     * @return ResponseTeam
-     * @throws BadParam
-     * @throws ApiError
-     */
-    public function addSkillsToDriver(int $userId, array $skills) : ResponseTeam
-    {
-        if ($skills === []) {
-            throw new BadParam('At least one driver skill must be supplied.');
-        }
-        foreach ($skills as $skill) {
-            if (!is_string($skill)) {
-                throw new BadParam('Driver skills must be strings.');
-            }
-        }
-
-        return $this->toResponseTeam(Route4Me::makeRequst([
-            'baseUrl' => '',
-            'url' => Endpoint::TEAM_USERS . '/' . Route4Me::pathSegment($userId),
-            'method' => 'PATCH',
-            'HTTPHEADER' => 'Content-Type: application/json',
-            'body' => ['custom_data' => ['driver_skills' => implode(',', $skills)]],
         ]));
     }
 

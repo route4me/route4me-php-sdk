@@ -11,6 +11,7 @@ if (!class_exists(Route4Me::class)) {
 
 // Set ROUTE4ME_API_KEY in the environment. Each ID is one 32-character hex argument.
 // php examples/TeamManagement/GetUsersByFacilities.php FACILITY_ID [FACILITY_ID ...]
+// IDs are sent as repeated facility_ids[] query parameters.
 $apiKey = getenv('ROUTE4ME_API_KEY');
 if ($apiKey === false || trim($apiKey) === '' || count($argv) < 2) {
     fwrite(STDERR, 'Set ROUTE4ME_API_KEY. Usage: php GetUsersByFacilities.php FACILITY_ID [FACILITY_ID ...]' . PHP_EOL);

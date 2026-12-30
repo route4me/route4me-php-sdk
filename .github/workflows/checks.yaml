@@ -46,9 +46,6 @@ jobs:
           composer dump-autoload --no-dev --no-plugins --no-scripts
           php tests/team-member-requests.php
 
-      - name: Check driver skill updates offline
-        run: php tests/driver-skills.php
-
       - name: Check repeated facility filters for team users offline
         run: php tests/team-facility-filters.php
 

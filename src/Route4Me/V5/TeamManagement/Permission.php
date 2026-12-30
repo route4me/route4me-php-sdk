@@ -21,9 +21,9 @@ class Permission extends Common
     public ?array $options = null;
 
     /**
-     * Array of strings.
+     * Permission value, which may be text, a boolean, an array or null.
      */
-    public ?array $value = null;
+    public $value = null;
 
     public function __construct(?array $params = null)
     {

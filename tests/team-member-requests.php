@@ -3,6 +3,7 @@
 namespace Route4Me;
 
 use Route4Me\Exception\ApiError;
+use Route4Me\V5\TeamManagement\Permission;
 use Route4Me\V5\TeamManagement\ResponseTeam;
 use Route4Me\V5\TeamManagement\TeamManagement;
 use RuntimeException;
@@ -67,6 +68,11 @@ if (!($members[0] instanceof ResponseTeam) || $members[0]->member_id !== 17
     throw new RuntimeException('Filtered read changed member hydration or the caller host');
 }
 $requestCount = 0;
+$permissionValues = ['text', true, false, ['one', 'two'], [], null];
+$permissions = array_map(static function ($value) {
+    return ['value' => $value];
+}, $permissionValues);
+$response = json_encode([['member_id' => 17, 'member_first_name' => 'Example', 'permissions' => $permissions]]);
 $members = $team->getFilteredUsers(null, true);
 expectTeamRequest($list . '?drivers_only=1', 'GET');
 if ($requestCount !== 1 || count($members) !== 1 || !($members[0] instanceof ResponseTeam)
@@ -74,6 +80,12 @@ if ($requestCount !== 1 || count($members) !== 1 || !($members[0] instanceof Res
     || Route4Me::getBaseUrl() !== 'https://example.invalid'
 ) {
     throw new RuntimeException('Driver-only request changed typed members or the caller host');
+}
+foreach ($permissionValues as $index => $value) {
+    if (!($members[0]->permissions[$index] instanceof Permission)
+        || $members[0]->permissions[$index]->value !== $value) {
+        throw new RuntimeException('Team permission value changed during hydration');
+    }
 }
 $response = '[]';
 if ($team->getFilteredUsers(null, true) !== []) {

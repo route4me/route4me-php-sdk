@@ -118,7 +118,7 @@ Now execute the dependency manager (https://getcomposer.org/download/) in your p
 
 ### Read the account owner's distance unit
 
-With the SDK API key configured, look up the owner through the V5 account profile
+With an account owner or administrator API key configured, look up the owner through the V5 account profile
 and read the owner's unit from the V4 member record. A team member can have a
 different unit. The method returns `null` if the owner ID or unit is unavailable.
 HTTP errors propagate as `ApiError`.
@@ -144,6 +144,10 @@ The standalone [driver-list example](examples/TeamManagement/GetDrivers.php)
 uses `ROUTE4ME_API_KEY` from the environment and sends `drivers_only=1` without
 a search filter. It prints only confirmation, leaving the typed records available
 to the application.
+
+`getUsersByFacilities()` sends each facility as an unindexed array parameter:
+`facility_ids[]=A&facility_ids[]=B`. The facility example accepts each ID as a
+separate command-line argument.
 
 ### Single Driver Route Optimization
 
