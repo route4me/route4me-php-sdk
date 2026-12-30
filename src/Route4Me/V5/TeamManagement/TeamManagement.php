@@ -4,6 +4,7 @@ namespace Route4Me\V5\TeamManagement;
 
 use Route4Me\Common;
 use Route4Me\Exception\ApiError;
+use Route4Me\Exception\BadParam;
 use Route4Me\Route4Me;
 use Route4Me\V5\Enum\Endpoint;
 
@@ -94,16 +95,69 @@ class TeamManagement extends Common
             'method' => 'GET',
         ]);
 
-        if (is_array($result)) {
-            $arr = [];
-            foreach ($result as $key => $value) {
-                array_push($arr, $this->toResponseTeam($value));
-            }
+        return $this->toResponseTeams($result);
+    }
 
-            return $arr;
+    /**
+     * Search team members by text, driver status or optimization problem ID.
+     *
+     * @return ResponseTeam[]|null
+     */
+    public function getFilteredUsers(?string $query = null, ?bool $driversOnly = null, ?string $optimizationProblemId = null) : ?array
+    {
+        $result = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS,
+            'method' => 'GET',
+            'query' => [
+                'query' => $query,
+                'drivers_only' => $driversOnly,
+                'optimization_problem_id' => $optimizationProblemId,
+            ],
+        ]);
+
+        return $this->toResponseTeams($result);
+    }
+
+    /**
+     * Filter team members by facilities, optionally combining the existing filters.
+     *
+     * @param string[] $facilityIds Hexadecimal 32-character IDs; an empty array omits the filter.
+     * @return ResponseTeam[]|null The same typed collection returned by getUsers().
+     * @throws BadParam
+     * @throws ApiError
+     */
+    public function getUsersByFacilities(array $facilityIds, ?string $query = null, ?bool $driversOnly = null, ?string $optimizationProblemId = null) : ?array
+    {
+        $filters = ['query' => $query, 'drivers_only' => $driversOnly, 'optimization_problem_id' => $optimizationProblemId];
+        $queryString = http_build_query($filters, '', '&');
+        foreach ($facilityIds as $facilityId) {
+            if (!is_string($facilityId) || !preg_match('/^[0-9a-fA-F]{32}$/D', $facilityId)) {
+                throw new BadParam('Facility IDs must be 32-character hexadecimal strings.');
+            }
+            // The API accepts an unindexed array of facility IDs.
+            $queryString .= ($queryString === '' ? '' : '&') . 'facility_ids[]=' . rawurlencode($facilityId);
+        }
+        $result = Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TEAM_USERS . ($queryString === '' ? '' : '?' . $queryString),
+            'method' => 'GET',
+        ]);
+
+        return $this->toResponseTeams($result);
+    }
+
+    private function toResponseTeams($result) : ?array
+    {
+        if (!is_array($result)) {
+            return null;
+        }
+        $members = [];
+        foreach ($result as $value) {
+            $members[] = $this->toResponseTeam($value);
         }
 
-        return null;
+        return $members;
     }
 
     /**
@@ -272,16 +326,7 @@ class TeamManagement extends Common
             'query' => Route4Me::generateRequestParameters($allQueryFields, $options),
         ]);
 
-        if (is_array($result)) {
-            $arr = [];
-            foreach ($result as $key => $value) {
-                array_push($arr, $this->toResponseTeam($value));
-            }
-
-            return $arr;
-        }
-
-        return null;
+        return $this->toResponseTeams($result);
     }
 
     private function toResponseTeam($result) : ResponseTeam
