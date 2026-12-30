@@ -176,6 +176,46 @@ class Order extends Common
         return $response;
     }
 
+    /**
+     * Filter V4 orders using POST criteria, retaining the full response envelope.
+     *
+     * @param array|object|null $params limit, offset, fields, order_by and a filter object.
+     *     Supported filter fields are query, display, scheduled_for_YYMMDD, day_added_YYMMDD,
+     *     tracking_numbers, created_timestamp_start, created_timestamp_end, terms and statuses.
+     * @return mixed The decoded filtering response.
+     */
+    public static function filterOrders($params = null)
+    {
+        $body = Route4Me::generateRequestParameters(['filter', 'limit', 'offset', 'fields', 'order_by'], $params);
+        $filterFields = [
+            'query', 'display', 'scheduled_for_YYMMDD', 'day_added_YYMMDD', 'tracking_numbers',
+            'created_timestamp_start', 'created_timestamp_end', 'terms', 'statuses',
+        ];
+        $body['filter'] = (object)Route4Me::generateRequestParameters($filterFields, $body['filter'] ?? null);
+
+        return Route4Me::makeRequst([
+            'url' => Endpoint::ORDER_V4,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => $body,
+        ]);
+    }
+
+    /**
+     * Retrieve order changes since a previously known timestamp.
+     *
+     * @param array|object|null $params Required last_known_ts, with optional cursor and limit query parameters.
+     * @return mixed The complete decoded changes response.
+     */
+    public static function getOrdersUpdates($params = null)
+    {
+        return Route4Me::makeRequst([
+            'url' => Endpoint::ORDER_CHANGES,
+            'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters(['last_known_ts', 'cursor', 'limit'], $params),
+        ]);
+    }
+
     public function getRandomOrderId($offset, $limit)
     {
         $randomOrder = $this->getRandomOrder($offset, $limit);
