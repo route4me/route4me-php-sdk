@@ -7,9 +7,6 @@ use Route4Me\Members\Member;
 $root = realpath(dirname(__FILE__) . '/../../');
 require $root . '/vendor/autoload.php';
 
-assert_options(ASSERT_ACTIVE, 1);
-assert_options(ASSERT_BAIL, 1);
-
 // Example refers to adding/editing custom data to a user.
 
 // Set the api key in the Route4me class
