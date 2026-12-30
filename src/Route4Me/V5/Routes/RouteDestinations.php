@@ -51,14 +51,15 @@ class RouteDestinations
     /**
      * List destinations with optional filtering, ordering, paging and field selection.
      *
-     * @param array|object $params Destination list request fields.
+     * @param array|object $params Accepts filters, not_filters, order_by, page,
+     *     per_page, group_by, timezone, fields and route.
      */
     public function getDestinationsList($params)
     {
         if (!is_array($params) && !is_object($params)) {
             throw new BadParam('Supply destination list parameters as an array or object.');
         }
-        $fields = ['filters', 'order_by', 'page', 'per_page', 'group_by', 'timezone', 'fields', 'route'];
+        $fields = ['filters', 'not_filters', 'order_by', 'page', 'per_page', 'group_by', 'timezone', 'fields', 'route'];
         $body = Route4Me::generateRequestParameters($fields, $params);
 
         return $this->request('POST', '/list', [], (object)$body);
