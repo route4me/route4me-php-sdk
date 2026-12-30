@@ -10,6 +10,10 @@ class Endpoint
 
     const MAIN_HOST_WEB = 'https://wh.route4me.com/modules/webapi/v5.0';
 
+    const TRACKING_HISTORY_EXPORT = self::MAIN_HOST . '/tracking-history/export';
+
+    const TRACKING_HISTORY_VEHICLE = self::MAIN_HOST . '/tracking-history/vehicle/';
+
     // <editor-fold defaultstate="collapsed" desc="region Routes">
 
     const Routes = self::MAIN_HOST . '/routes';
