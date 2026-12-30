@@ -108,6 +108,7 @@ foreach ($methods as $operation => $method) {
     $responseCode = 200;
     $responseBody = '{"status":false,"errors":["Job failed"]}';
     $requests = [];
+
     try {
         $jobs->{$method}($jobId);
         throw new RuntimeException('Job errors were suppressed');
