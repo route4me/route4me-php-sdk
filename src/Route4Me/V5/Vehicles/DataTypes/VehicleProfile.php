@@ -99,27 +99,52 @@ class VehicleProfile extends Common
      */
     public $is_default;
 
-    /** Height units (e.g. 'ft', 'm').
+    /** Height unit used by the API (e.g. 'ft', 'm').
+     * @var string
+     */
+    public $height_unit;
+
+    /** Width unit used by the API (e.g. 'ft', 'm').
+     * @var string
+     */
+    public $width_unit;
+
+    /** Length unit used by the API (e.g. 'ft', 'm').
+     * @var string
+     */
+    public $length_unit;
+
+    /** Weight unit used by the API (e.g. 'lb', 'kg').
+     * @var string
+     */
+    public $weight_unit;
+
+    /** Maximum weight per axle unit used by the API (e.g. 'lb', 'kg').
+     * @var string
+     */
+    public $max_weight_per_axle_unit;
+
+    /** Legacy height units property; use height_unit for API requests.
      * @var string
      */
     public $height_units;
 
-    /** Width units (e.g. 'ft', 'm').
+    /** Legacy width units property; use width_unit for API requests.
      * @var string
      */
     public $width_units;
 
-    /** Length units (e.g. 'ft', 'm').
+    /** Legacy length units property; use length_unit for API requests.
      * @var string
      */
     public $length_units;
 
-    /** Weight units (e.g. 'lb', 'kg').
+    /** Legacy weight units property; use weight_unit for API requests.
      * @var string
      */
     public $weight_units;
 
-    /** Maximum weight per axle units (e.g. 'lb', 'kg').
+    /** Legacy axle weight units property; use max_weight_per_axle_unit for API requests.
      * @var string
      */
     public $max_weight_per_axle_units;

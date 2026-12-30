@@ -15,3 +15,8 @@ Install the SDK dependencies with Composer and set `ROUTE4ME_API_KEY` in your en
 | CreateVehicleProfile.php | `PROFILE_NAME` | Create a profile using the dimensions, weight and maximum axle weight shown in the example. |
 | UpdateVehicleProfile.php | `PROFILE_ID NEW_NAME` | Rename a profile. |
 | DeleteVehicleProfile.php | `PROFILE_ID` | Delete the specified profile. |
+
+Profile creation sends `height_unit`, `width_unit`, `length_unit`, `weight_unit`
+and `max_weight_per_axle_unit`. These singular names specify the units regardless
+of account defaults. The older public `*_units` properties remain available for
+compatibility, but the API ignores those plural names.

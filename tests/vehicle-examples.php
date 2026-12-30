@@ -4,6 +4,7 @@ namespace Route4Me;
 
 use Route4Me\Exception\ApiError;
 use Route4Me\V5\Vehicles\DataTypes\Vehicle;
+use Route4Me\V5\Vehicles\DataTypes\VehicleProfile;
 use RuntimeException;
 
 function curl_setopt_array($handle, $options)
@@ -51,9 +52,9 @@ $cases = [
     ['DeleteVehicleProfile', ['42'], 'DELETE', '/vehicle-profiles/42', [], null],
     ['UpdateVehicleProfile', ['42', 'New name'], 'PATCH', '/vehicle-profiles/42', [], ['name' => 'New name']],
     ['CreateVehicleProfile', ['Freight'], 'POST', '/vehicle-profiles', [], [
-        'name' => 'Freight', 'height' => 3.5, 'width' => 2.5, 'length' => 16, 'height_units' => 'm',
-        'width_units' => 'm', 'length_units' => 'm', 'is_predefined' => false, 'is_default' => false,
-        'weight' => 12000, 'weight_units' => 'kg', 'max_weight_per_axle' => 6000, 'max_weight_per_axle_units' => 'kg',
+        'name' => 'Freight', 'height' => 3.5, 'width' => 2.5, 'length' => 16, 'height_unit' => 'm',
+        'width_unit' => 'm', 'length_unit' => 'm', 'is_predefined' => false, 'is_default' => false,
+        'weight' => 12000, 'weight_unit' => 'kg', 'max_weight_per_axle' => 6000, 'max_weight_per_axle_unit' => 'kg',
     ]],
 ];
 foreach ($cases as [$name, $arguments, $method, $path, $query, $expectedBody]) {
@@ -92,6 +93,26 @@ foreach ($cases as [$name, $arguments, $method, $path, $query, $expectedBody]) {
     }
     if ($body !== $expectedBody) {
         throw new RuntimeException('Incorrect request body for ' . $name);
+    }
+}
+
+// Model callers retain both the API unit fields and the legacy public properties.
+$units = ['height_unit' => 'm', 'width_unit' => 'm', 'length_unit' => 'm', 'weight_unit' => 'kg', 'max_weight_per_axle_unit' => 'kg'];
+$profile = VehicleProfile::fromArray($units);
+foreach ($units as $field => $unit) {
+    if ($profile->{$field} !== $unit || !property_exists($profile, $field . 's')) {
+        throw new RuntimeException('API unit hydration or a legacy profile property changed');
+    }
+}
+$before = $transfers;
+$profile->createVehicleProfile($profile);
+if ($transfers !== $before + 1 || json_decode($options[CURLOPT_POSTFIELDS], true) !== $units) {
+    throw new RuntimeException('Profile model API units were dropped before sending');
+}
+$legacy = VehicleProfile::fromArray(['height_units' => 'ft', 'width_units' => 'ft', 'length_units' => 'ft', 'weight_units' => 'lb', 'max_weight_per_axle_units' => 'lb']);
+foreach ($units as $field => $unit) {
+    if ($legacy->{$field . 's'} !== ($unit === 'm' ? 'ft' : 'lb') || $legacy->{$field} !== null) {
+        throw new RuntimeException('Legacy profile hydration changed');
     }
 }
 
