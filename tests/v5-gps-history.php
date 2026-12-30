@@ -65,11 +65,16 @@ function checkV5HistoryRequest($path, $field, $identifier)
 {
     $request = end($GLOBALS['requests']);
     $url = parse_url($request[CURLOPT_URL]);
-    parse_str($url['query'], $query);
-    $expectedQuery = ['format' => 'json', $field => (string)$identifier];
+    parse_str($url['query'] ?? '', $query);
+    if ($field === null) {
+        $path .= rawurlencode((string)$identifier);
+        $expectedQuery = [];
+    } else {
+        $expectedQuery = ['format' => 'json', $field => (string)$identifier];
+    }
     if ($url['scheme'] !== 'https' || $url['host'] !== 'wh.route4me.com'
         || $url['path'] !== '/modules/api/v5.0' . $path || $query !== $expectedQuery
-        || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
+        || isset($url['fragment']) || isset($request[CURLOPT_POST]) || isset($request[CURLOPT_POSTFIELDS])
         || isset($request[CURLOPT_CUSTOMREQUEST])
         || !in_array('Accept: application/json', $request[CURLOPT_HTTPHEADER], true)
         || !in_array('Authorization: Bearer offline-key&+', $request[CURLOPT_HTTPHEADER], true)
@@ -93,6 +98,7 @@ $GLOBALS['requests'] = [];
 $GLOBALS['responseCode'] = 200;
 $methods = [
     ['getVehicleTrackingHistory', '/gps', 'vehicle_id'],
+    ['getVehicleTrack', '/tracking-history/vehicle/', null],
     ['exportMemberTrackingHistory', '/tracking-history/export', 'member_id'],
 ];
 $responses = [
@@ -104,7 +110,7 @@ $responses = [
 ];
 
 foreach ($methods as [$method, $path, $field]) {
-    foreach ([0, 17, '0017', 'offline /?&+'] as $identifier) {
+    foreach ([0, 17, '0017', $field === null ? 'offline ?&#%+' : 'offline /?&+'] as $identifier) {
         foreach ($responses as $response) {
             $GLOBALS['response'] = $response;
             if ($track->$method($identifier) !== $response) {
@@ -139,8 +145,12 @@ foreach ($methods as [$method, $path, $field]) {
 }
 
 $requestCount = count($GLOBALS['requests']);
-foreach ($methods as [$method]) {
-    foreach ([null, '', true, false, [], (object)[], 1.5] as $invalidIdentifier) {
+foreach ($methods as [$method, $path, $field]) {
+    $invalidIdentifiers = [null, '', true, false, [], (object)[], 1.5];
+    if ($field === null) {
+        $invalidIdentifiers = array_merge($invalidIdentifiers, ['.', '..', 'a/b']);
+    }
+    foreach ($invalidIdentifiers as $invalidIdentifier) {
         try {
             $track->$method($invalidIdentifier);
             throw new RuntimeException('Accepted an invalid tracking identifier');

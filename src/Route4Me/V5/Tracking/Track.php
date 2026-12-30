@@ -23,6 +23,26 @@ class Track
     }
 
     /**
+     * Read a vehicle's track using its Route4Me vehicle ID.
+     *
+     * @param int|string $vehicleId
+     * @return mixed The complete decoded response.
+     * @throws ApiError
+     * @throws BadParam
+     */
+    public function getVehicleTrack($vehicleId)
+    {
+        self::validateIdentifier($vehicleId);
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TRACKING_HISTORY_VEHICLE . Route4Me::pathSegment($vehicleId),
+            'method' => 'GET',
+            'HTTPHEADER' => 'Accept: application/json',
+        ]);
+    }
+
+    /**
      * Export one member's tracking history as JSON.
      *
      * @param int|string $memberId Member identifier.
@@ -35,11 +55,16 @@ class Track
         return self::request(Endpoint::TRACKING_HISTORY_EXPORT, 'member_id', $memberId);
     }
 
-    private static function request($url, $identifierField, $identifier)
+    private static function validateIdentifier($identifier)
     {
         if ((!is_string($identifier) && !is_int($identifier)) || $identifier === '') {
             throw new BadParam('A tracking identifier must be a nonempty string or integer.');
         }
+    }
+
+    private static function request($url, $identifierField, $identifier)
+    {
+        self::validateIdentifier($identifier);
 
         return Route4Me::makeRequst([
             'baseUrl' => '',
