@@ -191,6 +191,20 @@ foreach ([TelematicsVendor::class, GatewayVendor::class] as $vendorClass) {
         throw new RuntimeException('Empty random vendor list did not return null');
     }
     assertVendorRequest([], 'random empty list');
+
+    $responseBody = '{"data":"invalid"}';
+    $requestCount = 0;
+    if ($vendorClass::GetRandomVendorID(0, 5) !== null || $requestCount !== 1) {
+        throw new RuntimeException('Invalid vendor data should return null');
+    }
+    assertVendorRequest([], 'random invalid list');
+
+    $responseBody = '{"data":{"2":{"id":"17"},"4":{"id":"23"}}}';
+    $requestCount = 0;
+    if ($vendorClass::GetRandomVendorID(1, 1) !== '23' || $requestCount !== 1) {
+        throw new RuntimeException('Sparse vendor data changed the requested range');
+    }
+    assertVendorRequest([], 'random sparse list');
 }
 
 $responseCode = 403;

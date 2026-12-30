@@ -121,7 +121,11 @@ class TelematicsVendor extends Common
     public static function GetRandomVendorID($offset, $limit)
     {
         $allVendors = self::GetTelematicsVendors(null);
-        $vendors = $allVendors['data'] ?? [];
+        $vendors = $allVendors['data'] ?? null;
+        if (!is_array($vendors)) {
+            return null;
+        }
+        $vendors = array_values($vendors);
         $offset = (int)$offset;
         $limit = min((int)$limit, count($vendors) - 1);
         if ($offset < 0 || $offset > $limit) {
