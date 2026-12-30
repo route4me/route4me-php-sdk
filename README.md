@@ -131,14 +131,12 @@ $scheduled = Route::getRoutesByDateTimeZone('2026-01-01', '2026-01-03', 'America
 
 ### Update a destination's visited state
 
-The route and address actions each accept a route ID, destination address ID,
-member ID and boolean visited state. Use the method for the API action your
-integration calls.
+The route action accepts a route ID, destination address ID, member ID and
+boolean visited state. The request sends the flag as `1` or `0`.
 
 | Action | Example |
 | --- | --- |
 | Route action | `\Route4Me\Address::setVisitedViaRouteAction($routeId, $addressId, $memberId, true)` |
-| Address action | `\Route4Me\Address::setVisitedViaAddressAction($routeId, $addressId, $memberId, false)` |
 
 ### Single Driver Route Optimization
 

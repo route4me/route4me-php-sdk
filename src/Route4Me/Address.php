@@ -183,23 +183,13 @@ class Address extends Common
     }
 
     /**
-     * Set visited status through the route action using a textual boolean.
+     * Set visited status through the route action using a numeric flag.
      */
     public static function setVisitedViaRouteAction(string $routeId, $addressId, int $memberId, bool $visited)
     {
         return self::sendVisitedAction(Endpoint::ROUTE_VISITED_ACTION, $routeId, $addressId, $memberId, [
-            'is_visited' => $visited ? 'true' : 'false',
-            'format' => 'json',
-        ]);
-    }
-
-    /**
-     * Set visited status through the address action using a numeric flag.
-     */
-    public static function setVisitedViaAddressAction(string $routeId, $addressId, int $memberId, bool $visited)
-    {
-        return self::sendVisitedAction(Endpoint::ADDRESS_VISITED_ACTION, $routeId, $addressId, $memberId, [
             'is_visited' => (int)$visited,
+            'format' => 'json',
         ]);
     }
 

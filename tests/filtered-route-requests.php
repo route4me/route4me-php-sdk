@@ -78,25 +78,18 @@ expectRouteRequest(Route::getRoutesByDateTimeZone($dates[0], $dates[1], 'America
 
 $response = '{"status":true}';
 foreach ([true, false] as $visited) {
-    foreach (['route' => 'setVisitedViaRouteAction', 'address' => 'setVisitedViaAddressAction'] as $action => $method) {
-        $result = Address::$method('R/1', '007', 12, $visited);
-        $url = $action === 'route'
-            ? 'https://api.route4me.com/api/route/mark_address_visited.php'
-            : 'https://api.route4me.com/api/address/update_address_visited.php';
-        $query = ['route_id' => 'R/1', 'address_id' => '007', 'member_id' => 12];
-        if ($action === 'route') {
-            $query['is_visited'] = $visited ? 'true' : 'false';
-            $query['format'] = 'json';
-        } else {
-            $query['is_visited'] = (int)$visited;
-        }
-        if ($result !== ['status' => true] || $options[CURLOPT_URL] !== $url . '?' . http_build_query($query)
-            || ($options[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || isset($options[CURLOPT_POSTFIELDS])
-            || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
-            || Route4Me::getBaseUrl() !== 'https://example.invalid'
-        ) {
-            throw new RuntimeException('Unexpected visit action request or result');
-        }
+    $result = Address::setVisitedViaRouteAction('R/1', '007', 12, $visited);
+    $url = 'https://api.route4me.com/api/route/mark_address_visited.php';
+    $query = [
+        'route_id' => 'R/1', 'address_id' => '007', 'member_id' => 12,
+        'is_visited' => (int)$visited, 'format' => 'json',
+    ];
+    if ($result !== ['status' => true] || $options[CURLOPT_URL] !== $url . '?' . http_build_query($query)
+        || ($options[CURLOPT_CUSTOMREQUEST] ?? null) !== 'PUT' || isset($options[CURLOPT_POSTFIELDS])
+        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
+        || Route4Me::getBaseUrl() !== 'https://example.invalid'
+    ) {
+        throw new RuntimeException('Unexpected visit action request or result');
     }
 }
 
