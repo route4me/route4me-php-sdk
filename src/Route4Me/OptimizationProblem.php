@@ -2,6 +2,7 @@
 
 namespace Route4Me;
 
+use Countable;
 use Route4Me\Enum\Endpoint;
 
 class OptimizationProblem extends Common
@@ -179,7 +180,11 @@ class OptimizationProblem extends Common
 
     public function reoptimize($params)
     {
-        $param['reoptimize'] = 1;
+        $params = Route4Me::generateRequestParameters(
+            ['optimization_problem_id', 'addresses', 'parameters'],
+            $params
+        );
+        $params['reoptimize'] = 1;
 
         return self::update($params);
     }
@@ -206,7 +211,7 @@ class OptimizationProblem extends Common
             }
 
             if ((isset($params['addresses']) && sizeof($params['addresses']) > 0)
-                || (isset($params['parameters']) && sizeof($params['parameters']) > 0)
+                || (isset($params['parameters']) && self::hasUpdateParameters($params['parameters']))
             ) {
                 $body = Route4Me::generateRequestParameters($allBodyFields, $params);
             }
@@ -216,9 +221,18 @@ class OptimizationProblem extends Common
             }
 
             if ((isset($params->addresses) && sizeof($params->addresses) > 0)
-                || (isset($params->parameters) && sizeof($params->parameters) > 0)
+                || (isset($params->parameters) && self::hasUpdateParameters($params->parameters))
             ) {
                 $body = Route4Me::generateRequestParameters($allBodyFields, $params);
+            }
+        }
+
+        if (isset($body['parameters']) && $body['parameters'] instanceof RouteParameters) {
+            $parameters = $body['parameters'];
+            $body['parameters'] = $parameters->toArray();
+            if (get_class($parameters) !== RouteParameters::class) {
+                // Common::toArray() can also see protected properties on subclasses.
+                $body['parameters'] = array_intersect_key($body['parameters'], (array)$parameters);
             }
         }
 
@@ -230,6 +244,13 @@ class OptimizationProblem extends Common
         ]);
 
         return $optimize;
+    }
+
+    private static function hasUpdateParameters($parameters)
+    {
+        // Parameter models are serialized by update(), not counted as collections.
+        // Arrays and Countable implementations keep their existing empty behavior.
+        return (is_object($parameters) && !($parameters instanceof Countable)) || sizeof($parameters) > 0;
     }
 
     public function getOptimizationId()
