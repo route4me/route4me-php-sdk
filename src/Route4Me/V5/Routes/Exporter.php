@@ -38,15 +38,14 @@ class Exporter
             throw new BadParam('columns must be an array of column names.');
         }
 
-        // Match the Python exporter's form encoding, including repeated keys
-        // and the capitalized boolean values sent by requests.post(data=...).
+        // Use array keys so the server retains every requested column.
         $body = 'all_custom_fields=' . ($allCustomFields ? 'True' : 'False')
             . '&format=' . $this->formValue($format);
         foreach ($columns as $column) {
             if (!is_string($column)) {
                 throw new BadParam('Each export column must be a string.');
             }
-            $body .= '&columns=' . $this->formValue($column);
+            $body .= '&columns%5B%5D=' . $this->formValue($column);
         }
 
         return Route4Me::makeRequst([

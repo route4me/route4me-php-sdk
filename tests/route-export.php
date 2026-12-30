@@ -103,7 +103,7 @@ $params = [
     'unsupported' => 'ignored',
 ];
 $formBody = 'all_custom_fields=False&format=csv+%2B%26~'
-    . '&columns=name&columns=name&columns=custom+%2F%3F%26%2B&columns=caf%C3%A9+~&columns=';
+    . '&columns%5B%5D=name&columns%5B%5D=name&columns%5B%5D=custom+%2F%3F%26%2B&columns%5B%5D=caf%C3%A9+~&columns%5B%5D=';
 $cases = [
     [null, $defaultBody],
     [[], $defaultBody],
@@ -206,7 +206,7 @@ $responseCode = 200;
 $exampleCases = [
     [[$routeId], $defaultBody],
     [[$routeId, 'csv', 'false', 'first column', 'second'],
-        'all_custom_fields=False&format=csv&columns=first+column&columns=second'],
+        'all_custom_fields=False&format=csv&columns%5B%5D=first+column&columns%5B%5D=second'],
 ];
 
 try {
