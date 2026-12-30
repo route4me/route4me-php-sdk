@@ -4,6 +4,7 @@ namespace Route4Me\Tracking;
 
 use Route4Me;
 use Route4Me\Enum\Endpoint;
+use Route4Me\Exception\BadParam;
 
 class Track extends Route4Me\Common
 {
@@ -34,5 +35,42 @@ class Track extends Route4Me\Common
         ]);
 
         return $json;
+    }
+
+    /**
+     * List members with a position on the route, in response order.
+     * Each member's tracking list contains only positions with the route ID, compared case-insensitively.
+     *
+     * @throws BadParam
+     * @throws Route4Me\Exception\ApiError
+     */
+    public static function getUserLocationsForRoute(string $routeId): array
+    {
+        if ($routeId === '') {
+            throw new BadParam('A route ID is required.');
+        }
+
+        $locations = self::getUserLocations();
+        $matches = [];
+        foreach ((array)$locations as $location) {
+            $tracking = $location['tracking'] ?? null;
+            if (!is_array($tracking) || $tracking === []) {
+                continue;
+            }
+            // The service returns either one position object or an array of positions.
+            $positions = array_key_exists(0, $tracking) ? $tracking : [$tracking];
+            $onRoute = [];
+            foreach ($positions as $position) {
+                if (is_string($position['route_id'] ?? null) && strcasecmp($position['route_id'], $routeId) === 0) {
+                    $onRoute[] = $position;
+                }
+            }
+            if ($onRoute !== []) {
+                $location['tracking'] = $onRoute;
+                $matches[] = $location;
+            }
+        }
+
+        return $matches;
     }
 }
