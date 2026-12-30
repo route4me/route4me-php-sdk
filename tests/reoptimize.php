@@ -145,7 +145,7 @@ class CountableUpdateParameters implements Countable
 }
 
 // Existing callers can pass extra fields without opting into directions.
-$legacyUpdate = $arrayParams + ['show_directions' => true];
+$legacyUpdate = $arrayParams + ['directions' => true, 'show_directions' => true];
 OptimizationProblem::update($legacyUpdate);
 parse_str(parse_url($GLOBALS['capturedRequest'][CURLOPT_URL], PHP_URL_QUERY), $legacyQuery);
 if ($legacyQuery !== ['optimization_problem_id' => 'offline-optimization']) {
@@ -157,9 +157,10 @@ $directionsModel->optimization_problem_id = 'id &/1';
 $directionsModel->reoptimize = false;
 $options = ['optimization_problem_id' => 'id &/1', 'reoptimize' => true] + $body;
 $directionsCases = [
-    'enable directions on an array' => [$options, true, ['reoptimize' => '1', 'show_directions' => '1'], $body],
-    'disable directions on a model' => [$directionsModel, false, ['reoptimize' => '0', 'show_directions' => '0'],
+    'enable directions on an array' => [$options, true, ['reoptimize' => '1', 'directions' => '1'], $body],
+    'disable directions on a model' => [$directionsModel, false, ['reoptimize' => '0', 'directions' => '0'],
         ['addresses' => [], 'parameters' => $directionsModel->parameters]],
+    'directions flag does not enable reoptimization' => [['optimization_problem_id' => 'id &/1'], true, ['directions' => '1'], null],
     'omit directions on an object' => [(object)['optimization_problem_id' => 'id &/1'], null, [], null],
 ];
 foreach ($directionsCases as $name => [$params, $flag, $expectedFlags, $expectedBody]) {
@@ -190,6 +191,9 @@ try {
     OptimizationProblem::updateWithDirections([], false);
     throw new RuntimeException('Expected a missing optimization ID to be rejected');
 } catch (\InvalidArgumentException $expected) {
+    if ($expected->getMessage() !== 'An optimization problem ID is required when setting directions.') {
+        throw new RuntimeException('Missing-ID error did not identify the directions flag');
+    }
     if ($GLOBALS['capturedRequest'] !== null) {
         throw new RuntimeException('Directions update sent a request without an optimization ID');
     }

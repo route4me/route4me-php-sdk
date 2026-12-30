@@ -205,10 +205,11 @@ class OptimizationProblem extends Common
     }
 
     /**
-     * Update an optimization and choose whether the API returns directions.
+     * Update an optimization with an optional directions response flag.
+     * The API returns directions only when the same request also sets reoptimize to 1.
      *
      * @param array|object $params The same query and body fields accepted by update().
-     * @param bool|null $showDirections True requests directions, false disables them, and null omits the flag.
+     * @param bool|null $showDirections True sends directions=1, false sends directions=0, and null omits the flag.
      * @throws InvalidArgumentException When setting the flag without an optimization problem ID.
      */
     public static function updateWithDirections($params, ?bool $showDirections)
@@ -243,9 +244,9 @@ class OptimizationProblem extends Common
         if ($showDirections !== null) {
             $optimizationId = $query['optimization_problem_id'] ?? null;
             if (!is_string($optimizationId) || $optimizationId === '') {
-                throw new InvalidArgumentException('An optimization problem ID is required when setting show_directions.');
+                throw new InvalidArgumentException('An optimization problem ID is required when setting directions.');
             }
-            $query['show_directions'] = $showDirections;
+            $query['directions'] = $showDirections ? 1 : 0;
         }
 
         $optimize = Route4Me::makeRequst([
