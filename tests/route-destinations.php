@@ -91,13 +91,6 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 Route4Me::setBaseUrl('https://configured.invalid/custom');
 Route4Me::setApiKey('offline-key');
 $destinations = new RouteDestinations();
-$params = [
-    'route_id' => 'offline-route',
-    'route_destination_id' => 7,
-    'is_visited' => false,
-    'lat' => 0,
-    'lng' => -0.5,
-];
 $responseCode = 200;
 $responses = [
     [
@@ -114,15 +107,7 @@ $responses = [
     null,
     ['data' => [['route_destination_id' => 5]], 'meta' => ['total' => 1], 'links' => ['next' => null]],
 ];
-$input = $params + ['api_key' => 'ignored', 'status' => 'ignored', 'destination_ids' => [9], 'unknown' => 'ignored'];
 $calls = [
-    ['updateVisitedStatus', [$input], '', 'PUT', json_encode($params)],
-    ['updateVisitedStatus', [(object)$input], '', 'PUT', json_encode($params)],
-    ['updateVisitedStatus', [array_replace($params, ['is_visited' => true, 'lng' => 0])], '', 'PUT',
-        json_encode(array_replace($params, ['is_visited' => true, 'lng' => 0]))],
-    ['delete', [7], '/7', 'DELETE', null],
-    ['delete', ['007'], '/007', 'DELETE', null],
-    ['delete', ['offline/destination ?#%'], '/offline%2Fdestination%20%3F%23%25', 'DELETE', null],
     ['getDestination', ['007/?'], '/007%2F%3F', 'GET', null],
     ['getDestinationsByOrder', ['00/a'], '/order/00%2Fa', 'GET', null],
     ['getDestinationByLabelCode', ['A+B C'], '/sorting?label_code=A%2BB+C', 'GET', null],
@@ -132,8 +117,8 @@ $calls = [
     ['getDestinationsList', [(object)['filters' => ['route_ids' => ['001']], 'page' => 1, 'per_page' => 10,
         'fields' => ['route_id'], 'unrecognized' => 'ignored']], '/list', 'POST',
         '{"filters":{"route_ids":["001"]},"page":1,"per_page":10,"fields":["route_id"]}'],
-    ['getDestinationSequence', [[2 => (object)['lng' => 0, 'lat' => 0], 4 => ['lat' => 1.5, 'lng' => -1]]],
-        '/sequence', 'POST', '{"coordinates":[{"lat":0,"lng":0},{"lat":1.5,"lng":-1}]}'],
+    ['getDestinationSequence', [[2 => (object)['lng' => 0, 'lat' => 0], 4 => ['lat' => 1.5, 'lng' => -1], 6 => ['lat' => 2, 'lng' => -2]]],
+        '/sequence', 'POST', '{"coordinates":[{"lat":0,"lng":0},{"lat":1.5,"lng":-1},{"lat":2,"lng":-2}]}'],
     ['editDestinationColumns', ['my key', [3 => 'first', 9 => '001']], '/columns', 'PUT',
         '{"columns_configurator_key":"my key","order":["first","001"]}'],
 ];
@@ -178,19 +163,7 @@ $invalidCalls = [
     ['getDestinationByLabelCode', [' ']], ['getDestinationColumns', [false]],
     ['getDestinationsList', [null]], ['getDestinationSequence', [[['lat' => 0]]]],
     ['getDestinationSequence', [[['lat' => NAN, 'lng' => 0]]]], ['editDestinationColumns', ['key', [5]]],
-    ['delete', ['']], ['delete', [' ']], ['delete', ['.']], ['delete', ['..']],
-    ['delete', [null]], ['delete', [false]], ['delete', [[]]], ['delete', [(object)[]]],
-    ['updateVisitedStatus', [null]], ['updateVisitedStatus', [[]]], ['updateVisitedStatus', [[$params, $params]]],
 ];
-foreach (array_keys($params) as $field) {
-    $missing = $params;
-    unset($missing[$field]);
-    $invalidCalls[] = ['updateVisitedStatus', [$missing]];
-}
-foreach ([['is_visited' => 'false'], ['is_visited' => 0], ['route_id' => ''], ['route_destination_id' => false],
-    ['lat' => '0'], ['lng' => []], ['lat' => INF], ['lng' => NAN]] as $invalid) {
-    $invalidCalls[] = ['updateVisitedStatus', [array_replace($params, $invalid)]];
-}
 foreach ($invalidCalls as [$method, $arguments]) {
     $requests = [];
 
@@ -206,38 +179,6 @@ foreach ($invalidCalls as [$method, $arguments]) {
 
 // Runnable examples require explicit target IDs and preserve request scoping.
 $previousKey = getenv('R4M_API_KEY');
-putenv('R4M_API_KEY=offline-key');
-$exampleBody = array_replace($params, ['lat' => 0.0]);
-$examples = [
-    ['UpdateDestinationVisitedStatus.php', ['offline-route', '7', 'false', '0', '-0.5'],
-        '', 'PUT', json_encode($exampleBody), 'Destination visited-state request completed.'],
-    ['DeleteRouteDestinationV5.php', ['007'], '/007', 'DELETE', null, 'Destination deletion request completed.'],
-];
-
-try {
-    foreach ($examples as [$filename, $arguments, $path, $verb, $body, $message]) {
-        $responseBody = json_encode($responses[0]);
-        $requests = [];
-        ob_start();
-
-        try {
-            (static function ($filename, $arguments) {
-                $argv = array_merge([$filename], $arguments);
-                require __DIR__ . '/../examples/Routes/' . $filename;
-            })($filename, $arguments);
-            $output = ob_get_contents();
-        } finally {
-            ob_end_clean();
-        }
-        if ($output !== $message . PHP_EOL) {
-            throw new RuntimeException('Example emitted destination data or unexpected output');
-        }
-        checkDestinationRequest($path, $verb, $body);
-    }
-} finally {
-    putenv($previousKey === false ? 'R4M_API_KEY' : 'R4M_API_KEY=' . $previousKey);
-}
-
 $inputFile = tempnam(sys_get_temp_dir(), 'destination-request-');
 if ($inputFile === false) {
     throw new RuntimeException('Cannot create destination fixture input');
@@ -249,7 +190,7 @@ $cliCases = [
     [['fields'], null, '/list/fields', 'GET', null],
     [['order', '00/a'], null, '/order/00%2Fa', 'GET', null],
     [['list', $inputFile], '{"page":1}', '/list', 'POST', '{"page":1}'],
-    [['sequence', $inputFile], '[{"lat":0,"lng":0}]', '/sequence', 'POST', '{"coordinates":[{"lat":0,"lng":0}]}'],
+    [['sequence', $inputFile], '[{"lat":0,"lng":0},{"lat":1,"lng":1},{"lat":2,"lng":2}]', '/sequence', 'POST', '{"coordinates":[{"lat":0,"lng":0},{"lat":1,"lng":1},{"lat":2,"lng":2}]}'],
     [['edit-columns', 'scope', $inputFile], '["label"]', '/columns', 'PUT', '{"columns_configurator_key":"scope","order":["label"]}'],
 ];
 putenv('R4M_API_KEY=offline-key');

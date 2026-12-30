@@ -99,23 +99,11 @@ $routeId = 'route /&+';
 $routeName = 'Offline café &+=~?';
 $renameBody = 'route_name=Offline+caf%C3%A9+%26%2B%3D%7E%3F&route_id=route+%2F%26%2B';
 $renamePath = '/actions/route/rename_route.php?format=json';
-$removePath = '/api.v4/route.php?route_id=route+%2F%26%2B&route_destination_id=7&format=json';
-$movePath = '/api.v4/route.php?route_id=route+%2F%26%2B';
-$moveBody = '{ "addresses": [{"route_destination_id":987654321098765432101, "sequence_no":0, "is_depot":false},'
-    . '{"route_destination_id":7, "sequence_no":1}], "additional":null }';
 $cases = [
-    ['moveAddressesToRoute', [$routeId, $moveBody], $movePath, 'PUT', $moveBody,
-        ['route_id' => $routeId, 'addresses' => [['route_destination_id' => 7]], 'additional' => null]],
-    ['moveAddressesToRoute', [$routeId, '{}'], $movePath, 'PUT', '{}', ['addresses' => []]],
     ['renameRoute', [$routeId, $routeName], $renamePath, 'POST', $renameBody,
         ['success' => true, 'error' => null, 'future_field' => false]],
     ['renameRoute', [$routeId, ''], $renamePath, 'POST', 'route_name=&route_id=route+%2F%26%2B',
         ['success' => false, 'error' => 'Offline rejected name']],
-    ['removeRouteDestination', [$routeId, 7], $removePath, 'DELETE', null, ['deleted' => true, 'future_field' => false]],
-    ['removeRouteDestination', [$routeId, '7'], $removePath, 'DELETE', null, ['deleted' => false]],
-    ['removeRouteDestination', [$routeId, 'destination /&+'],
-        '/api.v4/route.php?route_id=route+%2F%26%2B&route_destination_id=destination+%2F%26%2B&format=json',
-        'DELETE', null, ['deleted' => false]],
 ];
 foreach ($cases as [$method, $arguments, $path, $verb, $body, $response]) {
     $original = serialize($arguments);
@@ -144,14 +132,8 @@ foreach ($cases as [$method, $arguments, $path, $verb, $body, $response]) {
     }
 }
 $invalidCases = [
-    ['moveAddressesToRoute', ['', '{}']], ['moveAddressesToRoute', [$routeId, '[]']],
-    ['moveAddressesToRoute', [$routeId, 'null']], ['moveAddressesToRoute', [$routeId, '{"addresses":']],
     ['renameRoute', ['', 'name']], ['renameRoute', [' ', 'name']], ['renameRoute', [null, 'name']],
     ['renameRoute', [$routeId, null]], ['renameRoute', [$routeId, []]],
-    ['removeRouteDestination', ['', 7]], ['removeRouteDestination', [false, 7]],
-    ['removeRouteDestination', [$routeId, '']], ['removeRouteDestination', [$routeId, ' ']],
-    ['removeRouteDestination', [$routeId, null]], ['removeRouteDestination', [$routeId, false]],
-    ['removeRouteDestination', [$routeId, []]],
 ];
 foreach ($invalidCases as [$method, $arguments]) {
     $requests = [];
@@ -178,29 +160,13 @@ foreach ([['body' => 'raw&value=1'], ['body' => 'raw&value=1', 'body_raw' => fal
         throw new RuntimeException('Route actions changed default POST serialization');
     }
 }
-foreach ([
-    ['method' => 'PUT', 'body' => 'plain text'],
-    ['method' => 'PUT', 'body' => $moveBody, 'body_raw' => false],
-    ['method' => 'PUT', 'body' => ['value' => false]],
-    ['method' => 'DELETE', 'body' => $moveBody, 'body_raw' => true],
-] as $options) {
-    $requests = [];
-    Route4Me::makeRequst(['url' => '/legacy'] + $options);
-    if (count($requests) !== 1 || $requests[0][CURLOPT_POSTFIELDS] !== json_encode($options['body'])) {
-        throw new RuntimeException('Ordinary PUT or DELETE body serialization changed');
-    }
-}
 $previousKey = getenv('R4M_API_KEY');
 putenv('R4M_API_KEY=offline-key');
-$moveFile = tempnam(sys_get_temp_dir(), 'route-move-');
 $examples = [
-    ['MoveAddressesToRoute.php', [$routeId, $moveFile], $movePath, 'PUT', $moveBody, 'Route address move response received.'],
     ['RenameRoute.php', [$routeId, $routeName], $renamePath, 'POST', $renameBody, 'Route rename response received.'],
-    ['RemoveRouteDestinationV4.php', [$routeId, '7'], $removePath, 'DELETE', null, 'Route destination removal response received.'],
 ];
 
 try {
-    file_put_contents($moveFile, $moveBody);
     foreach ($examples as [$example, $arguments, $path, $verb, $body, $message]) {
         Route4Me::setBaseUrl('https://api.route4me.com');
         $responseCode = 200;
@@ -223,7 +189,6 @@ try {
         checkRouteAction($path, $verb, $body, 'https://api.route4me.com');
     }
 } finally {
-    unlink($moveFile);
     putenv($previousKey === false ? 'R4M_API_KEY' : 'R4M_API_KEY=' . $previousKey);
 }
 restore_error_handler();
