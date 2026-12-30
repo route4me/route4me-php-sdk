@@ -118,13 +118,16 @@ $GLOBALS['responseCode'] = 200;
 $GLOBALS['requestCount'] = 0;
 $filter = [
     'query' => '', 'display' => 'all', 'scheduled_for_YYMMDD' => ['2026-01-01', '2026-01-02'],
+    'day_added_YYMMDD' => '2026-12-01',
     'tracking_numbers' => ['offline-tracking'], 'created_timestamp_start' => 0, 'created_timestamp_end' => 60,
     'terms' => ['offline_tag' => '0'], 'statuses' => [0, 1],
 ];
 $cases = [
-    [[Order::class, 'filterOrders'], ['limit' => 0, 'offset' => 0, 'filter' => $filter + ['unsupported' => 'ignored']],
+    [[Order::class, 'filterOrders'], ['limit' => 0, 'offset' => 0, 'filter' => $filter + ['unsupported' => 'ignored'],
+        'fields' => ['order_id', 'address'], 'order_by' => ['order_id' => 'asc']],
         'https://offline.invalid/custom/api.v4/order.php', 'POST', [],
-        ['filter' => $filter, 'limit' => 0, 'offset' => 0], ['filter' => []], ['results' => [['order_id' => 1]], 'total' => 1]],
+        ['filter' => $filter, 'limit' => 0, 'offset' => 0, 'fields' => ['order_id', 'address'], 'order_by' => ['order_id' => 'asc']],
+        ['filter' => []], ['results' => [['order_id' => 1]], 'total' => 1]],
     [[Order::class, 'getOrdersUpdates'], ['last_known_ts' => 0, 'cursor' => 'next /+?', 'limit' => 10],
         'https://offline.invalid/custom/api.v4/orders/changes.php', 'GET', ['last_known_ts' => '0', 'cursor' => 'next /+?', 'limit' => '10'],
         null, null, ['data' => [['order_id' => 1, 'updated_timestamp' => '0']]]],

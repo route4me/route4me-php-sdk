@@ -179,14 +179,16 @@ class Order extends Common
     /**
      * Filter V4 orders using POST criteria, retaining the full response envelope.
      *
-     * @param array|object|null $params limit/offset and a filter object.
+     * @param array|object|null $params limit, offset, fields, order_by and a filter object.
+     *     Supported filter fields are query, display, scheduled_for_YYMMDD, day_added_YYMMDD,
+     *     tracking_numbers, created_timestamp_start, created_timestamp_end, terms and statuses.
      * @return mixed The decoded filtering response.
      */
     public static function filterOrders($params = null)
     {
-        $body = Route4Me::generateRequestParameters(['filter', 'limit', 'offset'], $params);
+        $body = Route4Me::generateRequestParameters(['filter', 'limit', 'offset', 'fields', 'order_by'], $params);
         $filterFields = [
-            'query', 'display', 'scheduled_for_YYMMDD', 'tracking_numbers',
+            'query', 'display', 'scheduled_for_YYMMDD', 'day_added_YYMMDD', 'tracking_numbers',
             'created_timestamp_start', 'created_timestamp_end', 'terms', 'statuses',
         ];
         $body['filter'] = (object)Route4Me::generateRequestParameters($filterFields, $body['filter'] ?? null);
