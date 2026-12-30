@@ -538,7 +538,7 @@ class AddressBookLocation extends Common
         $results['fail'] = [];
         $results['success'] = [];
 
-        $columns = fgetcsv($csvFileHandle, $max_line_length, $delemietr);
+        $columns = fgetcsv($csvFileHandle, $max_line_length, $delemietr, '"', '\\');
 
         $addressBookFields = Route4Me::getObjectProperties(new self(), ['address_id', 'in_route_count']);
 
@@ -550,7 +550,7 @@ class AddressBookLocation extends Common
 
         $iRow = 1;
 
-        while (false !== ($rows = fgetcsv($csvFileHandle, $max_line_length, $delemietr))) {
+        while (false !== ($rows = fgetcsv($csvFileHandle, $max_line_length, $delemietr, '"', '\\'))) {
             if (!isset($rows[$locationsFieldsMapping['cached_lat']]) || !isset($rows[$locationsFieldsMapping['cached_lng']])
                   || !isset($rows[$locationsFieldsMapping['address_1']]) || [null] == $rows) {
                 continue;
@@ -665,7 +665,7 @@ class AddressBookLocation extends Common
                 $curSchedule = '';
             }
 
-            if (($mode == 'daily' || $mode == 'weekly' || $mode == 'monthy') && $curSchedule == '') {
+            if (($mode == 'daily' || $mode == 'weekly' || $mode == 'monthly') && $curSchedule == '') {
                 ++$iRow;
                 continue;
             }
