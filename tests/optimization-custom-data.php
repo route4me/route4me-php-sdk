@@ -239,6 +239,18 @@ foreach ($cases as $name => [$present, $value]) {
     ++$requestCount;
 }
 
+// The documented partial updates must leave vehicle, zones and other settings untouched.
+foreach ([['shift' => 'day'], new stdClass()] as $map) {
+    prepareCustomDataResponse('{"accepted":true}');
+    OptimizationProblem::update(['optimization_problem_id' => 'partial-update', 'parameters' => ['custom_data' => $map]]);
+    checkCustomDataRequest('PUT', ['optimization_problem_id' => 'partial-update']);
+    expectCustomData(
+        $GLOBALS['customDataRequest'][CURLOPT_POSTFIELDS] === json_encode(['parameters' => ['custom_data' => (object)$map]]),
+        'Partial update changed the map or included unrelated fields'
+    );
+    ++$requestCount;
+}
+
 // Raw array/stdClass parameters remain caller-controlled passthrough inputs.
 foreach (['null', 'numeric keys', 'empty map'] as $name) {
     $fields = ['route_name' => 'Raw ' . $name, 'optimize' => null, 'advanced_constraints' => [], 'custom_data' => $cases[$name][1]];

@@ -5,7 +5,10 @@ namespace Route4Me;
 trait OptimizationCustomData
 {
     /**
-     * Route custom data for an optimization. An empty map clears it on update.
+     * Route custom data for optimization creation and retrieval.
+     * For a V4 update, send only the intended fields in an array.
+     * OptimizationProblem::update(['optimization_problem_id' => $id, 'parameters' => ['custom_data' => ['shift' => 'day']]]);
+     * Use 'custom_data' => new \stdClass() to clear the map. A complete model can overwrite unrelated fields.
      * @var array<string|int, string>|\stdClass|null
      */
     public $custom_data;

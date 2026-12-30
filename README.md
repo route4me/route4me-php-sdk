@@ -188,7 +188,16 @@ $problem = Route4Me\OptimizationProblem::optimize($optimizationParams);
 $savedCustomData = $problem->parameters->custom_data;
 ```
 
-For a V4 optimization update, leave `custom_data` unset or set it to `null` to omit it. Set it to `[]` on the route parameter model to send an empty JSON object and clear the map.
+For a V4 update, send an array containing only the fields you intend to change. A new parameter model can also clear the assigned vehicle and avoidance zones. Reusing a model from `get()` can send `override_addresses` as an empty array and cause a conflict.
+
+```php
+Route4Me\OptimizationProblem::update([
+    'optimization_problem_id' => $id,
+    'parameters' => ['custom_data' => ['shift' => 'day']],
+]);
+```
+
+To clear the map, use `'parameters' => ['custom_data' => new \stdClass()]` in the same request. This sends an empty JSON object. Omit `custom_data` to leave the map unchanged.
 
 ### Multiple Depot Multiple driver route optimization
 
