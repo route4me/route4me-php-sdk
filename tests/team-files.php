@@ -96,17 +96,19 @@ $settings = new AccountSettings();
 foreach (['circle', 'rect'] as $type) {
     $requests = [];
     $responseCode = 200;
-    $responseBody = '{"data":{"updated":true}}';
-    $reply = $settings->updateGeofence($type, 30.5, 0, 4);
+    $confirmed = ['geofence_polygon_type' => $type, 'geofence_polygon_size' => '30',
+        'geofence_time_on_site' => 0, 'geofence_checkin_speed' => '4', 'extra' => 'retained'];
+    $responseBody = json_encode($confirmed);
+    $reply = $settings->updateGeofence($type, 30, 0, 4);
     $request = $requests[0];
-    if (count($requests) !== 1 || $reply !== ['data' => ['updated' => true]]
+    if (count($requests) !== 1 || $reply !== $confirmed
         || $request[CURLOPT_URL] !== 'https://wh.route4me.com/modules/api/v5.0/account/settings/data'
         || $request[CURLOPT_CUSTOMREQUEST] !== 'PUT' || isset($request[CURLOPT_POST])
         || !in_array('Content-Type: application/json', $request[CURLOPT_HTTPHEADER], true)
         || !in_array('Authorization: Bearer offline-key+abc', $request[CURLOPT_HTTPHEADER], true)
         || json_decode($request[CURLOPT_POSTFIELDS], true) !== [
             'geofence_polygon_type' => $type,
-            'geofence_polygon_size' => 30.5,
+            'geofence_polygon_size' => 30,
             'geofence_time_on_site' => 0,
             'geofence_checkin_speed' => 4,
         ] || Route4Me::getBaseUrl() !== 'https://configured.invalid/custom'
@@ -116,6 +118,8 @@ foreach (['circle', 'rect'] as $type) {
 }
 $requests = [];
 foreach ([['square', 30, 1, 4], ['circle', NAN, 1, 4], ['rect', 30, false, 4],
+    ['circle', 30.5, 0, 4], ['rect', 30, 1.5, 0], ['circle', 30, 0, 3.5],
+    ['circle', -1, 1, 4], ['rect', 0, -1, 4], ['circle', 0, 0, -1],
     ['rect', 30, 1, null], ['circle', 30, 1, INF]] as $invalid) {
     try {
         $settings->updateGeofence(...$invalid);
@@ -126,11 +130,29 @@ foreach ([['square', 30, 1, 4], ['circle', NAN, 1, 4], ['rect', 30, false, 4],
         }
     }
 }
-$responseCode = 204;
-$responseBody = '';
-if ($settings->updateGeofence('circle', 20, 5, 0) !== true
-    || json_decode($requests[0][CURLOPT_POSTFIELDS], true)['geofence_checkin_speed'] !== 0) {
-    throw new RuntimeException('Zero speed or 204 response lost');
+$zero = ['geofence_polygon_type' => 'circle', 'geofence_polygon_size' => 0,
+    'geofence_time_on_site' => 0, 'geofence_checkin_speed' => 0];
+$responseBody = json_encode($zero);
+if ($settings->updateGeofence('circle', 0, 0, 0) !== $zero
+    || json_decode($requests[0][CURLOPT_POSTFIELDS], true) !== $zero) {
+    throw new RuntimeException('Zero geofence values changed');
+}
+foreach (['geofence_polygon_type' => 'rect', 'geofence_polygon_size' => '1',
+    'geofence_time_on_site' => 30, 'geofence_checkin_speed' => 5] as $field => $other) {
+    $incomplete = $zero;
+    unset($incomplete[$field]);
+    foreach ([$incomplete, [$field => $other] + $zero, [$field => false] + $zero] as $mismatch) {
+        $responseBody = json_encode($mismatch);
+
+        try {
+            $settings->updateGeofence('circle', 0, 0, 0);
+            throw new RuntimeException('Unconfirmed HTTP 200 response was accepted');
+        } catch (ApiError $error) {
+            if ($error->getCode() !== 200 || strpos($error->getMessage(), $field) === false) {
+                throw new RuntimeException('Incorrect geofence mismatch details', 0, $error);
+            }
+        }
+    }
 }
 $responseCode = 403;
 $responseBody = '{"error":"Offline denied"}';
@@ -205,6 +227,23 @@ try {
     $responseBody = json_encode($record);
     $requests = [];
     putenv('R4M_API_KEY=offline-key+abc');
+    $responseBody = json_encode($zero);
+    ob_start();
+
+    try {
+        (static function () {
+            $argv = ['UpdateGeofence.php', '--update-team', 'circle', '0', '0', '0'];
+            require __DIR__ . '/../examples/TeamManagement/UpdateGeofence.php';
+        })();
+        if (ob_get_contents() !== 'Team geofence settings confirmed.' . PHP_EOL
+            || json_decode($requests[0][CURLOPT_POSTFIELDS], true) !== $zero) {
+            throw new RuntimeException('Geofence example changed integer settings or confirmation');
+        }
+    } finally {
+        ob_end_clean();
+    }
+    $requests = [];
+    $responseBody = json_encode($record);
     ob_start();
 
     try {
