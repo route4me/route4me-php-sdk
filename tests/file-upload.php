@@ -48,7 +48,7 @@ Route4Me::setBaseUrl('https://example.invalid');
 $transfers = 0;
 $rows = [['address' => 'A & B'], ['address' => 'C', 'lat' => 0]];
 $mapping = [
-    'arrValidCSVColumns ' => ['address', 'dst_lat', 'dst_lng', 'is_depot'],
+    'arrValidCSVColumns' => ['address' => ['valid_headers' => ['Street']]],
     'arrIgnoreCSVColumns' => ['Café & notes'],
     'extra' => (object)['zero' => 0, 'enabled' => false, 'value' => null],
 ];
@@ -165,7 +165,7 @@ if ($transfers !== $before + 1 || empty($options[CURLOPT_POST])
 
 // The actual mapping CLI reads an object, including nested empty objects.
 $mappingFile = tmpfile();
-$mappingJson = '{"arrValidCSVColumns ":["address","is_depot"],"arrIgnoreCSVColumns":[],"options":{},"enabled":false,"offset":0,"value":null}';
+$mappingJson = '{"arrValidCSVColumns":{"address":{"valid_headers":["Street"]}},"arrIgnoreCSVColumns":[],"options":{},"enabled":false,"offset":0,"value":null}';
 fwrite($mappingFile, $mappingJson);
 fflush($mappingFile);
 $argv = ['files.php', 'geocode-uploaded', 'a /+b', stream_get_meta_data($mappingFile)['uri']];

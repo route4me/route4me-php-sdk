@@ -22,11 +22,17 @@ The API key comes from `ROUTE4ME_API_KEY` and travels in the normal Bearer heade
 The upload ID must not be empty. The method preserves the normal decoded
 response and API exceptions; this example prints only a completion message.
 
-The [published cURL mapping sample](https://github.com/route4me/route4me-curl/blob/643121fcc1fec191296281da8d972f9c5e432346/Linux/File%20uploading/upload_file_geocoding_data.json)
-contains `arrValidCSVColumns ` (including its trailing space) and
-`arrIgnoreCSVColumns`. The SDK forwards the caller's keys and values without
-renaming them, adding defaults or interpreting columns. The service validates
-the mapping. This separate JSON request is also implemented by
+Use the exact key `arrValidCSVColumns`, without a trailing space, and an object
+mapping each destination field to its `valid_headers` list. A plain list of
+field names is not accepted. For example, `mapping.json` can contain:
+
+```json
+{"arrValidCSVColumns":{"address":{"valid_headers":["Street"]}}}
+```
+
+The SDK forwards the caller's keys and values without renaming them, adding
+defaults or interpreting columns. The service validates the mapping. This
+separate JSON request is also implemented by
 [Go's GeocodeUploaded](https://github.com/route4me/route4me-go-sdk/blob/5553ae45c96181ceebb3a3429b078983cea6fc69/fileuploads/uploads.go).
 
 To send addresses directly as JSON, run:
