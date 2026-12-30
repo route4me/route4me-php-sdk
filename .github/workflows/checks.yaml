@@ -32,7 +32,7 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
-      - name: Check V5 GPS and tracking-history readers
+      - name: Check V5 vehicle tracking and member history export
         run: php tests/v5-gps-history.php
 
       - name: Check URL path encoding of IDs

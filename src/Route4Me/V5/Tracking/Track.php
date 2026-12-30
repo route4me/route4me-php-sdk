@@ -10,22 +10,9 @@ use Route4Me\V5\Enum\Endpoint;
 class Track
 {
     /**
-     * Retrieve vehicle tracking history as JSON from the V5 GPS endpoint.
+     * Read a vehicle's track using its 32-character Route4Me vehicle ID.
      *
-     * @param int|string $vehicleId Vehicle identifier.
-     * @return mixed The complete decoded response.
-     * @throws ApiError
-     * @throws BadParam
-     */
-    public function getVehicleTrackingHistory($vehicleId)
-    {
-        return self::request(Endpoint::GPS, 'vehicle_id', $vehicleId);
-    }
-
-    /**
-     * Read a vehicle's track using its Route4Me vehicle ID.
-     *
-     * @param int|string $vehicleId
+     * @param string $vehicleId
      * @return mixed The complete decoded response.
      * @throws ApiError
      * @throws BadParam
@@ -52,7 +39,15 @@ class Track
      */
     public function exportMemberTrackingHistory($memberId)
     {
-        return self::request(Endpoint::TRACKING_HISTORY_EXPORT, 'member_id', $memberId);
+        self::validateIdentifier($memberId);
+
+        return Route4Me::makeRequst([
+            'baseUrl' => '',
+            'url' => Endpoint::TRACKING_HISTORY_EXPORT,
+            'method' => 'GET',
+            'query' => ['format' => 'json', 'member_id' => $memberId],
+            'HTTPHEADER' => 'Accept: application/json',
+        ]);
     }
 
     private static function validateIdentifier($identifier)
@@ -60,18 +55,5 @@ class Track
         if ((!is_string($identifier) && !is_int($identifier)) || $identifier === '') {
             throw new BadParam('A tracking identifier must be a nonempty string or integer.');
         }
-    }
-
-    private static function request($url, $identifierField, $identifier)
-    {
-        self::validateIdentifier($identifier);
-
-        return Route4Me::makeRequst([
-            'baseUrl' => '',
-            'url' => $url,
-            'method' => 'GET',
-            'query' => ['format' => 'json', $identifierField => $identifier],
-            'HTTPHEADER' => 'Accept: application/json',
-        ]);
     }
 }

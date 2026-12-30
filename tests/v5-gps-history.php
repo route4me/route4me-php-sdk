@@ -97,7 +97,6 @@ $track = new Track();
 $GLOBALS['requests'] = [];
 $GLOBALS['responseCode'] = 200;
 $methods = [
-    ['getVehicleTrackingHistory', '/gps', 'vehicle_id'],
     ['getVehicleTrack', '/tracking-history/vehicle/', null],
     ['exportMemberTrackingHistory', '/tracking-history/export', 'member_id'],
 ];
@@ -110,7 +109,8 @@ $responses = [
 ];
 
 foreach ($methods as [$method, $path, $field]) {
-    foreach ([0, 17, '0017', $field === null ? 'offline ?&#%+' : 'offline /?&+'] as $identifier) {
+    $identifiers = $field === null ? [str_repeat('a', 32), 'offline ?&#%+'] : [0, 17, '0017', 'offline /?&+'];
+    foreach ($identifiers as $identifier) {
         foreach ($responses as $response) {
             $GLOBALS['response'] = $response;
             if ($track->$method($identifier) !== $response) {
