@@ -38,6 +38,11 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check compressed route example offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/compressed-route-example.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

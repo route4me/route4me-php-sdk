@@ -5,21 +5,17 @@ namespace Route4Me;
 $root = realpath(dirname(__FILE__) . '/../../');
 require $root . '/vendor/autoload.php';
 
-assert_options(ASSERT_ACTIVE, 1);
-assert_options(ASSERT_BAIL, 1);
-
 // Set the api key in the Route4Me class
-Route4Me::setApiKey(Constants::API_KEY);
+Route4Me::setApiKey(getenv('ROUTE4ME_API_KEY') ?: Constants::API_KEY);
 
 $route = new Route();
 
-// Get a random route ID
-$route_id = $route->getRandomRouteId(0, 10);
+// Run php examples/Routes/GetRoutePathPointsCompressed.php ROUTE_ID.
+// Without an ID, keep the example's original random route selection.
+$route_id = PHP_SAPI === 'cli' && isset($argv[1]) ? $argv[1] : $route->getRandomRouteId(0, 10);
 assert(!is_null($route_id), 'Cannot retrieve a random route ID');
 
-// The example refers to the process of getting a route with the encoded & compressed path points.
-
-// Get a route with the path points
+// Request the compressed path from each destination to the next.
 $params = [
     'route_path_output' => 'Points',
     'compress_path_points' => true,
@@ -32,8 +28,8 @@ if (isset($routeResults['addresses'])) {
     foreach ($routeResults['addresses'] as $key => $address) {
         $arAddress = (array)$address;
 
-        if (isset($araddress['route_destination_id'])) {
-            echo 'route_destination_id=' . $arAddress['route_destination_id'] . '<br>';
+        if (isset($arAddress['route_destination_id'])) {
+            echo 'route_destination_id=' . htmlspecialchars((string)$arAddress['route_destination_id'], ENT_QUOTES, 'UTF-8') . '<br>';
         }
 
         if (isset($arAddress['path_to_next'])) {
