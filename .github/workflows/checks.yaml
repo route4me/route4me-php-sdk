@@ -22,6 +22,11 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Run the auth-history configuration example offline
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/auth-history-config.php
+
       # php -l exits 0 on deprecations and warnings, so fail on any output line
       # that is not a clean result.
       - name: Check syntax and deprecations

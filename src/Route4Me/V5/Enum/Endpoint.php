@@ -40,6 +40,8 @@ class Endpoint
 
     const TEAM_USERS = self::MAIN_HOST . '/team/users';
 
+    const AUTH_HISTORY_API_CONFIG = self::MAIN_HOST . '/auth-history/apiconf';
+
     const TEAM_USERS_BULK_INSERT = self::MAIN_HOST . '/team/bulk-insert';
 
     const DriverReview = self::MAIN_HOST . '/driver-reviews';
