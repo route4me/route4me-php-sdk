@@ -10,7 +10,7 @@ class Endpoint
 
     const MAIN_HOST_WEB = 'https://wh.route4me.com/modules/webapi/v5.0';
 
-    const ACTIVITY_FEED = self::MAIN_HOST . '/activity/feed';
+    const ACTIVITY_FEED = self::MAIN_HOST . '/activity-feed';
 
     // <editor-fold defaultstate="collapsed" desc="region Routes">
 
