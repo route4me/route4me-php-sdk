@@ -13,14 +13,14 @@ class Notes
 {
     private const NOTE_FIELDS = [
         'route_id', 'strNoteContents', 'address_id', 'destination_uuid', 'strUpdateType',
-        'dev_lat', 'dev_lng', 'remote_speed', 'remote_altitude', 'file', 'device_type',
-        'custom_note_type', 'utc_time',
+        'dev_lat', 'dev_lng', 'remote_speed', 'remote_altitude', 'device_type',
+        'custom_note_type', 'utc_time', 'workflow_id', 'workflow_action_id',
     ];
 
     /**
      * Create a route or destination note from its JSON fields.
-     * Required fields are route_id and strNoteContents. The optional file field is
-     * a JSON value; this method does not open or upload a local file.
+     * Required fields are route_id and strNoteContents. Supply workflow_id and
+     * workflow_action_id to associate the note with a workflow action.
      * @param array $params
      * @return mixed
      * @throws \Route4Me\Exception\ApiError
@@ -73,6 +73,9 @@ class Notes
 
     /**
      * Update a note using POST and the supplied JSON fields.
+     * The API requires strNoteContents and clears strUpdateType and device_type
+     * when omitted. Pass their current values to keep them unchanged.
+     * Optional fields include workflow_id and workflow_action_id.
      * @param int|string $noteId
      * @param array $params
      * @return mixed
@@ -81,7 +84,10 @@ class Notes
      */
     public function updateNote($noteId, array $params)
     {
-        $fields = ['strNoteContents', 'strUpdateType', 'file', 'device_type', 'custom_note_type'];
+        if (!isset($params['strNoteContents'])) {
+            throw new BadParam('strNoteContents is required to update a note.');
+        }
+        $fields = ['strNoteContents', 'strUpdateType', 'device_type', 'custom_note_type', 'workflow_id', 'workflow_action_id'];
 
         return $this->request('/' . $this->encodeIdentifier($noteId), 'POST', [], Route4Me::generateRequestParameters($fields, $params));
     }
@@ -130,7 +136,6 @@ class Notes
 
     /**
      * List custom types exposed by the Notes resource.
-     * This is distinct from the /custom-note-type resource.
      * @return mixed
      * @throws \Route4Me\Exception\ApiError
      */

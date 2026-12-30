@@ -67,12 +67,12 @@ $create = [
     'route_id' => 'route-fixture', 'strNoteContents' => 'Delivered "package" & checked',
     'address_id' => 42, 'destination_uuid' => 'destination-fixture', 'strUpdateType' => 'dropoff',
     'dev_lat' => 0, 'dev_lng' => -1.25, 'remote_speed' => 0, 'remote_altitude' => 0,
-    'file' => 'fixture-json-file-value', 'device_type' => 'web', 'custom_note_type' => [3, 7],
-    'utc_time' => 0, 'upload_type' => 'text',
+    'device_type' => 'web', 'custom_note_type' => [3, 7],
+    'utc_time' => 0, 'workflow_id' => 12, 'workflow_action_id' => 18, 'upload_type' => 'text',
 ];
 $update = [
-    'strNoteContents' => '', 'strUpdateType' => 'dropoff', 'file' => 'fixture-json-file-value',
-    'device_type' => 'web', 'custom_note_type' => [],
+    'strNoteContents' => 'Delivery confirmed', 'strUpdateType' => 'dropoff',
+    'device_type' => 'web', 'custom_note_type' => [], 'workflow_id' => 12, 'workflow_action_id' => 18,
 ];
 $bulkItem = $create;
 unset($bulkItem['upload_type']);
@@ -83,13 +83,13 @@ $bulkInput['notes'][0]['unrelated'] = 'excluded';
 $type = ['note_custom_type' => 'Delivery', 'note_custom_type_values' => ['Complete', '0'], 'note_custom_field_type' => 1];
 $cases = [
     ['createNote', [$create + ['unrelated' => 'excluded', 'api_key' => 'excluded']], '', 'POST', $create, []],
-    ['createNote', [['route_id' => 'route', 'strNoteContents' => '0', 'file' => null]], '', 'POST', ['route_id' => 'route', 'strNoteContents' => '0'], []],
+    ['createNote', [['route_id' => 'route', 'strNoteContents' => '0']], '', 'POST', ['route_id' => 'route', 'strNoteContents' => '0'], []],
     ['bulkCreateNotes', [$bulkInput + ['unrelated' => 'excluded']], '/bulk-create', 'POST', $bulk, []],
     ['bulkCreateNotes', [['notes' => []]], '/bulk-create', 'POST', ['notes' => []], []],
     ['getNote', [42], '/42', 'GET', null, []],
     ['getNote', ['note/ ?#%'], '/note%2F%20%3F%23%25', 'GET', null, []],
     ['updateNote', ['note/ ?#%', $update + ['route_id' => 'excluded']], '/note%2F%20%3F%23%25', 'POST', $update, []],
-    ['updateNote', [42, []], '/42', 'POST', [], []],
+    ['updateNote', [42, ['strNoteContents' => '0']], '/42', 'POST', ['strNoteContents' => '0'], []],
     ['deleteNote', ['note/ ?#%'], '/note%2F%20%3F%23%25', 'DELETE', [], []],
     ['getNotesByRoute', ['route/ ?#%', ['page' => 2, 'per_page' => 25, 'unrelated' => 'excluded']], '/route/route%2F%20%3F%23%25', 'GET', null, ['page' => '2', 'per_page' => '25']],
     ['getNotesByRoute', ['route-fixture'], '/route/route-fixture', 'GET', null, []],
@@ -154,7 +154,7 @@ foreach ($cases as [$method, $arguments, $path, $verb, $body, $query]) {
 foreach (['getNote', 'updateNote', 'deleteNote', 'getNotesByRoute', 'getNotesByDestination'] as $method) {
     foreach ([null, '', ' ', [], (object)[], false, '.', '..'] as $invalid) {
         $requests = [];
-        $arguments = $method === 'updateNote' ? [$invalid, []] : [$invalid];
+        $arguments = $method === 'updateNote' ? [$invalid, $update] : [$invalid];
         $thrown = false;
 
         try {
@@ -164,6 +164,19 @@ foreach (['getNote', 'updateNote', 'deleteNote', 'getNotesByRoute', 'getNotesByD
         }
         if (!$thrown || $requests !== []) {
             throw new RuntimeException('Invalid identifier reached the transport');
+        }
+    }
+}
+
+foreach ([[], ['strNoteContents' => null]] as $incomplete) {
+    $requests = [];
+
+    try {
+        $notes->updateNote(42, $incomplete);
+        throw new RuntimeException('Update without note contents was accepted');
+    } catch (BadParam $error) {
+        if ($requests !== []) {
+            throw new RuntimeException('Update without note contents reached the transport');
         }
     }
 }
