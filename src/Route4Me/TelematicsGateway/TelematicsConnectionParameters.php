@@ -34,6 +34,12 @@ class TelematicsConnectionParameters extends Common
     public $host;
 
     /**
+     * API key issued by the telematics vendor for this connection.
+     * @var string
+     */
+    public $api_key;
+
+    /**
      * An unique ID of a telematics vendor.
      * @var type integer
      */

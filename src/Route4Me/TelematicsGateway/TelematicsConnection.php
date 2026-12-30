@@ -265,9 +265,10 @@ class TelematicsConnection extends \Route4Me\Common
         $result = Route4Me::makeRequst([
             'url' => Endpoint::TELEMATICS_CONNECTION,
             'method' => 'PUT',
-            'body' => Route4Me::generateRequestParameters($allBodyFields, $teleConParams),
+            'body' => http_build_query(Route4Me::generateRequestParameters($allBodyFields, $teleConParams), '', '&'),
+            'body_raw' => true,
             'query' => ['api_token' => $apiToken, 'connection_token' => $connectionToken],
-            'HTTPHEADER' => 'Content-Type: multipart/form-data',
+            'HTTPHEADER' => 'Content-Type: application/x-www-form-urlencoded',
         ]);
 
         return $result;

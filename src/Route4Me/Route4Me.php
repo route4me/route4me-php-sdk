@@ -66,7 +66,8 @@ class Route4Me
      *   string method                     - HTTP method.
      *   string api_key                    - API key to access to route4me server.
      *   array  query                      - Array of query parameters.
-     *   array  body                       - Array of body parameters.
+     *   array|string body                 - Body parameters, or a pre-encoded string with body_raw.
+     *   bool   body_raw                   - Send a pre-encoded PUT body without JSON encoding.
      *   string HTTPHEADER                 - Content type of body e.g.
      *                                       'Content-Type: application/json'
      *                                       'Content-Type: multipart/form-data'
@@ -222,7 +223,9 @@ class Route4Me
 
             if (is_numeric(array_search($method, ['DELETE', 'PUT']))) {
                 if (isset($body)) {
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+                    $bodyData = $method === 'PUT' && ($options['body_raw'] ?? false) === true && is_string($body)
+                        ? $body : json_encode($body);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, $bodyData);
                 }
             }
         }
