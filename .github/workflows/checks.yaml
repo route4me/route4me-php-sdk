@@ -38,6 +38,9 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
+      - name: Check failed transfers and empty API results
+        run: php tests/empty-responses.php
+
   phpstan:
     name: phpstan
     runs-on: ubuntu-latest

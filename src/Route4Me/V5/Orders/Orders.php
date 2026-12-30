@@ -284,11 +284,7 @@ class Orders extends Common
             'body' => ($params ? Route4Me::generateRequestParameters($allBodyFields, $params) : []),
         ]);
 
-        if (isset($result)) {
-            return new ResponseSearch($result);
-        }
-
-        return [];
+        return new ResponseSearch(is_array($result) ? $result : null);
     }
 
     /**
