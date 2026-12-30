@@ -4,20 +4,20 @@ This opt-in workload supports the serialization investigation in #185. It calls
 the real `Order::addOrdersFromCsvFile()` with an in-memory CSV stream and captures
 synthetic cURL requests. It contains no production optimization or performance
 result. It depends on the CSV correctness fix in #158, exact base
-`2b127b198756c418f968cd84c6c534d1152a84ba`; uncorrected master rejects a nonempty
+`cd153527a715044e4da27e8ae416400678d4398e`. Uncorrected master rejects a nonempty
 header and cannot serve as a meaningful import baseline. Keep the workload PR
 based on `fix/php-csv-order-errors-62` until that fix lands, then retarget it.
 
 Each deterministic ten-record cycle has five valid and five invalid records.
 Inputs include quoted commas, doubled quotes, embedded newlines, Unicode,
 numeric-string aliases, zero and boundary coordinates, invalid cached/curbside
-coordinates and an empty required address. Every individual record is below
-the importer's existing 512-byte line limit. Larger workloads repeat that cycle
-with distinct synthetic row labels; they do not exercise larger individual rows.
+coordinates and an empty required address. Larger workloads repeat that cycle
+with distinct synthetic row labels. The separate CSV importer regression checks
+that rows longer than 511 bytes keep their full address and trailing fields.
 
 The clock-free preflight checks complete success/failure arrays and row order,
 progress output, unchanged caller mapping/stream contents, exact POST body bytes,
-the account-key query, field types/defaults and request order. It asserts one
+the Bearer header, field types/defaults and request order. It asserts one
 fake handle and request for each valid row. Verification modes also check that
 an injected HTTP rejection preserves `ApiError` and stops at the rejected row.
 All transport functions on this SDK path are replaced in-process; no native cURL
