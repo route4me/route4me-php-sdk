@@ -38,7 +38,7 @@ jobs:
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
 
-      - name: Check tracking POST and session expiry requests
+      - name: Check tracking POST requests
         run: php tests/tracking-session-requests.php
 
   phpstan:

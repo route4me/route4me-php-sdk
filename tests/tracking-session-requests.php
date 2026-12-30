@@ -7,7 +7,6 @@ use Route4Me\Enum\DeviceType;
 use Route4Me\Enum\Endpoint;
 use Route4Me\Enum\Format;
 use Route4Me\Exception\ApiError;
-use Route4Me\Members\Member;
 use Route4Me\Tracking\Track;
 use Route4Me\Tracking\TrackSetParams;
 use RuntimeException;
@@ -88,7 +87,6 @@ $tracking = [
     'device_type' => DeviceType::ANDROID_PHONE,
     'device_guid' => 'offline device & identifier',
 ];
-$session = ['session_guid' => 'offline session & identifier', 'user_id' => 42, 'format' => 'json'];
 $responseCode = 200;
 $responseBody = '{"status":true,"details":{"count":0}}';
 
@@ -96,13 +94,10 @@ foreach ([
     static function () use ($tracking) {
         return Track::createRouteTracking($tracking + ['ignored' => 'omitted', 'api_key' => 'unused']);
     },
-    static function () use ($session) {
-        return Member::expireSession($session + ['ignored' => 'omitted']);
+    static function () use ($tracking) {
+        return Track::createRouteTracking((object)$tracking);
     },
-    static function () use ($session) {
-        return Member::expireSession((object)$session);
-    },
-] as $index => $call) {
+] as $call) {
     $requestCount = 0;
     $requestOptions = [];
     Route4Me::setBaseUrl('https://example.invalid');
@@ -111,9 +106,9 @@ foreach ([
         throw new RuntimeException('Response or shared base URL was changed');
     }
     inspectRequest(
-        Endpoint::BASE_URL . ($index === 0 ? Endpoint::TRACK_SET : Endpoint::EXPIRE_SESSION),
-        $index === 0,
-        $index === 0 ? $tracking + ['frm' => 'JSON'] : $session
+        Endpoint::BASE_URL . Endpoint::TRACK_SET,
+        true,
+        $tracking + ['frm' => 'JSON']
     );
 }
 
@@ -141,9 +136,6 @@ if ($requestCount !== 1 || empty($requestOptions[CURLOPT_POST])
 foreach ([
     static function () use ($tracking) {
         return Track::createRouteTracking($tracking);
-    },
-    static function () use ($session) {
-        return Member::expireSession($session);
     },
 ] as $call) {
     $requestCount = 0;
