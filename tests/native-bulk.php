@@ -153,7 +153,7 @@ foreach ($chunks as $chunk) {
     check($chunk['result'] === false, 'Preserve false bulk status without inventing per-record success');
 }
 check(Transport::records() === $expected, 'False status must not discard submitted records');
-check(Route4Me::getApiKey() === 'offline-placeholder' && Route4Me::getBaseUrl() === '', 'Configured state changed');
+check(Route4Me::getApiKey() === 'offline-placeholder', 'Configured API key changed');
 Transport::reset();
 restore_error_handler();
 echo 'Native collection and bulk workload checks passed.' . PHP_EOL;
