@@ -74,7 +74,9 @@ class LocationTypes
     }
 
     /**
-     * Update name, description, is_parent_type and is_child_type fields.
+     * Replace name, description, is_parent_type and is_child_type fields.
+     * Supply all four fields to preserve their values; omitted description is cleared.
+     * Both parent and child flags must be explicit booleans.
      * @return array
      * @throws \Route4Me\Exception\ApiError
      */
@@ -83,6 +85,11 @@ class LocationTypes
         $url = $this->typeUrl($locationTypeId);
         if (!isset($params['name']) || !is_string($params['name']) || trim($params['name']) === '') {
             throw new InvalidArgumentException('A location type name is required.');
+        }
+        foreach (['is_parent_type', 'is_child_type'] as $field) {
+            if (!isset($params[$field]) || !is_bool($params[$field])) {
+                throw new InvalidArgumentException('Location type parent and child flags must be booleans.');
+            }
         }
 
         return Route4Me::makeRequst([

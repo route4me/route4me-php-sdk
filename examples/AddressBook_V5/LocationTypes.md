@@ -31,3 +31,9 @@ for API failures. The CLI prints a completion message without printing the respo
 
 The existing `list`, `get`, `update` and `delete` commands are listed in the script's
 usage message. Mutations require explicit inputs.
+
+Updates replace the full record. Supply `name`, `description`, `is_parent_type` and `is_child_type` together. Both flags must be booleans in SDK calls. Omitting `description` clears the stored description; the command requires an explicit description argument (use an empty string only to clear it):
+
+```sh
+php examples/AddressBook_V5/LocationTypes.php update LOCATION_TYPE_ID "Delivery location" 0 1 "Existing description"
+```

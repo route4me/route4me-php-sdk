@@ -11,7 +11,7 @@ function locationTypeUsage()
     fwrite(STDERR, "Set ROUTE4ME_API_KEY and run php LocationTypes.php with one of:\n"
         . "  list\n  get LOCATION_TYPE_ID\n  delete LOCATION_TYPE_ID\n"
         . "  create INPUT.json\n"
-        . "  update LOCATION_TYPE_ID NAME IS_PARENT_0_OR_1 IS_CHILD_0_OR_1 [DESCRIPTION]\n");
+        . "  update LOCATION_TYPE_ID NAME IS_PARENT_0_OR_1 IS_CHILD_0_OR_1 DESCRIPTION\n");
     exit(1);
 }
 
@@ -53,15 +53,13 @@ try {
                 : $types->deleteLocationType($arguments[0]);
             break;
         case 'update':
-            if (count($arguments) < 4 || count($arguments) > 5
+            if (count($arguments) !== 5
                 || !in_array($arguments[2], ['0', '1'], true) || !in_array($arguments[3], ['0', '1'], true)
             ) {
                 locationTypeUsage();
             }
             $params = ['name' => $arguments[1], 'is_parent_type' => $arguments[2] === '1', 'is_child_type' => $arguments[3] === '1'];
-            if (isset($arguments[4])) {
-                $params['description'] = $arguments[4];
-            }
+            $params['description'] = $arguments[4];
             $result = $types->updateLocationType($arguments[0], $params);
             break;
         default:
