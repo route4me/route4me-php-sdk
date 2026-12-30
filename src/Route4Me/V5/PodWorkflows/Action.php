@@ -38,7 +38,7 @@ class Action extends Common
                 if (isset($params[$key])) {
                     if ($key === 'options') {
                         $options = (array)$params[$key];
-                        if ($options !== [] && array_keys($options) !== range(0, count($options) - 1)) {
+                        if (!self::isOptionList($options)) {
                             $this->{$key} = $options;
                         } else {
                             $this->{$key} = [];
@@ -52,5 +52,18 @@ class Action extends Common
                 }
             }
         }
+    }
+
+    private static function isOptionList(array $options) : bool
+    {
+        $expectedKey = 0;
+        foreach ($options as $key => $value) {
+            if ($key !== $expectedKey) {
+                return false;
+            }
+            ++$expectedKey;
+        }
+
+        return true;
     }
 }
