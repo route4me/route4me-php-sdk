@@ -43,9 +43,8 @@ class Fleet
             'baseUrl' => '',
             'url' => Endpoint::Vehicles . '/bulk/' . $operation,
             'method' => 'POST',
-            'query' => ['vehicle_ids' => array_values($vehicleIds)],
-            'body' => '',
-            'body_raw' => true,
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => ['vehicle_ids' => array_values($vehicleIds)],
         ]);
     }
 

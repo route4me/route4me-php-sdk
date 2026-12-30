@@ -42,15 +42,21 @@ $status = 202;
 $response = '{"job_id":"pending"}';
 $url = 'https://wh.route4me.com/modules/api/v5.0/vehicles';
 $ids = [2 => 'id/A', 4 => 'id &B'];
-$query = '?vehicle_ids%5B0%5D=id%2FA&vehicle_ids%5B1%5D=id+%26B';
+$largeFleet = array_map(static function ($id) {
+    return str_pad((string)$id, 32, '0', STR_PAD_LEFT);
+}, range(1, 153));
 foreach (['activate', 'deactivate', 'restore', 'delete'] as $operation) {
     $method = 'bulk' . ucfirst($operation);
-    if (Fleet::$method($ids) !== ['job_id' => 'pending']
-        || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
-        || $options[CURLOPT_URL] !== $url . '/bulk/' . $operation . $query
-        || ($options[CURLOPT_POST] ?? null) !== 1 || ($options[CURLOPT_POSTFIELDS] ?? null) !== ''
-    ) {
-        throw new RuntimeException('Incorrect bulk request for ' . $operation);
+    foreach ([$ids, $largeFleet] as $vehicleIds) {
+        if (Fleet::$method($vehicleIds) !== ['job_id' => 'pending']
+            || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
+            || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)
+            || $options[CURLOPT_URL] !== $url . '/bulk/' . $operation
+            || ($options[CURLOPT_POST] ?? null) !== 1
+            || json_decode($options[CURLOPT_POSTFIELDS], true) !== ['vehicle_ids' => array_values($vehicleIds)]
+        ) {
+            throw new RuntimeException('Incorrect bulk request for ' . $operation);
+        }
     }
 }
 
@@ -99,7 +105,7 @@ foreach ([['bulkActivate', []], ['bulkDelete', [' ']], ['bulkRestore', [null]], 
 
     throw new RuntimeException('Expected invalid input to be rejected by ' . $method);
 }
-if ($calls !== 8) {
+if ($calls !== 12) {
     throw new RuntimeException('Invalid input reached the transport');
 }
 

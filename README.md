@@ -228,12 +228,14 @@ $result = Fleet::bulkUpdate([['vehicle_id' => $vehicleId, 'vehicle_alias' => 'Ea
 ```
 
 Choose the operation for the intended change and pass a nonempty list of IDs.
+The SDK sends the list in the JSON request body so large fleets avoid URL length limits.
+Only pending vehicles are affected by `bulkDeactivate()`. Active vehicles stay active.
 Each call returns the decoded API response, including job information when supplied.
 
 | Change | Example |
 | --- | --- |
 | Activate selected vehicles | `Fleet::bulkActivate($vehicleIds)` |
-| Deactivate selected vehicles | `Fleet::bulkDeactivate($vehicleIds)` |
+| Deactivate selected pending vehicles | `Fleet::bulkDeactivate($vehicleIds)` |
 | Restore selected vehicles | `Fleet::bulkRestore($vehicleIds)` |
 | Delete selected vehicles | `Fleet::bulkDelete($vehicleIds)` |
 
