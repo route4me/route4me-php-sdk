@@ -14,6 +14,8 @@ Install Composer dependencies, set `ROUTE4ME_API_KEY` in your environment, and r
 
 Updates are full replacements. Provide a JSON object containing all five required `facility_alias`, `address`, `coordinates`, `facility_types`, and `status` fields. Include `accountable_person_id` to retain the responsible person: omitting it clears the assignment. The SDK preserves nested coordinate and type-assignment objects.
 
+On an update, `custom_data` replaces all saved custom-data keys. Send every key you want to keep in the same object; keys omitted from that object are not retained. The SDK sends custom-data arrays as JSON objects, including an empty array as `{}`, using the same serialization as creation.
+
 For creation, supply the alias, address, coordinates and facility types. Use a facility type ID from your account. You may also include `status`, `accountable_person_id` and a `custom_data` object.
 
 ```json

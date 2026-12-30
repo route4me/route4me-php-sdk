@@ -57,10 +57,14 @@ class Facilities
      * Replace the facility using all required writable API fields.
      * Supply facility_alias, address, coordinates, facility_types and status.
      * Include accountable_person_id to preserve the assignment; omission clears it.
+     * custom_data replaces all saved keys; send every key that must be retained.
      */
     public static function updateFacility(string $facilityId, array $params)
     {
         $body = Route4Me::generateRequestParameters(['facility_alias', 'address', 'coordinates', 'facility_types', 'status', 'accountable_person_id'], $params);
+        if (array_key_exists('custom_data', $params)) {
+            $body['custom_data'] = is_array($params['custom_data']) ? (object)$params['custom_data'] : $params['custom_data'];
+        }
         if (!$body) {
             throw new BadParam('Supply facility fields to update.');
         }

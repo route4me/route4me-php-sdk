@@ -44,6 +44,7 @@ $pathId = '/site%20%2F%2B';
 $payload = [
     'facility_alias' => 'Example', 'address' => 'Sample site', 'coordinates' => ['lat' => 0, 'lng' => -10],
     'facility_types' => [['facility_type_id' => 1, 'is_default' => false]], 'status' => 0, 'accountable_person_id' => 123,
+    'custom_data' => ['region' => 'north', 'obsolete' => null, 'enabled' => false, 'count' => 0],
 ];
 $updateFileHandle = tmpfile();
 fwrite($updateFileHandle, json_encode($payload + ['facility_id' => 'ignored']));
@@ -85,6 +86,33 @@ foreach ($cases as [$args, $method, $path, $query, $body, $status, $response]) {
 }
 fclose($updateFileHandle);
 fclose($createFileHandle);
+
+// Updates retain the same custom-data JSON object and null behavior as creation.
+$updateFields = $payload;
+unset($updateFields['custom_data']);
+$status = 200;
+$response = '{"facility_alias":"Example"}';
+foreach ([
+    [[], null],
+    [['custom_data' => null], 'null'],
+    [['custom_data' => []], '{}'],
+    [['custom_data' => (object)[]], '{}'],
+    [['custom_data' => ['zero', 'one']], '{"0":"zero","1":"one"}'],
+] as [$optional, $customDataJson]) {
+    $input = $updateFields + $optional + ['unrecognized' => 'ignored'];
+    $original = serialize($input);
+    $expectedBody = $updateFields;
+    if ($customDataJson !== null) {
+        $expectedBody['custom_data'] = json_decode($customDataJson);
+    }
+    $before = $transfers;
+    if (Facilities::updateFacility($id, $input) !== ['facility_alias' => 'Example']
+        || $transfers !== $before + 1
+        || $request[CURLOPT_POSTFIELDS] !== json_encode($expectedBody)
+        || serialize($input) !== $original) {
+        throw new RuntimeException('Facility update changed custom-data shape, other fields or caller input');
+    }
+}
 
 $requiredFields = $createPayload;
 unset($requiredFields['status'], $requiredFields['custom_data'], $requiredFields['accountable_person_id']);
