@@ -66,6 +66,24 @@ class ActivityParameters extends Common
         return $activity;
     }
 
+    /**
+     * Retrieve the V4 activity feed, optionally filtered by route and activity type.
+     *
+     * @param array|object|null $params Query fields: route_id, activity_type, limit, offset.
+     * @return mixed Decoded API response.
+     * @throws Exception\ApiError
+     */
+    public static function getActivityFeed($params = null)
+    {
+        $allQueryFields = ['route_id', 'activity_type', 'limit', 'offset'];
+
+        return Route4Me::makeRequst([
+            'url' => Endpoint::ACTIVITY_FEED,
+            'method' => 'GET',
+            'query' => Route4Me::generateRequestParameters($allQueryFields, $params),
+        ]);
+    }
+
     /*
      * Creates a user's activity by sending a custom message to the activity stream.
      */
