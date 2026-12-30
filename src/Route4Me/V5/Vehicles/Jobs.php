@@ -20,7 +20,8 @@ class Jobs
     }
 
     /**
-     * @return mixed Complete decoded vehicle job status.
+     * Once the job finishes, the API redirects to the result endpoint.
+     * @return mixed Complete decoded job status or the finished job result.
      */
     public function getVehicleJobStatus($jobId)
     {

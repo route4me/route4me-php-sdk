@@ -89,8 +89,15 @@ $jobs = new Jobs();
 $jobId = 'offline job+with?reserved=&#+';
 $methods = ['result' => 'getVehicleJobResult', 'status' => 'getVehicleJobStatus'];
 foreach ($methods as $operation => $method) {
-    foreach ([['status' => false, 'status_code' => 0, 'is_success_status_code' => false], ['status' => true, 'data' => []], [], null] as $response) {
-        $responseCode = $operation === 'status' ? 202 : 200;
+    foreach ([
+        ['status' => false, 'status_code' => 0, 'is_success_status_code' => false],
+        ['status' => true, 'data' => []],
+        ['status' => 'processing'],
+        ['status' => true, 'result' => ['vehicles' => [41, 42]], 'errors' => []],
+        [],
+        null,
+    ] as $response) {
+        $responseCode = ($response['status'] ?? null) === 'processing' ? 202 : 200;
         $responseBody = json_encode($response);
         $requests = [];
         if ($response !== $jobs->{$method}($jobId)) {
@@ -98,6 +105,19 @@ foreach ($methods as $operation => $method) {
         }
         checkVehicleJobRequest($operation, $jobId);
     }
+    $responseCode = 200;
+    $responseBody = '{"status":false,"errors":["Job failed"]}';
+    $requests = [];
+    try {
+        $jobs->{$method}($jobId);
+        throw new RuntimeException('Job errors were suppressed');
+    } catch (ApiError $error) {
+        if ($error->getMessage() !== 'Job failed' || $error->getCode() !== 200) {
+            throw new RuntimeException('Job errors changed', 0, $error);
+        }
+    }
+    checkVehicleJobRequest($operation, $jobId);
+
     $responseCode = 403;
     $responseBody = '{"error":"Offline denied"}';
     $requests = [];
