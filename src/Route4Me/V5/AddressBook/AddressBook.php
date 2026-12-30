@@ -884,29 +884,44 @@ class AddressBook extends Common
     {
         return new StatusChecker(Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_STATUS . '/' . Route4Me::pathSegment($jobId),
+            'baseUrl' => '',
             'method' => 'GET',
             'HTTPHEADER' => 'Accept: application/json',
-            'return_headers' => ['X-R4M-Async-Job-Running-Time'],
+            'return_headers' => ['x-r4m-async-job-running-time'],
         ]));
     }
 
     /**
-     * Get the asynchronous job result by specifying the 'job_id' path parameter.
+     * Return true only when the job result has a boolean true status.
+     * Use getAddressesAsynchronousJobResultData() to retrieve the complete payload.
      *
      * @see {@link https://virtserver.swaggerhub.com/Route4Me/address-book/1.0.0}
      *
-     * @param  int    filename             - Job ID get result.
+     * @param string $jobId - Job ID to get the result for.
      * @return bool
-     * @throws Exception\ApiError
+     * @throws ApiError
      */
     public function getAddressesAsynchronousJobResult(string $jobId) : bool
     {
-        $result = Route4Me::makeRequst([
+        $result = $this->getAddressesAsynchronousJobResultData($jobId);
+
+        return is_array($result) && ($result['status'] ?? null) === true;
+    }
+
+    /**
+     * Get the complete decoded asynchronous job result without reducing it to a status.
+     *
+     * @param string $jobId - Job ID to get the result for.
+     * @return mixed Complete decoded response from the request layer.
+     * @throws ApiError
+     */
+    public function getAddressesAsynchronousJobResultData(string $jobId)
+    {
+        return Route4Me::makeRequst([
             'url' => Endpoint::ADDRESSES_JOB_TRACKER_RESULT . '/' . Route4Me::pathSegment($jobId),
+            'baseUrl' => '',
             'method' => 'GET',
         ]);
-
-        return is_array($result) && isset($result['status']) && $result['status'] ? $result['status'] : false;
     }
 
     private function toResponseAddress($result) : ResponseAddress
