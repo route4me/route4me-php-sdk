@@ -13,7 +13,8 @@ class Customers
 {
     private const CUSTOMER_FIELDS = [
         'name', 'external_id', 'contacts', 'accountable_person_id', 'addresses',
-        'currency', 'tax_id', 'status', 'contracts', 'facility_ids',
+        'currency', 'tax_id', 'status', 'facility_ids', 'custom_data', 'asset_ids',
+        'creation_date', 'billing_type', 'payment_term_id', 'priority_id',
     ];
 
     /**
@@ -32,8 +33,10 @@ class Customers
 
     /**
      * Create a customer.
-     * @param array $params name, external_id, contacts, accountable_person_id,
-     *                      addresses, currency, tax_id, status, contracts and facility_ids.
+     * @param array $params name and accountable_person_id are required. Other fields:
+     *                      external_id, contacts, addresses, currency, tax_id, status,
+     *                      facility_ids, custom_data, asset_ids, creation_date,
+     *                      billing_type, payment_term_id and priority_id.
      * @return mixed Decoded customer response.
      */
     public function createCustomer(array $params)
@@ -49,6 +52,8 @@ class Customers
 
     /**
      * Update a customer using the same fields as createCustomer().
+     * Supply the complete current facility_ids list to preserve facility links.
+     * Omitting facility_ids or sending an empty list removes all facility links.
      * @param int|string $customerId Customer identifier.
      * @param array $params Customer fields to update.
      * @return mixed Decoded customer response.

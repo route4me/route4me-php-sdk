@@ -90,10 +90,12 @@ $requests = [];
 $payload = [
     'name' => 'Fixture customer', 'external_id' => '00042', 'contacts' => [],
     'accountable_person_id' => 0, 'addresses' => [], 'currency' => 'USD',
-    'tax_id' => '', 'status' => 0, 'contracts' => [['start_date' => '2026-01-01', 'expiration' => '2026-12-31']],
-    'facility_ids' => ['fixture-facility'],
+    'tax_id' => '', 'status' => 0, 'facility_ids' => ['fixture-facility', 'second-facility'],
+    'custom_data' => (object)['reference' => '00042', 'enabled' => false, 'count' => 0],
+    'asset_ids' => [], 'creation_date' => '2026-01-01', 'billing_type' => 0,
+    'payment_term_id' => 0, 'priority_id' => 0,
 ];
-$input = $payload + ['ignored' => 'omitted', 'api_key' => 'unused', 'customer_id' => 'ignored'];
+$input = $payload + ['contracts' => [['start_date' => '2026-01-01']], 'ignored' => 'omitted', 'api_key' => 'unused', 'customer_id' => 'ignored'];
 $id = 'customer ?#%';
 $suffix = '/customer%20%3F%23%25';
 $cases = [
@@ -103,6 +105,7 @@ $cases = [
     ['getCustomerById', ['00042'], '/00042', 'GET', null, []],
     ['getCustomerById', [42], '/42', 'GET', null, []],
     ['updateCustomer', [$id, $input], $suffix, 'PUT', json_encode($payload), ['customer_id' => $id]],
+    ['updateCustomer', [$id, ['facility_ids' => []]], $suffix, 'PUT', '{"facility_ids":[]}', ['customer_id' => $id]],
     ['updateCustomer', ['9007199254740993', []], '/9007199254740993', 'PUT', '{}', ['customer_id' => '9007199254740993']],
     ['deleteCustomer', [$id], $suffix, 'DELETE', '{}', []],
 ];
