@@ -73,5 +73,4 @@ class Track extends Route4Me\Common
 
         return $matches;
     }
-
 }

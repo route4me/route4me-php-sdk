@@ -130,8 +130,6 @@ foreach ($responses as $response) {
             'device_id' => 'offline-device', 'device_type' => 'web',
         ], $device);
     }
-
-
 }
 
 $GLOBALS['capturedRequest'] = null;
