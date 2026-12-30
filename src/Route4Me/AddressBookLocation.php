@@ -305,7 +305,7 @@ class AddressBookLocation extends Common
      * @deprecated 1.2.8
      * @see V5\AddressBook\AddressBook::getAddressesByIds()
      */
-    public static function getAddressBookLocations($params)
+    public static function getAddressBookLocations($params = [])
     {
         $allQueryFields = ['limit', 'offset', 'address_id'];
 
@@ -316,6 +316,25 @@ class AddressBookLocation extends Common
         ]);
 
         return $ablocations;
+    }
+
+    /**
+     * Request an asynchronous save of geocoded addresses from a temporary optimization.
+     * Only geocoded addresses are saved to the address book.
+     *
+     * @param string $optimizationProblemId Temporary optimization problem ID.
+     * @return bool Whether the save request was accepted, not whether saving has finished.
+     */
+    public static function saveGeocodedAddressesToDatabase(string $optimizationProblemId) : bool
+    {
+        $result = Route4Me::makeRequst([
+            'url' => Endpoint::SAVE_GEOCODED_ADDRESSES,
+            'method' => 'POST',
+            'HTTPHEADER' => 'Content-Type: application/json',
+            'body' => ['optimization_problem_id' => $optimizationProblemId],
+        ]);
+
+        return is_array($result) && !empty($result['success']);
     }
 
     public static function getRandomAddressBookLocation($params)

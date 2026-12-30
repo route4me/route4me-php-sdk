@@ -32,6 +32,8 @@ class Endpoint
 
     const ADDRESS_BOOK_SEARCH = '/api/address_book/get_search_group_addresses.php';
 
+    const SAVE_GEOCODED_ADDRESSES = '/api/address_book/save_geocoded.php';
+
     const MODIFY_CONTACT = '/api/address_book/modify_contact.php';
 
     const GEOCODER = '/api/geocoder.php';
