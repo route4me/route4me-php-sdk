@@ -26,6 +26,8 @@ Route4Me::setApiKey(getenv('ROUTE4ME_API_KEY'));
 $job = Territories::createJob($addresses);
 ~~~
 
-Pass the returned job identifier to `getJobStatus($jobId)` and check that the job succeeded before calling `getJobResult($jobId)`. The optional `createJob()` arguments default to mode `0` and an empty `params` array.
+The optional `createJob()` arguments default to mode `0` and an empty `params` array.
+
+Pass the returned job identifier to `getJobStatus($jobId)`. Poll again only while the response is `{"status":"processing"}`. When the job finishes, the SDK follows the redirect and returns the result itself, without a `status` field. Stop polling and use that result directly. There is no success status to wait for and no need to call `getJobResult($jobId)` again. A failed job raises `Route4Me\Exception\ApiError`.
 
 `getTerritories()` lists territories with address details. Pass `false` to request the listing without addresses.

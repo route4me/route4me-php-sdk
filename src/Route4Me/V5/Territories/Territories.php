@@ -28,6 +28,12 @@ class Territories
         ]);
     }
 
+    /**
+     * A running job returns status "processing". On completion the SDK follows
+     * the redirect and returns the result itself without a status field.
+     *
+     * @throws \Route4Me\Exception\ApiError If the job fails.
+     */
     public static function getJobStatus(string $jobId)
     {
         return self::jobRequest('status', $jobId);

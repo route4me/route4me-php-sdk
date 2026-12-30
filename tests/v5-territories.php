@@ -50,7 +50,8 @@ foreach ([
     ['getTerritories', [false], '/territories?addresses=false', null, '{"results":[]}'],
     ['createJob', [$addresses], '/automatic-territories', ['addresses' => $addresses, 'mode' => 0, 'params' => []], '{"job_id":"fixture"}'],
     ['createJob', [$addresses, 1, ['example']], '/automatic-territories', ['addresses' => $addresses, 'mode' => 1, 'params' => ['example']], '{"job_id":"fixture"}'],
-    ['getJobStatus', ['job /1'], '/automatic-territories/job-tracker/status/job%20%2F1', null, '{"status":"pending"}'],
+    ['getJobStatus', ['job /1'], '/automatic-territories/job-tracker/status/job%20%2F1', null, '{"status":"processing"}'],
+    ['getJobStatus', ['job /1'], '/automatic-territories/job-tracker/status/job%20%2F1', null, '{"result":[{"id":1}]}'],
     ['getJobResult', ['job /1'], '/automatic-territories/job-tracker/result/job%20%2F1', null, '{"result":[]}'],
 ] as [$method, $args, $path, $body, $response]) {
     $before = $calls;
@@ -60,6 +61,7 @@ foreach ([
         throw new RuntimeException('Territory job must preserve all 200 positive address IDs');
     }
     if ($calls !== $before + 1 || $options[CURLOPT_URL] !== $base . $path
+        || ($method === 'getJobStatus' && ($options[CURLOPT_FOLLOWLOCATION] ?? false) !== true)
         || !in_array('Authorization: Bearer offline', $options[CURLOPT_HTTPHEADER], true)
         || $result !== json_decode($response, true) || $actualBody !== $body
         || ($body !== null && (empty($options[CURLOPT_POST]) || !in_array('Content-Type: application/json', $options[CURLOPT_HTTPHEADER], true)))
@@ -80,14 +82,15 @@ foreach ([['getJobResult', ['..']], ['getJobStatus', ['']], ['createJob', [[]]]]
     }
     throw new RuntimeException('Invalid territory request reached the transport');
 }
-$code = 404;
-$response = '{"error":"Unknown job"}';
+foreach ([[404, 'Unknown job'], [422, 'Job failed']] as [$code, $message]) {
+    $response = json_encode(['error' => $message]);
 
-try {
-    Territories::getJobStatus('missing');
-} catch (ApiError $error) {
-    if ($error->getCode() === 404 && $error->getMessage() === 'Unknown job') {
-        return;
+    try {
+        Territories::getJobStatus('fixture');
+    } catch (ApiError $error) {
+        if ($error->getCode() === $code && $error->getMessage() === $message) {
+            continue;
+        }
     }
+    throw new RuntimeException('Expected a territory API error');
 }
-throw new RuntimeException('Expected a territory API error');
