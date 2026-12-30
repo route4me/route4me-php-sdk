@@ -32,6 +32,11 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check location type operations
+        run: |
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/location-types.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
