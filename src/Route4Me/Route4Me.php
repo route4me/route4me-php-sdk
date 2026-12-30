@@ -242,7 +242,7 @@ class Route4Me
             $json = json_decode($result, true);
         }
         if ($code == 200 || $code == 201 || $code == 202 || $code == 204) {
-            if (isset($json['errors'])) {
+            if (!empty($json['errors'])) {
                 throw new ApiError(implode(', ', $json['errors']), $code, $result);
             } else {
                 // return response headers if they were asked for
