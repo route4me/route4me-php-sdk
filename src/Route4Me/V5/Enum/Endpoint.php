@@ -184,6 +184,8 @@ class Endpoint
 
     const POD_WORKFLOW = self::MAIN_HOST . '/workflows';
 
+    const FACILITIES = self::MAIN_HOST . '/facilities';
+
     const ORDER = self::MAIN_HOST . '/orders-platform';
 
     const ORDER_CREATE = self::ORDER . '/create';
