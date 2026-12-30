@@ -48,7 +48,7 @@ class OptimizationProblemParams extends Common
                     $depot = Address::fromArray($depot);
                 }
 
-                $param->addAddress($address);
+                $param->addDepot($depot);
             }
         }
 

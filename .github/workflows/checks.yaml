@@ -32,11 +32,51 @@ jobs:
       - name: Check HTTP error response handling
         run: php tests/response-errors.php
 
+      - name: Check V5 and telematics host isolation
+        run: php tests/base-url-isolation.php
+
+      - name: Check multipart header detection
+        run: php tests/multipart-headers.php
+
+      - name: Check reused connection interfaces
+        run: php tests/curl-interface.php
+
+      - name: Check native interface options without transfers
+        run: php tests/curl-interface-native.php
+
+      - name: Check redirect Location handling
+        run: php tests/redirect-locations.php
+
+      - name: Check multipart file uploads
+        run: php tests/multipart-files.php
+
+      - name: Check V4 and V5 optimization depots offline
+        run: php tests/optimization-depots.php
+
+      - name: Check GeoPoint autoloading
+        run: |
+          php tests/geopoint-autoload.php direct-include
+          composer dump-autoload --no-dev --no-plugins --no-scripts
+          php tests/geopoint-autoload.php
+          php tests/geopoint-autoload.php legacy-first
+          composer dump-autoload --classmap-authoritative --no-dev --no-plugins --no-scripts
+          php tests/geopoint-autoload.php
+          php tests/geopoint-autoload.php legacy-first
+
+      - name: Check vehicle array and object parameters
+        run: php tests/vehicle-array-params.php
+
+      - name: Check optimization reoptimization requests
+        run: php tests/reoptimize.php
+
       - name: Check URL path encoding of IDs
         run: php tests/path-segments.php
 
       - name: Check the API key is sent only as a Bearer header
         run: php tests/bearer-auth.php
+
+      - name: Check failed transfers and empty API results
+        run: php tests/empty-responses.php
 
   phpstan:
     name: phpstan
