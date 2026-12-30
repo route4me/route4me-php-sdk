@@ -10,10 +10,16 @@ class Facilities
 {
     /**
      * List facilities by page, per_page, status, facility_type_id or search_query.
+     * The legacy status and facility_type_id arguments map to nested API filters.
      */
     public static function getFacilities(array $params = [])
     {
-        $query = Route4Me::generateRequestParameters(['page', 'per_page', 'status', 'facility_type_id', 'search_query'], $params);
+        $query = Route4Me::generateRequestParameters(['page', 'per_page', 'search_query'], $params);
+        foreach (['status' => 'status', 'facility_type_id' => 'types'] as $field => $filter) {
+            if (isset($params[$field])) {
+                $query['filters'][$filter] = is_array($params[$field]) ? array_values($params[$field]) : [$params[$field]];
+            }
+        }
 
         return self::request('', ['query' => $query]);
     }
@@ -35,7 +41,7 @@ class Facilities
                 throw new BadParam('Supply the required facility field ' . $field . '.');
             }
         }
-        $body = array_intersect_key($params, array_flip(array_merge($required, ['status', 'custom_data'])));
+        $body = array_intersect_key($params, array_flip(array_merge($required, ['status', 'custom_data', 'accountable_person_id'])));
         if (isset($body['custom_data']) && is_array($body['custom_data'])) {
             $body['custom_data'] = (object)$body['custom_data'];
         }
@@ -48,11 +54,13 @@ class Facilities
     }
 
     /**
-     * Update the facility identified in the path using its writable API fields.
+     * Replace the facility using all required writable API fields.
+     * Supply facility_alias, address, coordinates, facility_types and status.
+     * Include accountable_person_id to preserve the assignment; omission clears it.
      */
     public static function updateFacility(string $facilityId, array $params)
     {
-        $body = Route4Me::generateRequestParameters(['facility_alias', 'address', 'coordinates', 'facility_types', 'status'], $params);
+        $body = Route4Me::generateRequestParameters(['facility_alias', 'address', 'coordinates', 'facility_types', 'status', 'accountable_person_id'], $params);
         if (!$body) {
             throw new BadParam('Supply facility fields to update.');
         }

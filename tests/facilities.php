@@ -43,7 +43,7 @@ $id = 'site /+';
 $pathId = '/site%20%2F%2B';
 $payload = [
     'facility_alias' => 'Example', 'address' => 'Sample site', 'coordinates' => ['lat' => 0, 'lng' => -10],
-    'facility_types' => [['facility_type_id' => 1, 'is_default' => false]], 'status' => 0,
+    'facility_types' => [['facility_type_id' => 1, 'is_default' => false]], 'status' => 0, 'accountable_person_id' => 123,
 ];
 $updateFileHandle = tmpfile();
 fwrite($updateFileHandle, json_encode($payload + ['facility_id' => 'ignored']));
@@ -87,7 +87,7 @@ fclose($updateFileHandle);
 fclose($createFileHandle);
 
 $requiredFields = $createPayload;
-unset($requiredFields['status'], $requiredFields['custom_data']);
+unset($requiredFields['status'], $requiredFields['custom_data'], $requiredFields['accountable_person_id']);
 $response = '{"facility_id":"new-site"}';
 $status = 200;
 foreach ([[], ['custom_data' => null], ['custom_data' => []]] as $optional) {
@@ -121,7 +121,7 @@ $status = 200;
 $response = '{"data":[]}';
 $filters = ['status' => 0, 'facility_type_id' => 2, 'search_query' => 'A & B'];
 Facilities::getFacilities($filters + ['unrecognized' => 'ignore']);
-if ($request[CURLOPT_URL] !== $url . '?' . http_build_query($filters)
+if ($request[CURLOPT_URL] !== $url . '?' . http_build_query(['search_query' => 'A & B', 'filters' => ['status' => [0], 'types' => [2]]])
     || !in_array('Authorization: Bearer offline', $request[CURLOPT_HTTPHEADER], true)) {
     throw new RuntimeException('Incorrect facility list filters');
 }
