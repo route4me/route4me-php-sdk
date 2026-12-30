@@ -94,6 +94,8 @@ class Endpoint
 
     const TELEMATICS_CONNECTION_VEHICLES = self::STAGING_HOST . '/connections/{connection_token}/vehicles';
 
+    const TELEMATICS_CONNECTED_VEHICLES = self::MAIN_HOST . '/telematics/connected-vehicles';
+
     const TELEMATICS_ACCESS_TOKEN = self::STAGING_HOST . '/access-tokens';
 
     const TELEMATICS_ACCESS_TOKEN_SCHEDULES = self::STAGING_HOST . '/access-token-schedules';
