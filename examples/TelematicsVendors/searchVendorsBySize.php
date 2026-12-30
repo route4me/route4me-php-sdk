@@ -15,4 +15,4 @@ $parameters = TelematicsVendorParameters::fromArray([
 ]);
 
 $vendors = TelematicsVendor::GetTelematicsVendors($parameters);
-Route4Me::simplePrint($vendors);
+Route4Me::simplePrint($vendors['data']);
