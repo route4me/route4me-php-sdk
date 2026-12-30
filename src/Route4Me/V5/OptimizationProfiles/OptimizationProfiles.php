@@ -95,6 +95,8 @@ class OptimizationProfiles
 
     /**
      * Update a profile using the published profile configuration fields.
+     * The API requires profile_name. Pass null to clear an optional field
+     * or omit it to keep the existing value.
      * @return array|null
      * @throws \Route4Me\Exception\ApiError
      */
@@ -103,7 +105,7 @@ class OptimizationProfiles
         return $this->request(
             $this->profileUrl($optimizationProfileId),
             'PUT',
-            (object)Route4Me::generateRequestParameters(self::PROFILE_FIELDS, $params)
+            (object)array_intersect_key($params, array_flip(self::PROFILE_FIELDS))
         );
     }
 

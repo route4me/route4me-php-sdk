@@ -150,7 +150,8 @@ $cases = [
     ['deleteEntities', [$deleteBody + ['unrelated' => 'excluded']], '/delete-entities', 'POST', json_encode($deleteBody), ['items' => []]],
     ['updateOptimizationProfile', [$profileId, $update + $unsupported], $encodedId, 'PUT', json_encode($update), ['data' => $update]],
     ['updateOptimizationProfile', [$profileId, []], $encodedId, 'PUT', '{}', ['data' => []]],
-    ['updateOptimizationProfile', [$profileId, ['driver_id' => null]], $encodedId, 'PUT', '{}', ['data' => []]],
+    ['updateOptimizationProfile', [$profileId, ['profile_name' => 'N', 'driver_id' => null, 'unrelated' => null]],
+        $encodedId, 'PUT', '{"profile_name":"N","driver_id":null}', ['data' => ['profile_name' => 'N', 'driver_id' => null]]],
     ['deleteOptimizationProfile', [$profileId], $encodedId, 'DELETE', null, ['status' => true]],
     ['deleteOptimizationProfile', [$profileId], $encodedId, 'DELETE', null, ['status' => false]],
 ];
