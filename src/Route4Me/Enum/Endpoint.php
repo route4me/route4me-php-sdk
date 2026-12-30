@@ -115,6 +115,4 @@ class Endpoint
     const MEMBER_CAPABILITIES = '/api/member/capabilities.php';
 
     const SCHEDULE_CALENDAR = '/api/schedule_calendar_data.php';
-
-    const OA_ANALYSIS = 'https://oa.route4me.com/api/v1/analysis';
 }
